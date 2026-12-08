@@ -109,14 +109,14 @@ export async function handleReviewPost(
 
   const suggested = suggestProjectCategory(rawRequest);
 
-  function rulesOnly(failure: ExtractFailure | 'budget', aiDurationMs: number) {
+  function rulesOnly(failure: ExtractFailure | 'budget', aiDurationMs: number, code?: string) {
     const reason = FALLBACK_REASONS[failure];
     const skipped = failure === 'disabled' || failure === 'no-key' || failure === 'budget';
     stages.push({
       name: 'AI candidate extraction',
       status: skipped ? 'skipped' : 'failed',
       durationMs: aiDurationMs,
-      detail: reason,
+      detail: code ? `${reason} (Gemini: ${code})` : reason,
     });
 
     const rulesStart = Date.now();
@@ -186,7 +186,7 @@ export async function handleReviewPost(
   const aiDuration = Math.max(1, Date.now() - aiStart);
 
   if (!aiResult.ok) {
-    return rulesOnly(aiResult.failure, aiDuration);
+    return rulesOnly(aiResult.failure, aiDuration, aiResult.code);
   }
 
   const aiRaw = aiResult.items;

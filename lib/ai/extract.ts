@@ -35,7 +35,7 @@ export type ExtractFailure = 'disabled' | 'no-key' | 'quota' | 'timeout' | 'inva
 
 export type ExtractResult =
   | { ok: true; items: Item[] }
-  | { ok: false; failure: ExtractFailure };
+  | { ok: false; failure: ExtractFailure; code?: string };
 
 const DECISION_ENUM = [
   'purpose',
@@ -75,6 +75,37 @@ export const EXTRACTION_RESPONSE_SCHEMA: Record<string, unknown> = {
 
 class QuotaError extends Error {}
 
+/** HTTP error from Gemini. `code` is a short, secret-free label such as "401 API_KEY_INVALID". */
+export class GeminiHttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+  ) {
+    super(`Gemini request failed: ${code}`);
+  }
+}
+
+const FALLBACK_MODEL = 'gemini-flash-latest';
+
+function safeCode(value: unknown): string {
+  return String(value ?? '')
+    .replace(/[^A-Za-z0-9_.\- ]/g, '')
+    .slice(0, 60);
+}
+
+async function readGeminiError(response: Response): Promise<GeminiHttpError> {
+  let reason = '';
+  try {
+    const body = (await response.json()) as {
+      error?: { status?: string; details?: Array<{ reason?: string }> };
+    };
+    reason = body.error?.details?.find((d) => d.reason)?.reason ?? body.error?.status ?? '';
+  } catch {
+    // Body was not JSON; the status code alone is enough.
+  }
+  return new GeminiHttpError(response.status, safeCode(`${response.status} ${reason}`.trim()));
+}
+
 export function getConfiguredModel(): string {
   return process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
 }
@@ -88,50 +119,70 @@ export function hasAiKey(): boolean {
 }
 
 export function createGeminiClient(apiKey: string): AiClient {
-  return {
-    async generate(request, options) {
-      const generationConfig: Record<string, unknown> = {
-        temperature: request.temperature,
-        maxOutputTokens: request.maxOutputTokens,
-        responseMimeType: 'application/json',
-        responseSchema: request.responseSchema,
-      };
-      // Gemini 2.5 Flash "thinks" by default; turning it off keeps answers fast and cheap.
-      if (/2\.5-flash/.test(request.model)) {
+  async function call(
+    request: AiGenerateRequest,
+    model: string,
+    tuned: boolean,
+    signal?: AbortSignal,
+  ): Promise<Response> {
+    const generationConfig: Record<string, unknown> = {
+      maxOutputTokens: request.maxOutputTokens,
+      responseMimeType: 'application/json',
+      responseSchema: request.responseSchema,
+    };
+    if (tuned) {
+      generationConfig.temperature = request.temperature;
+      // Older 2.x Flash models "think" by default; turning it off keeps answers fast.
+      if (/^gemini-2\.5-flash/.test(model)) {
         generationConfig.thinkingConfig = { thinkingBudget: 0 };
       }
+    }
+    return fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Works for both key formats (AIza... and the newer AQ. auth keys).
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: request.system }] },
+        contents: [{ role: 'user', parts: [{ text: request.user }] }],
+        generationConfig,
+      }),
+      signal,
+    });
+  }
 
-      const response = await fetch(
-        `${GEMINI_ENDPOINT}/${encodeURIComponent(request.model)}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: request.system }] },
-            contents: [{ role: 'user', parts: [{ text: request.user }] }],
-            generationConfig,
-          }),
-          signal: options?.signal,
-        },
-      );
+  return {
+    async generate(request, options) {
+      const signal = options?.signal;
+      let response = await call(request, request.model, true, signal);
+      // 400: a tuning option this model rejects. Retry with plain settings.
+      if (response.status === 400) {
+        response = await call(request, request.model, false, signal);
+      }
+      // 404: model id retired or unknown. Retry once on the current Flash alias.
+      if (response.status === 404 && request.model !== FALLBACK_MODEL) {
+        response = await call(request, FALLBACK_MODEL, false, signal);
+      }
 
       if (response.status === 429) {
         throw new QuotaError('Gemini quota reached');
       }
       if (!response.ok) {
-        throw new Error(`Gemini request failed with status ${response.status}`);
+        throw await readGeminiError(response);
       }
 
       const data = (await response.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
       };
       const text = data.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text ?? '')
+        ?.filter((part) => !part.thought)
+        .map((part) => part.text ?? '')
         .join('')
-        .trim();
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '');
       if (!text) {
         return null;
       }
@@ -190,13 +241,22 @@ export async function extractItemsDetailed(
     const output = await Promise.race([apiPromise, timeoutPromise]);
     const parsed = AiExtractionSchema.safeParse(output);
     if (!parsed.success) {
+      console.error('[ai] Gemini answer failed schema validation');
       return { ok: false, failure: 'invalid' };
     }
     return { ok: true, items: parsed.data.items };
   } catch (error) {
     if (error instanceof QuotaError) return { ok: false, failure: 'quota' };
     if (timedOut) return { ok: false, failure: 'timeout' };
-    return { ok: false, failure: 'error' };
+    const code =
+      error instanceof GeminiHttpError
+        ? error.code
+        : error instanceof SyntaxError
+          ? 'BAD_JSON'
+          : 'NETWORK';
+    // Safe for server logs: status and Google's reason label only, never the key.
+    console.error(`[ai] Gemini call failed: ${code}`);
+    return { ok: false, failure: 'error', code };
   } finally {
     if (timer) {
       clearTimeout(timer);
