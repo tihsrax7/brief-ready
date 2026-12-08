@@ -1,0 +1,17 @@
+{
+  "id": "05-fitness-app",
+  "source": "self-written",
+  "text": "Need a mobile app for our gym members with login and a workout calendar. Should work on mobile phones smoothly. Launch by 2026-06-01.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "CONFIRMED",
+      "budget": "MISSING",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

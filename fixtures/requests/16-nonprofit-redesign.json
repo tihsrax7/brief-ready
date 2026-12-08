@@ -1,0 +1,17 @@
+{
+  "id": "16-nonprofit-redesign",
+  "source": "self-written",
+  "text": "Redesign our website for our animal shelter. We need 5 pages: Home page, About page, Adopt page, Volunteer page, Contact page. Include a contact form and newsletter signup. We will provide all copy and photos. Launch by 25 May 2026. Budget is $1,800. Hosted on Cloudflare. Works on mobile and desktop once we approve.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "CONFIRMED",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

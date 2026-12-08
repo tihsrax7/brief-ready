@@ -1,0 +1,17 @@
+{
+  "id": "08-coffee-logo",
+  "source": "self-written",
+  "text": "Hi! We need a logo for our specialty coffee roastery. Something professional and clean. Budget is $450. Need final files by Friday.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "MISSING",
+      "content_owner": "MISSING",
+      "deadline": "CONFIRMED",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

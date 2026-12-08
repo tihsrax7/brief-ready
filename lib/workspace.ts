@@ -1,0 +1,329 @@
+import { simulateAmbiguities } from './ambiguity';
+import { detectFeasibilityTensions, resolveRequirementConflict } from './conflicts';
+import { deriveDecisionsFromRequirements } from './merge';
+import { evaluateReadiness } from './readiness';
+import { analyzeScopeRisks } from './risks';
+import { buildSmartQuestions } from './rules/questions';
+import { findVague } from './rules/vague';
+import {
+  resolveDecisionApplicability,
+  suggestProjectCategory,
+} from './templates';
+import { createAnalysisTrace } from './trace';
+import type {
+  AnalysisTrace,
+  ProjectCategory,
+  ProjectWorkspaceState,
+  QuestionLanguage,
+  Requirement,
+  SourceMessage,
+  Status,
+} from './types';
+import {
+  buildReviewFromRequirements,
+  createProjectRevision,
+  createScopeBaseline,
+  reconcileRequirementsWithReply,
+} from './versions';
+
+function recomputeDerivedWorkspace(
+  partial: Omit<
+    ProjectWorkspaceState,
+    'decisions' | 'applicability' | 'risks' | 'ambiguities' | 'readiness' | 'questions' | 'review'
+  >,
+): ProjectWorkspaceState {
+  const decisions = deriveDecisionsFromRequirements(partial.requirements);
+  const applicability = resolveDecisionApplicability(
+    partial.projectCategory,
+    partial.requirements,
+  );
+  const risks = analyzeScopeRisks({
+    requirements: partial.requirements,
+    decisions,
+    conflicts: partial.conflicts,
+    scopeChanges: partial.scopeChanges,
+    applicability,
+  });
+  const ambiguities = simulateAmbiguities(partial.requirements, partial.vague);
+  const readiness = evaluateReadiness({
+    requirements: partial.requirements,
+    decisions,
+    applicability,
+    conflicts: partial.conflicts,
+    risks,
+    ambiguities,
+    scopeChanges: partial.scopeChanges,
+  });
+  const questions = buildSmartQuestions({
+    decisions,
+    requirements: partial.requirements,
+    vague: partial.vague,
+    conflicts: partial.conflicts,
+    risks,
+    scopeChanges: partial.scopeChanges,
+    applicability,
+    language: partial.questionLanguage,
+  });
+
+  const mode = partial.trace.mode === 'HYBRID' ? 'ai+rules' : 'rules-only';
+  const review = buildReviewFromRequirements(
+    partial.requirements,
+    partial.vague,
+    mode,
+    partial.trace.fallbackReason ? [partial.trace.fallbackReason] : [],
+  );
+
+  return {
+    ...partial,
+    decisions,
+    applicability,
+    risks,
+    ambiguities,
+    readiness,
+    questions,
+    review,
+  };
+}
+
+export function createWorkspaceFromInitialReview(params: {
+  requestText: string;
+  requirements: Requirement[];
+  trace: AnalysisTrace;
+  projectCategory?: ProjectCategory;
+  questionLanguage?: QuestionLanguage;
+  messageId?: string;
+}): ProjectWorkspaceState {
+  const msgId = params.messageId ?? 'msg-1';
+  const message: SourceMessage = {
+    id: msgId,
+    text: params.requestText,
+    kind: 'INITIAL_REQUEST',
+    createdAt: new Date().toISOString(),
+  };
+
+  const suggested = suggestProjectCategory(params.requestText);
+  const category = params.projectCategory ?? suggested.category;
+  const vague = findVague(params.requestText);
+  const tensions = detectFeasibilityTensions(params.requirements, params.requestText);
+
+  const base = recomputeDerivedWorkspace({
+    projectCategory: category,
+    suggestedCategory: suggested.category,
+    categoryReason: suggested.reason,
+    questionLanguage: params.questionLanguage ?? 'en',
+    messages: [message],
+    requirements: params.requirements,
+    vague,
+    conflicts: tensions,
+    revisions: [],
+    baseline: null,
+    scopeChanges: [],
+    trace: params.trace,
+  });
+
+  const initialRevision = createProjectRevision({
+    versionNumber: 1,
+    sourceMessageIds: [msgId],
+    latestMessageId: msgId,
+    changes: base.requirements
+      .filter((r) => r.status !== 'MISSING')
+      .map((r) => ({
+        kind: 'ADDED' as const,
+        requirementId: r.id,
+        normalizedKey: r.normalizedKey,
+        decisionKey: r.decisionKey,
+        summary: r.statement,
+        evidence: r.evidence,
+      })),
+    requirements: base.requirements,
+    readinessState: base.readiness.state,
+    scopeCreepDetected: false,
+  });
+
+  return {
+    ...base,
+    revisions: [initialRevision],
+  };
+}
+
+export function applyClientReplyToWorkspace(params: {
+  state: ProjectWorkspaceState;
+  replyText: string;
+  replyRequirements: Requirement[];
+  replyTrace: AnalysisTrace;
+  replyMessageId?: string;
+}): ProjectWorkspaceState {
+  const { state, replyText, replyRequirements, replyTrace } = params;
+  const nextMsgId = params.replyMessageId ?? `msg-${state.messages.length + 1}`;
+  const replyMessage: SourceMessage = {
+    id: nextMsgId,
+    text: replyText,
+    kind: 'CLIENT_REPLY',
+    createdAt: new Date().toISOString(),
+  };
+
+  const reconciled = reconcileRequirementsWithReply(
+    state.requirements,
+    replyRequirements,
+    replyMessage,
+    state.baseline,
+  );
+
+  // Merge prior open/resolved conflicts with newly detected conflicts
+  const existingUnresolvedConflicts = state.conflicts.filter(
+    (c) => c.type !== 'FEASIBILITY_TENSION' && c.type !== 'INCOMPATIBLE_CHOICE',
+  );
+  const mergedConflicts = [
+    ...existingUnresolvedConflicts,
+    ...reconciled.conflicts.filter(
+      (nc) =>
+        !existingUnresolvedConflicts.some(
+          (ec) =>
+            ec.normalizedKey === nc.normalizedKey &&
+            ec.incomingRequirement.id === nc.incomingRequirement.id,
+        ),
+    ),
+  ];
+
+  const replyVague = findVague(replyText);
+  const combinedVague = [...state.vague, ...replyVague];
+  const combinedMessages = [...state.messages, replyMessage];
+  const combinedScopeChanges = [...state.scopeChanges, ...reconciled.scopeChanges];
+
+  const mergedTrace = createAnalysisTrace({
+    mode: state.trace.mode === 'HYBRID' || replyTrace.mode === 'HYBRID' ? 'HYBRID' : 'RULES_ONLY',
+    model: replyTrace.model ?? state.trace.model,
+    startedAtMs: Date.now() - replyTrace.durationMs,
+    candidateCount: replyTrace.candidateCount,
+    evidenceMatchedCount: replyTrace.evidenceMatchedCount,
+    unsupportedCount: replyTrace.unsupportedCount,
+    downgradedCount: replyTrace.downgradedCount,
+    rulesMatchedCount: replyTrace.rulesMatchedCount,
+    conflictCount: mergedConflicts.length,
+    fallbackReason: replyTrace.fallbackReason ?? state.trace.fallbackReason,
+    stages: replyTrace.stages,
+  });
+
+  const nextBase = recomputeDerivedWorkspace({
+    projectCategory: state.projectCategory,
+    suggestedCategory: state.suggestedCategory,
+    categoryReason: state.categoryReason,
+    questionLanguage: state.questionLanguage,
+    messages: combinedMessages,
+    requirements: reconciled.requirements,
+    vague: combinedVague,
+    conflicts: mergedConflicts,
+    revisions: state.revisions,
+    baseline: state.baseline,
+    scopeChanges: combinedScopeChanges,
+    trace: mergedTrace,
+  });
+
+  const latestRev = state.revisions[state.revisions.length - 1];
+  const nextRevision = createProjectRevision({
+    versionNumber: state.revisions.length + 1,
+    parentRevisionId: latestRev?.id,
+    sourceMessageIds: combinedMessages.map((m) => m.id),
+    latestMessageId: nextMsgId,
+    changes: reconciled.changes,
+    requirements: nextBase.requirements,
+    readinessState: nextBase.readiness.state,
+    scopeCreepDetected: reconciled.scopeChanges.length > 0,
+  });
+
+  return {
+    ...nextBase,
+    revisions: [...state.revisions, nextRevision],
+  };
+}
+
+export function updateRequirementStatusInWorkspace(
+  state: ProjectWorkspaceState,
+  requirementId: string,
+  nextStatus: Status,
+): ProjectWorkspaceState {
+  const updatedReqs = state.requirements.map((req) => {
+    if (req.id !== requirementId) return req;
+    const hasEvidence = req.evidence.length > 0;
+    return {
+      ...req,
+      status: nextStatus,
+      origin: 'USER' as const,
+      userProposed: !hasEvidence && nextStatus !== 'MISSING',
+      introducedAfterBaseline:
+        nextStatus === 'CONFIRMED' ? false : req.introducedAfterBaseline,
+      verification: {
+        ...req.verification,
+        state: hasEvidence ? ('SUPPORTED' as const) : ('NEEDS_REVIEW' as const),
+        reasons: Array.from(new Set([...req.verification.reasons, 'USER_CONFIRMED' as const])),
+      },
+    };
+  });
+
+  return recomputeDerivedWorkspace({
+    ...state,
+    requirements: updatedReqs,
+  });
+}
+
+export function resolveConflictInWorkspace(
+  state: ProjectWorkspaceState,
+  conflictId: string,
+  choice: 'KEEP_PREVIOUS' | 'ACCEPT_NEW' | 'MARK_UNRESOLVED',
+): ProjectWorkspaceState {
+  const resolved = resolveRequirementConflict(
+    state.requirements,
+    state.conflicts,
+    conflictId,
+    choice,
+  );
+  return recomputeDerivedWorkspace({
+    ...state,
+    requirements: resolved.requirements,
+    conflicts: resolved.conflicts,
+  });
+}
+
+export function setWorkspaceBaseline(state: ProjectWorkspaceState): ProjectWorkspaceState {
+  const latestRev = state.revisions[state.revisions.length - 1];
+  const baseline = createScopeBaseline(latestRev?.id ?? 'rev-1', state.requirements);
+  return {
+    ...state,
+    baseline,
+  };
+}
+
+export function selectAmbiguityProposalInWorkspace(
+  state: ProjectWorkspaceState,
+  scenarioId: string,
+  alternativeId: string,
+): ProjectWorkspaceState {
+  return {
+    ...state,
+    ambiguities: state.ambiguities.map((amb) =>
+      amb.id === scenarioId
+        ? { ...amb, userProposedAlternativeId: alternativeId }
+        : amb,
+    ),
+  };
+}
+
+export function setProjectCategoryInWorkspace(
+  state: ProjectWorkspaceState,
+  category: ProjectCategory,
+): ProjectWorkspaceState {
+  return recomputeDerivedWorkspace({
+    ...state,
+    projectCategory: category,
+  });
+}
+
+export function setQuestionLanguageInWorkspace(
+  state: ProjectWorkspaceState,
+  language: QuestionLanguage,
+): ProjectWorkspaceState {
+  return recomputeDerivedWorkspace({
+    ...state,
+    questionLanguage: language,
+  });
+}

@@ -1,0 +1,17 @@
+{
+  "id": "11-wedding-reel-video",
+  "source": "self-written",
+  "text": "Can you edit a short video for our studio showcase? Something beautiful and simple. Maybe some captions. Soon please!",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "MISSING",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "MISSING",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

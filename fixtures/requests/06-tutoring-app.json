@@ -1,0 +1,17 @@
+{
+  "id": "06-tutoring-app",
+  "source": "self-written",
+  "text": "Can you build a user-friendly web app for our tutoring center? Students need a way to book sessions and pay online. Budget is $4,000. Need it in 2 weeks.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

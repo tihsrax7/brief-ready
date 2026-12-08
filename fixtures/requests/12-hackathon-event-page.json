@@ -1,0 +1,17 @@
+{
+  "id": "12-hackathon-event-page",
+  "source": "self-written",
+  "text": "We need an event page for our college hackathon. It should be a one-pager with an RSVP form and FAQ. Hosted on Netlify. Target launch by 10 February. Should work on mobile.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "CONFIRMED",
+      "budget": "MISSING",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

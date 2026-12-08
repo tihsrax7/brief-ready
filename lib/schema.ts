@@ -1,0 +1,131 @@
+import { z } from 'zod';
+import type { DecisionKey, Item } from './types';
+
+export const DECISION_KEYS: readonly DecisionKey[] = [
+  'purpose',
+  'pages',
+  'features',
+  'content_owner',
+  'deadline',
+  'budget',
+  'hosting_domain',
+  'done_criteria',
+] as const;
+
+export const StatusSchema = z.enum(['CONFIRMED', 'UNCLEAR', 'MISSING']);
+
+export const DecisionKeySchema = z.enum([
+  'purpose',
+  'pages',
+  'features',
+  'content_owner',
+  'deadline',
+  'budget',
+  'hosting_domain',
+  'done_criteria',
+]);
+
+export const ItemDecisionSchema = z.union([DecisionKeySchema, z.literal('other')]);
+
+export const ItemSourceSchema = z.enum(['ai', 'rules', 'user']);
+
+function enforceQuoteRule(
+  item: { status: 'CONFIRMED' | 'UNCLEAR' | 'MISSING'; quote: string | null },
+  ctx: z.RefinementCtx,
+) {
+  if (item.status === 'MISSING') {
+    if (item.quote !== null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['quote'],
+        message: 'MISSING items must have quote = null',
+      });
+    }
+  } else {
+    if (item.quote === null || item.quote.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['quote'],
+        message: `${item.status} items must have a non-empty quote`,
+      });
+    }
+  }
+}
+
+export const ItemSchema = z
+  .object({
+    id: z.string().min(1),
+    decision: ItemDecisionSchema,
+    status: StatusSchema,
+    label: z.string().min(1),
+    quote: z.string().nullable(),
+    note: z.string().optional(),
+    source: ItemSourceSchema,
+  })
+  .superRefine(enforceQuoteRule);
+
+export const VagueSpanSchema = z.object({
+  start: z.number().int().nonnegative(),
+  end: z.number().int().nonnegative(),
+  word: z.string().min(1),
+});
+
+export const QuestionSchema = z.object({
+  id: z.string().min(1),
+  decision: DecisionKeySchema,
+  text: z.string().min(1),
+  priority: z.number(),
+});
+
+export const DecisionsRecordSchema = z.object({
+  purpose: StatusSchema,
+  pages: StatusSchema,
+  features: StatusSchema,
+  content_owner: StatusSchema,
+  deadline: StatusSchema,
+  budget: StatusSchema,
+  hosting_domain: StatusSchema,
+  done_criteria: StatusSchema,
+});
+
+export const ReviewSchema = z.object({
+  items: z.array(ItemSchema),
+  decisions: DecisionsRecordSchema,
+  vague: z.array(VagueSpanSchema),
+  clarity: z.object({
+    confirmed: z.number().int().min(0).max(8),
+    total: z.literal(8),
+  }),
+  questions: z.array(QuestionSchema),
+  mode: z.enum(['ai+rules', 'rules-only']),
+  warnings: z.array(z.string()),
+});
+
+const AiRawItemSchema = z
+  .object({
+    id: z.string().min(1),
+    decision: ItemDecisionSchema,
+    status: StatusSchema,
+    label: z.string().min(1),
+    quote: z.string().nullable(),
+    note: z.string().optional(),
+    source: z.unknown().optional(),
+  })
+  .superRefine(enforceQuoteRule)
+  .transform(
+    (item): Item => ({
+      id: item.id,
+      decision: item.decision,
+      status: item.status,
+      label: item.label,
+      quote: item.quote,
+      ...(item.note !== undefined ? { note: item.note } : {}),
+      source: 'ai',
+    }),
+  );
+
+export const AiExtractionSchema = z.object({
+  items: z.array(AiRawItemSchema),
+});
+
+export type AiExtraction = z.infer<typeof AiExtractionSchema>;

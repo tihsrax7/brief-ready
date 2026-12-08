@@ -1,0 +1,17 @@
+{
+  "id": "07-saas-dashboard",
+  "source": "self-written",
+  "text": "Building a web app for our logistics team. Needs a dashboard, search bar, and user accounts. Hosted on Vercel. Done when we sign off on staging by 3/4/2026.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "CONFIRMED",
+      "budget": "MISSING",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

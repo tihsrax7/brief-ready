@@ -1,0 +1,286 @@
+import { normalizeRequirementKey } from '../normalize';
+import { containsVagueWord } from '../rules/vague';
+import type {
+  Item,
+  NumericConstraint,
+  Requirement,
+  RequirementIntent,
+  RequirementModality,
+  VerificationCheck,
+  VerificationReasonCode,
+  VerificationState,
+} from '../types';
+import { locateAllEvidenceSpans } from '../verify/quote';
+import { detectAiStatementContextMismatch, inspectClauseContext } from './context';
+import {
+  checkNumericConsistency,
+  parseBudgetConstraint,
+  parsePageCountConstraint,
+} from './numeric';
+
+export type VerifyCandidateOptions = {
+  messageId: string;
+  messageText: string;
+  intentHint?: RequirementIntent;
+  modalityHint?: RequirementModality;
+  numericConstraint?: NumericConstraint;
+  dependencies?: string[];
+  normalizedKeyHint?: string;
+};
+
+/**
+ * Verifies a candidate Item (from AI, rules, or user) against the source
+ * message using quote localization, clause-level context inspection, numeric
+ * bounds checking, and vague-word rules. Produces a canonical Requirement.
+ */
+export function verifyCandidateToRequirement(
+  item: Item,
+  options: VerifyCandidateOptions,
+): Requirement {
+  const { messageId, messageText } = options;
+  const origin = item.source === 'ai' ? 'AI' : item.source === 'user' ? 'USER' : 'RULES';
+
+  const normalizedKey =
+    options.normalizedKeyHint ??
+    normalizeRequirementKey(item.decision, item.label, item.quote);
+
+  if (item.status === 'MISSING') {
+    return {
+      id: item.id,
+      decisionKey: item.decision,
+      statement: item.label,
+      normalizedKey,
+      status: 'MISSING',
+      intent: 'UNDECIDED',
+      modality: 'REQUIRED',
+      evidence: [],
+      verification: {
+        state: 'UNSUPPORTED',
+        reasons: ['EVIDENCE_NOT_FOUND'],
+        checks: [
+          {
+            code: 'EVIDENCE_NOT_FOUND',
+            passed: false,
+            message: 'Decision was not addressed in the client message.',
+          },
+        ],
+      },
+      origin,
+      dependencies: options.dependencies ?? [],
+    };
+  }
+
+  if (item.source === 'user') {
+    const spans = item.quote ? locateAllEvidenceSpans(messageId, messageText, item.quote) : [];
+    return {
+      id: item.id,
+      decisionKey: item.decision,
+      statement: item.label,
+      normalizedKey,
+      status: item.status,
+      intent: options.intentHint ?? 'INCLUDE',
+      modality: options.modalityHint ?? 'REQUIRED',
+      evidence: spans,
+      verification: {
+        state: spans.length > 0 ? 'SUPPORTED' : 'NEEDS_REVIEW',
+        reasons: ['USER_CONFIRMED'],
+        checks: [
+          {
+            code: 'USER_CONFIRMED',
+            passed: true,
+            message:
+              spans.length > 0
+                ? 'User-reviewed requirement backed by source evidence.'
+                : 'User-confirmed override (not directly quoted from client text).',
+          },
+        ],
+      },
+      origin: 'USER',
+      dependencies: options.dependencies ?? [],
+      userProposed: spans.length === 0,
+    };
+  }
+
+  // Locate exact original-text spans
+  const spans = locateAllEvidenceSpans(messageId, messageText, item.quote);
+  if (spans.length === 0) {
+    return {
+      id: item.id,
+      decisionKey: item.decision,
+      statement: item.label,
+      normalizedKey,
+      status: 'UNCLEAR',
+      intent: 'UNDECIDED',
+      modality: 'TENTATIVE',
+      evidence: [],
+      verification: {
+        state: 'UNSUPPORTED',
+        reasons: ['EVIDENCE_NOT_FOUND'],
+        checks: [
+          {
+            code: 'EVIDENCE_NOT_FOUND',
+            passed: false,
+            message: 'Quoted phrase could not be located in the source message.',
+          },
+        ],
+      },
+      origin,
+      dependencies: options.dependencies ?? [],
+      ...(item.quote ? { unverifiedQuote: item.quote } : {}),
+    };
+  }
+
+  const primarySpan = spans[0]!;
+  const ctx = inspectClauseContext(messageText, primarySpan.start, primarySpan.end);
+  const reasons: VerificationReasonCode[] = [...ctx.reasons];
+  const checks: VerificationCheck[] = [...ctx.checks];
+
+  let intent: RequirementIntent = options.intentHint ?? ctx.intent;
+  const modality: RequirementModality = options.modalityHint ?? ctx.modality;
+  let status = item.status;
+
+  // Semantic contradiction check on AI candidates (e.g. AI claimed INCLUDE when clause is negated)
+  if (origin === 'AI' && detectAiStatementContextMismatch(item.label, ctx)) {
+    reasons.push('CONTEXT_MISMATCH');
+    checks.push({
+      code: 'CONTEXT_MISMATCH',
+      passed: false,
+      message: 'AI interpretation conflicts with negation/polarity in the local source clause.',
+    });
+    if (ctx.isNegative) {
+      intent = 'EXCLUDE';
+      status = 'CONFIRMED';
+    } else {
+      status = 'UNCLEAR';
+    }
+  }
+
+  // Tentative, conditional, optional, example, or open-question clauses cannot be CONFIRMED deliverables
+  if (ctx.isTentative || ctx.isConditional || ctx.isOptionalOrPreference || ctx.isExample || ctx.isQuestion) {
+    if (status === 'CONFIRMED' && intent !== 'EXCLUDE') {
+      status = 'UNCLEAR';
+    }
+  }
+
+  // Numeric & currency consistency check
+  let numericConstraint = options.numericConstraint;
+  if (item.decision === 'budget') {
+    const parsedBudget = parseBudgetConstraint(primarySpan.quote);
+    if (parsedBudget.constraint) {
+      numericConstraint = numericConstraint ?? parsedBudget.constraint;
+      reasons.push(...parsedBudget.reasons);
+      checks.push(...parsedBudget.checks);
+    }
+  } else if (item.decision === 'pages') {
+    const parsedPages = parsePageCountConstraint(primarySpan.quote);
+    if (parsedPages.constraint) {
+      numericConstraint = numericConstraint ?? parsedPages.constraint;
+      reasons.push(...parsedPages.reasons);
+      checks.push(...parsedPages.checks);
+    }
+  }
+
+  if (origin === 'AI') {
+    const numCheck = checkNumericConsistency(item.label, primarySpan.quote);
+    if (!numCheck.consistent) {
+      reasons.push(...numCheck.reasons);
+      checks.push(...numCheck.checks);
+      status = 'UNCLEAR';
+    }
+  }
+
+  if (
+    numericConstraint &&
+    (numericConstraint.approximate ||
+      (numericConstraint.min !== undefined && numericConstraint.max !== undefined && numericConstraint.kind === 'budget') ||
+      (numericConstraint.kind === 'budget' && !numericConstraint.currency))
+  ) {
+    if (status === 'CONFIRMED') {
+      status = 'UNCLEAR';
+    }
+  }
+
+  // Vague wording override (except explicit exclusions or concrete quotes without vague hits)
+  const vagueHit = containsVagueWord(primarySpan.quote);
+  if (vagueHit && status === 'CONFIRMED' && intent !== 'EXCLUDE') {
+    status = 'UNCLEAR';
+    reasons.push('VAGUE_LANGUAGE');
+    checks.push({
+      code: 'VAGUE_LANGUAGE',
+      passed: false,
+      message: `Contains subjective/vague wording: "${vagueHit}".`,
+    });
+  }
+
+  const dedupedReasons = Array.from(new Set(reasons));
+  let state: VerificationState = 'SUPPORTED';
+  if (dedupedReasons.includes('CONTEXT_MISMATCH') || dedupedReasons.includes('NUMERIC_MISMATCH')) {
+    state = 'NEEDS_REVIEW';
+  } else if (status === 'UNCLEAR') {
+    state = dedupedReasons.length > 0 ? 'PARTIAL' : 'NEEDS_REVIEW';
+  }
+
+  return {
+    id: item.id,
+    decisionKey: item.decision,
+    statement:
+      origin === 'AI' && ctx.isNegative && intent === 'EXCLUDE'
+        ? `Excluded: ${primarySpan.quote}`
+        : item.label,
+    normalizedKey,
+    status,
+    intent,
+    modality,
+    evidence: spans,
+    verification: {
+      state,
+      reasons: dedupedReasons,
+      checks,
+    },
+    origin,
+    dependencies: options.dependencies ?? [],
+    ...(numericConstraint ? { numericConstraint } : {}),
+  };
+}
+
+/**
+ * Converts a verified Requirement back to the backwards-compatible Item contract.
+ */
+export function requirementToItem(req: Requirement): Item {
+  const quote =
+    req.status === 'MISSING' ? null : (req.evidence[0]?.quote ?? req.unverifiedQuote ?? null);
+  const noteParts: string[] = [];
+
+  if (req.verification.reasons.includes('EVIDENCE_NOT_FOUND') && req.status !== 'MISSING') {
+    noteParts.push('Quote not found');
+  } else if (req.intent === 'EXCLUDE') {
+    noteParts.push('Explicit exclusion');
+  } else if (req.verification.reasons.includes('CONDITIONAL_REQUIREMENT')) {
+    noteParts.push('Conditional requirement');
+  } else if (req.verification.reasons.includes('TENTATIVE_LANGUAGE')) {
+    noteParts.push('Tentative / deferred');
+  } else if (req.verification.reasons.includes('CURRENCY_AMBIGUOUS')) {
+    noteParts.push('Currency unspecified');
+  } else if (req.verification.reasons.includes('VAGUE_LANGUAGE')) {
+    const vagueCheck = req.verification.checks.find((c) => c.code === 'VAGUE_LANGUAGE');
+    if (vagueCheck) noteParts.push(vagueCheck.message);
+  } else if (req.verification.reasons.includes('CONTEXT_MISMATCH')) {
+    noteParts.push('AI statement conflicted with source context');
+  }
+
+  if (req.introducedAfterBaseline) {
+    noteParts.push('Added after baseline');
+  }
+
+  const note = noteParts.length > 0 ? noteParts.join(' · ') : undefined;
+
+  return {
+    id: req.id,
+    decision: req.decisionKey,
+    status: req.status,
+    label: req.statement,
+    quote,
+    ...(note ? { note } : {}),
+    source: req.origin === 'AI' ? 'ai' : req.origin === 'USER' ? 'user' : 'rules',
+  };
+}

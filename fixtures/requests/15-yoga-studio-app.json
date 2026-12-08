@@ -1,0 +1,17 @@
+{
+  "id": "15-yoga-studio-app",
+  "source": "self-written",
+  "text": "Want an app for our yoga studio. Needs class calendar and online booking. Tight budget. Launch urgent.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

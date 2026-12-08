@@ -1,0 +1,17 @@
+{
+  "id": "14-restaurant-site",
+  "source": "self-written",
+  "text": "Need a clean website for our restaurant with our menu and contact form. Call +91 98765 43210 or email chef@spicehouse.in. Domain is spicehouse.in on Namecheap. Budget is ₹25,000.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "MISSING"
+    }
+  }
+}

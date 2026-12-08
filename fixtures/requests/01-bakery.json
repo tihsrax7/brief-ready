@@ -1,0 +1,17 @@
+{
+  "id": "01-bakery",
+  "source": "self-written",
+  "text": "Hi! We need a modern website for our bakery, something simple and clean. Should have our menu and a way for people to order cakes. Can you get it done ASAP? Budget is flexible. We’ll send photos later.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "UNCLEAR",
+      "deadline": "UNCLEAR",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

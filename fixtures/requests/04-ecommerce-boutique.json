@@ -1,0 +1,17 @@
+{
+  "id": "04-ecommerce-boutique",
+  "source": "self-written",
+  "text": "We want an online store for our clothing boutique with checkout and payment integration. Maybe 6 pages. Launching next month. Tight budget, around ₹30,000. We have our logo and product photos.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "UNCLEAR",
+      "content_owner": "UNCLEAR",
+      "deadline": "UNCLEAR",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

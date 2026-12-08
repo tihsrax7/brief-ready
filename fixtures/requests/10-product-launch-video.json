@@ -1,0 +1,17 @@
+{
+  "id": "10-product-launch-video",
+  "source": "self-written",
+  "text": "We need a promo video for our SaaS launch. We will send screen recordings and logo later. Need it by 20 April. Budget is $1,200. Ready when we approve the final cut.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "MISSING",
+      "content_owner": "UNCLEAR",
+      "deadline": "CONFIRMED",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "02-dental-clinic",
+  "source": "self-written",
+  "text": "Looking for a website for our dental clinic. We need 5 pages: Home page, About page, Services page, Team page, and Contact page. Should include a contact form and appointment booking. We will provide all copy and photos. Target launch is by 15 March. Budget is $2,500. Already have domain on GoDaddy.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "UNCLEAR",
+      "content_owner": "CONFIRMED",
+      "deadline": "CONFIRMED",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "MISSING"
+    }
+  }
+}

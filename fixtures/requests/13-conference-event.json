@@ -1,0 +1,17 @@
+{
+  "id": "13-conference-event",
+  "source": "self-written",
+  "text": "Creating a website for our annual design conference. Needs 4 pages and ticket booking. We have all text and photos ready. Budget around $3,000. Need it next week.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "UNCLEAR",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

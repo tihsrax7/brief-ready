@@ -1,0 +1,79 @@
+import type { VagueSpan } from '../types';
+
+export const VAGUE_WORDS: readonly string[] = [
+  'modern',
+  'simple',
+  'clean',
+  'ASAP',
+  'quickly',
+  'soon',
+  'nice',
+  'user-friendly',
+  'flexible',
+  'professional',
+  'beautiful',
+  'minimal',
+  'a few',
+  'some',
+  'etc',
+  'whenever',
+  'flexible budget',
+  'jaldi',
+] as const;
+
+const SORTED_VAGUE_WORDS = [...VAGUE_WORDS].sort((a, b) => b.length - a.length);
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildPhraseRegex(phrase: string): RegExp {
+  const parts = phrase.trim().split(/\s+/).map(escapeRegex);
+  const body = parts.join('\\s+');
+  return new RegExp(`(?<![A-Za-z0-9_])${body}(?![A-Za-z0-9_])`, 'gi');
+}
+
+export function findVague(request: string): VagueSpan[] {
+  if (!request) {
+    return [];
+  }
+
+  const occupied = new Uint8Array(request.length);
+  const spans: VagueSpan[] = [];
+
+  for (const phrase of SORTED_VAGUE_WORDS) {
+    const regex = buildPhraseRegex(phrase);
+    let match: RegExpExecArray | null;
+
+    while ((match = regex.exec(request)) !== null) {
+      const start = match.index;
+      const end = start + match[0].length;
+
+      let overlaps = false;
+      for (let i = start; i < end; i++) {
+        if (occupied[i] === 1) {
+          overlaps = true;
+          break;
+        }
+      }
+
+      if (!overlaps) {
+        for (let i = start; i < end; i++) {
+          occupied[i] = 1;
+        }
+        spans.push({
+          start,
+          end,
+          word: match[0],
+        });
+      }
+    }
+  }
+
+  return spans.sort((a, b) => a.start - b.start);
+}
+
+export function containsVagueWord(text: string): string | null {
+  const spans = findVague(text);
+  return spans[0]?.word ?? null;
+}

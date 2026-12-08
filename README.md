@@ -1,0 +1,91 @@
+# BriefReady
+
+**BriefReady is the requirements firewall between a vague client request and project execution.**
+
+*AI proposes. Evidence constrains. Rules validate. Humans decide.*
+
+Freelancers frequently receive incomplete or ambiguous project requests over WhatsApp or email. BriefReady transforms unstructured client messages and follow-up replies into an evidence-grounded, editable project brief—separating **source-supported scope**, **explicit exclusions**, **unclear/tentative items**, and **missing decisions**, while surfacing **scope risks**, **implementation ambiguities**, and **readiness blockers**.
+
+---
+
+## Core Capabilities
+
+- **Evidence Integrity Engine (`lib/evidence/`):** Verifies not just quote existence after Unicode/whitespace normalization (`lib/verify/quote.ts`), but also local clause polarity (negation/exclusions), tentative/deferred wording, conditionals, open questions, and numeric/currency consistency.
+- **Normalization & Conflict Engine (`lib/normalize.ts`, `lib/conflicts.ts`):** Maps requirements to semantic keys (`feature.whatsapp_ordering`, `deliverable.page.menu`, `constraint.budget.maximum`) so compatible additions coexist while genuine contradictions surface with side-by-side evidence.
+- **Versioned Client Reply Loop (`lib/versions.ts`, `lib/workspace.ts`):** Maintains immutable `SourceMessage[]` history across multiple consecutive replies, tracks `ProjectRevision` diffs, and flags post-baseline scope expansion.
+- **Scope Risk Intelligence (`lib/risks.ts`):** Explains *why* unresolved items matter and clears risks automatically once resolved.
+- **Ambiguity Impact Simulator (`lib/ambiguity.ts`):** Shows hypothetical implementation paths (e.g., WhatsApp Ordering vs. Order Request Form vs. Full E-commerce) without promoting unconfirmed options into scope.
+- **Clarity Score & Readiness Gate (`lib/readiness.ts`):** Preserves the transparent `n / 8` Clarity Score alongside `NOT_READY`, `NEEDS_CLARIFICATION`, `READY_FOR_REVIEW`, and `READY_FOR_APPROVAL`.
+- **Adaptive Project Templates & Hinglish (`lib/templates.ts`, `lib/rules/hinglish.ts`):** Supports 9 project categories and common Romanized Hinglish request patterns while keeping original quotes intact.
+- **Live Trust Inspector (`lib/trace.ts`):** Reports real post-execution pipeline stages, timings, candidate rejections, and includes a controlled test-fixture demonstration mode.
+- **Professional Exports (`lib/brief.ts`, `lib/export.ts`):** Plain Text, Markdown, JSON, and print-ready PDF styles keeping `"To be confirmed"` intact for unconfirmed fields.
+
+---
+
+## Architecture Overview
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Mermaid diagrams and module boundaries.
+
+```text
+Request / Reply -> Input Validation & Optional PII Masking
+  -> [AI Candidate Extraction (optional) | Rules-Only Fallback]
+  -> Zod Schema Validation -> Exact-Offset Quote Localization
+  -> Clause Context & Numeric Bounds Verification
+  -> Deterministic & Hinglish Rules -> Normalization & Conflict Engine
+  -> Risks + Ambiguity Simulator + Readiness Gate + Smart Questions + Brief
+```
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js `15.5.29` (App Router), React `19.1.0`, TypeScript `5.8.3` (strict mode)
+- **Styling:** Tailwind CSS `4.1.4`
+- **Validation:** Zod `3.24.2`
+- **AI SDK:** `@anthropic-ai/sdk` `0.39.0` (server-side only, optional)
+- **Testing & Eval:** Vitest `3.1.2`, `tsx` `4.19.3`, ESLint `9.25.0`
+
+---
+
+## Local Setup & Commands
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Configure environment (optional):**
+   ```bash
+   cp .env.example .env.local
+   ```
+   - `ANTHROPIC_API_KEY`: Optional server-side Anthropic key. If omitted, BriefReady runs seamlessly in **`RULES_ONLY`** mode.
+   - `ANTHROPIC_MODEL`: Model ID (defaults to `claude-3-5-haiku-latest`).
+   - `AI_DISABLED`: Set `true` to force deterministic rules-only mode.
+3. **Run development server:**
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000`.
+4. **Verification commands:**
+   - `npm test` — Run all Vitest unit, integration, security, regression, and acceptance tests.
+   - `npm run eval` — Run the benchmark harness and write `eval-results.md` + `docs/EVALUATION_RESULTS.md`.
+   - `npm run lint` — Run ESLint.
+   - `npx tsc --noEmit` — Strict TypeScript check.
+   - `npm run build` — Build production bundle.
+
+---
+
+## Privacy, Security & Limitations
+
+- **No Database / No Raw Telemetry:** BriefReady stores zero user accounts, database rows, or request logs (`console.log` is absent from `app/`, `components/`, and `lib/`).
+- **Server-Side Keys:** `ANTHROPIC_API_KEY` is read only on the server (`lib/ai/extract.ts`).
+- **Optional PII Masking:** Masks common emails and Indian/international phone numbers (`[EMAIL_1]`, `[PHONE_1]`) before external AI calls when enabled.
+- **External Provider Note:** When hybrid AI mode is enabled with an API key, the masked request text is sent to Anthropic's Messages API.
+- **Known Limitations:** Clause heuristics are conservative and not full NLU; Hinglish rules cover Romanized Hindi patterns; local evaluation uses synthetic/self-written fixtures until real anonymized data is collected. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+---
+
+## Team & Disclosures
+
+- **Team -0Degree:** Harshita Zope, Smit Patil, Diya Kothari (see [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)).
+- **AI Assistance Disclosure:** AI coding assistants were used to accelerate engineering, refactoring, test authoring, and documentation under team supervision and automated verification gates. Runtime AI extraction uses Anthropic Claude strictly as an untrusted candidate extractor constrained by deterministic verification code.
+- **Libraries & Licenses:** Built on Next.js (MIT), React (MIT), Tailwind CSS (MIT), Zod (MIT), `@anthropic-ai/sdk` (MIT), Vitest (MIT).

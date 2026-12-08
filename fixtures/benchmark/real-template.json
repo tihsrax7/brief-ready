@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "datasetType": "real_anonymized_holdout",
+    "status": "EMPTY_AWAITING_COLLECTION",
+    "instructions": "Paste real anonymized client requests here after team collection (Prompt 12). Never fabricate real-world entries.",
+    "schemaVersion": "2.0"
+  },
+  "cases": []
+}

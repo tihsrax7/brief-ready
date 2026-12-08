@@ -1,0 +1,153 @@
+import type { Requirement } from '../types';
+import { verifyCandidateToRequirement } from '../evidence/verify';
+
+/**
+ * Extracts requirements from common Hinglish / mixed-language Indian client
+ * messages conservatively. Original Hinglish substrings are always preserved
+ * as evidence quotes (never translated strings).
+ */
+export function detectHinglishRequirements(
+  request: string,
+  messageId = 'msg-1',
+): Requirement[] {
+  const results: Requirement[] = [];
+  let seq = 0;
+
+  const push = (
+    decisionKey: Requirement['decisionKey'],
+    status: Requirement['status'],
+    statement: string,
+    quote: string,
+    extra: Partial<Parameters<typeof verifyCandidateToRequirement>[1]> = {},
+  ) => {
+    seq += 1;
+    results.push(
+      verifyCandidateToRequirement(
+        {
+          id: `hinglish-${decisionKey}-${seq}`,
+          decision: decisionKey,
+          status,
+          label: statement,
+          quote,
+          source: 'rules',
+        },
+        {
+          messageId,
+          messageText: request,
+          ...extra,
+        },
+      ),
+    );
+  };
+
+  // Purpose: "Ek website chahiye", "Ek app chahiye"
+  const purposeMatch = /\b(?:ek|humko|hume|mujhe)\s+(?:[a-z]+\s+){0,2}(?:website|site|app|store|logo)\s+(?:chahiye|chahie|banana\s+hai|banwani\s+hai)\b/i.exec(
+    request,
+  );
+  if (purposeMatch) {
+    push('purpose', 'CONFIRMED', `Project purpose: ${purposeMatch[0]}`, purposeMatch[0]);
+  }
+
+  // Deadline: "Jaldi bana dena", "Jaldi chahiye"
+  const deadlineMatch = /\b(?:jaldi(?:\s+se)?\s+(?:bana\s+dena|chahiye|kar\s+dena)|jitna\s+jaldi\s+ho\s+sake)\b/i.exec(
+    request,
+  );
+  if (deadlineMatch) {
+    push('deadline', 'UNCLEAR', `Urgent Hinglish timeline (no exact date): ${deadlineMatch[0]}`, deadlineMatch[0]);
+  }
+
+  // Pages: "4-5 pages rakhna"
+  const pagesRangeMatch = /\b\d+\s*-\s*\d+\s+pages?\s*(?:rakhna|chahiye|honge)?\b/i.exec(request);
+  if (pagesRangeMatch) {
+    push('pages', 'UNCLEAR', `Page count range: ${pagesRangeMatch[0]}`, pagesRangeMatch[0]);
+  }
+
+  // Budget: "Budget 10k tak hai", "Budget 15000 ke andar hai"
+  const budgetMatch =
+    /\bbudget\s+(?:[$₹]?\s*\d[\d,]*(?:\.\d+)?\s*[kKmM]?(?:\s*(?:tak|ke\s+andar|ke\s+aas\s*paas))?(?:\s+hai)?)\b/i.exec(
+      request,
+    );
+  if (budgetMatch) {
+    push('budget', 'CONFIRMED', `Stated budget constraint: ${budgetMatch[0]}`, budgetMatch[0]);
+  }
+
+  // Features: WhatsApp ordering ("WhatsApp pe order aana chahiye")
+  const waMatch =
+    /\bwhatsapp\s+(?:pe|par|per)\s+order(?:s)?\s+(?:aana\s+chahiye|chahiye|lene\s+hai|aa\s+jaye)\b/i.exec(
+      request,
+    );
+  if (waMatch) {
+    push('features', 'CONFIRMED', 'WhatsApp ordering workflow', waMatch[0], {
+      normalizedKeyHint: 'feature.whatsapp_ordering',
+    });
+  }
+
+  // Hinglish negations & deferrals on features
+  const negFeatureMatch =
+    /\b(?:online\s+payments?|payments?|payment\s+gateway|login|dashboard|booking|cart|checkout)\s+(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|mat\s+rakhna)\b/gi;
+  for (const m of request.matchAll(negFeatureMatch)) {
+    push('features', 'CONFIRMED', `Excluded: ${m[0]}`, m[0], {
+      intentHint: 'EXCLUDE',
+    });
+  }
+
+  const deferredFeatureMatch =
+    /\b(?:online\s+payments?|payments?|login|dashboard|booking|app|chat)\s+(?:baad\s+mei?n|baad\s+me)\s+(?:karenge|dekhenge|add\s+karenge|lenge)\b/gi;
+  for (const m of request.matchAll(deferredFeatureMatch)) {
+    push('features', 'UNCLEAR', `Deferred feature (Phase 2 / later): ${m[0]}`, m[0], {
+      modalityHint: 'TENTATIVE',
+    });
+  }
+
+  const conditionalFeatureMatch =
+    /\bagar\s+budget\s+(?:hua|raha|ho)\s+toh?\s+[^.!?\n,;]+/gi;
+  for (const m of request.matchAll(conditionalFeatureMatch)) {
+    push('features', 'UNCLEAR', `Conditional feature: ${m[0]}`, m[0], {
+      modalityHint: 'CONDITIONAL',
+    });
+  }
+
+  // Content responsibilities: "Photos hum bhej denge", "Content hum bhejenge", "Content aapko banana hai"
+  const photosClientMatch =
+    /\b(?:photos?|images?|logo)\s+(?:hum|main|mein|humlog)\s+(?:bhejenge|bhej\s+denge|de\s+denge|provide\s+karenge)\b/i.exec(
+      request,
+    );
+  if (photosClientMatch) {
+    push('content_owner', 'CONFIRMED', `Client provides photos/assets: ${photosClientMatch[0]}`, photosClientMatch[0], {
+      normalizedKeyHint: 'responsibility.content.photography',
+    });
+  }
+
+  const contentClientMatch =
+    /\b(?:content|text|copy)\s+(?:hum|main|mein|humlog)\s+(?:bhejenge|bhej\s+denge|de\s+denge|provide\s+karenge)\b/i.exec(
+      request,
+    );
+  if (contentClientMatch) {
+    push('content_owner', 'CONFIRMED', `Client provides content: ${contentClientMatch[0]}`, contentClientMatch[0], {
+      normalizedKeyHint: 'responsibility.content.copywriting',
+    });
+  }
+
+  const copyAgencyMatch =
+    /\b(?:content|text|copy)\s+(?:aapko|aap|tumhe)\s+(?:banana\s+hai|likhna\s+hai|karna\s+hai)\b/i.exec(
+      request,
+    );
+  if (copyAgencyMatch) {
+    push('content_owner', 'CONFIRMED', `Freelancer writes content: ${copyAgencyMatch[0]}`, copyAgencyMatch[0], {
+      normalizedKeyHint: 'responsibility.content.copywriting',
+    });
+  }
+
+  // Hosting undecided: "Hosting ka abhi decide nahi kiya"
+  const hostingUndecidedMatch =
+    /\b(?:hosting|domain)(?:\s+aur\s+(?:hosting|domain))?\s+(?:ka|ke\s+bare\s+mein)?\s*(?:abhi\s+)?(?:decide\s+nahi\s+kiya|socha\s+nahi|pata\s+nahi|confirm\s+nahi)\b/i.exec(
+      request,
+    );
+  if (hostingUndecidedMatch) {
+    push('hosting_domain', 'UNCLEAR', `Hosting/domain undecided: ${hostingUndecidedMatch[0]}`, hostingUndecidedMatch[0], {
+      intentHint: 'UNDECIDED',
+    });
+  }
+
+  return results;
+}

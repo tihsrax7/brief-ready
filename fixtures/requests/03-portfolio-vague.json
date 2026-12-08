@@ -1,0 +1,17 @@
+{
+  "id": "03-portfolio-vague",
+  "source": "self-written",
+  "text": "Hey, need a nice minimal portfolio for my photography. Just a few pages with a photo gallery. No rush, whenever it's ready.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "MISSING",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}
