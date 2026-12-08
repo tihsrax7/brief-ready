@@ -124,6 +124,8 @@ export type Requirement = {
   unverifiedQuote?: string;
   userProposed?: boolean;
   introducedAfterBaseline?: boolean;
+  /** Client pushed this to a later phase ("login later", "baad mein"). Settled, not open. */
+  deferred?: boolean;
 };
 
 export type SourceMessage = {

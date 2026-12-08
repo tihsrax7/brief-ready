@@ -82,6 +82,29 @@ export function detectHinglishRequirements(
     });
   }
 
+  // Features listed before "hona chahiye" / "chahiye":
+  // "Membership plans, trainers ki details aur enquiry ka option hona chahiye"
+  const NOT_FEATURE =
+    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?)\b/i;
+  for (const sentence of request.matchAll(/[^.!?\n]+/g)) {
+    const listMatch =
+      /^\s*(.+?)\s+(?:(?:ka|ki|ke)\s+option\s+)?(?:hona|hone|honi|bhi)?\s*(?:chahiye|chahie)\b/i.exec(
+        sentence[0],
+      );
+    if (!listMatch?.[1]) continue;
+    const listText = listMatch[1];
+    // Negations, and look-and-feel sentences ("Design modern aur professional hona chahiye"), are not feature lists.
+    if (/\b(?:nahi|nhi|mat|design|look|style|theme)\b/i.test(listText)) continue;
+    for (const raw of listText.split(/\s*,\s*|\s+(?:aur|and|ya)\s+/i)) {
+      let piece = raw.trim();
+      // Keep "enquiry ka option" readable when the option phrase was split off.
+      if (sentence[0].includes(`${piece} ka option`)) piece = `${piece} ka option`;
+      const words = piece.split(/\s+/).length;
+      if (piece.length < 3 || words > 5 || NOT_FEATURE.test(piece)) continue;
+      push('features', 'CONFIRMED', `Feature: ${piece}`, piece);
+    }
+  }
+
   // Hinglish negations & deferrals on features
   const negFeatureMatch =
     /\b(?:online\s+payments?|payments?|payment\s+gateway|login|dashboard|booking|cart|checkout)\s+(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|mat\s+rakhna)\b/gi;

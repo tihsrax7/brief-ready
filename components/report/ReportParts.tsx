@@ -131,7 +131,10 @@ function quoteFor(key: DecisionKey, status: Status, requirements: Requirement[])
   const matches = requirements.filter(
     (r) => r.decisionKey === key && r.status !== 'MISSING' && r.evidence.length > 0,
   );
-  const preferred = matches.find((r) => r.status === status) ?? matches[0];
+  // Lead with what is in scope now: skip excluded and deferred items when anything else exists.
+  const inScope = matches.filter((r) => r.intent !== 'EXCLUDE' && !r.deferred);
+  const pool = inScope.length > 0 ? inScope : matches;
+  const preferred = pool.find((r) => r.status === status) ?? pool[0];
   return preferred?.evidence[0]?.quote ?? null;
 }
 

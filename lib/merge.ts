@@ -1,6 +1,7 @@
 import { deduplicateRequirements, detectFeasibilityTensions } from './conflicts';
 import { requirementToItem, verifyCandidateToRequirement } from './evidence/verify';
 import { detectRequirements } from './rules/decisions';
+import { markDeferredFeatures } from './rules/deferred';
 import { buildQuestions } from './rules/questions';
 import { findVague } from './rules/vague';
 import { DECISION_KEYS } from './schema';
@@ -120,7 +121,7 @@ export function buildVerifiedRequirementsReview(
     : [];
 
   const combined = [...ruleReqs, ...aiReqs];
-  const dedupedReqs = deduplicateRequirements(combined);
+  const dedupedReqs = markDeferredFeatures(deduplicateRequirements(combined), request);
   const tensions = detectFeasibilityTensions(dedupedReqs, request);
   const items = dedupedReqs.map(requirementToItem);
   const review = recomputeReviewFromItems(items, vague, effectiveMode, warnings);
