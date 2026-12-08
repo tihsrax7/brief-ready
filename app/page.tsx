@@ -126,7 +126,8 @@ export default function HomePage() {
     setReplyInput('');
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 16_000);
+    // A little longer than the server AI timeout (22 s), so the rules fallback can arrive.
+    const timer = setTimeout(() => controller.abort(), 28_000);
 
     try {
       const response = await fetch('/api/review', {

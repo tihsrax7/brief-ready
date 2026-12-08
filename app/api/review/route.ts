@@ -6,6 +6,9 @@ import { handleReviewPost } from '@/lib/review-service';
 // before it is read into memory or parsed.
 const MAX_BODY_BYTES = 16 * 1024;
 
+// Give the Gemini call room to finish on Vercel (Hobby allows up to 60 s).
+export const maxDuration = 30;
+
 /**
  * Client IP for rate limiting. On Vercel, `x-vercel-forwarded-for` and `x-real-ip`
  * are set by the platform and cannot be faked by the caller, so they win. Headers a

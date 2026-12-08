@@ -4,8 +4,10 @@ import { SYSTEM_PROMPT, buildUserMessage } from './prompt';
 
 // Google Gemini (free tier friendly). The key is read on the server only and is
 // never sent to the browser. Do not prefix these variables with NEXT_PUBLIC_.
-const DEFAULT_MODEL = 'gemini-2.5-flash';
-const DEFAULT_TIMEOUT_MS = 15_000;
+// Flash-Lite is the fastest free-tier model and thinks minimally by default.
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+// Must stay below the route's maxDuration (30 s) so the rules fallback can still answer.
+const DEFAULT_TIMEOUT_MS = 22_000;
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export type AiGenerateRequest = {
@@ -131,10 +133,13 @@ export function createGeminiClient(apiKey: string): AiClient {
       responseSchema: request.responseSchema,
     };
     if (tuned) {
-      generationConfig.temperature = request.temperature;
-      // Older 2.x Flash models "think" by default; turning it off keeps answers fast.
-      if (/^gemini-2\.5-flash/.test(model)) {
+      // Keep thinking as low as each model family allows: thinking is what makes calls slow.
+      if (/^gemini-2\./.test(model)) {
+        generationConfig.temperature = request.temperature;
         generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      } else {
+        // Gemini 3+ (and aliases): Google advises default sampling, and "minimal" thinking.
+        generationConfig.thinkingConfig = { thinkingLevel: 'minimal' };
       }
     }
     return fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {

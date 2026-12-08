@@ -13,7 +13,7 @@
 - **Domain Modules (`lib/`):**
   - `types.ts`, `schema.ts` (8 decision keys + `other`, quote non-null invariant)
   - `rules/`: `vague.ts`, `dates.ts`, `decisions.ts`, `pii.ts`, `questions.ts`
-  - `ai/`: `prompt.ts`, `extract.ts` (tool-forced structured extraction, 15s timeout, `AI_DISABLED` kill switch)
+  - `ai/`: `prompt.ts`, `extract.ts` (tool-forced structured extraction, 22s timeout, `AI_DISABLED` kill switch)
   - `verify/quote.ts` (`norm`, `quoteFound`, `findQuoteRange`, `verifyItems`)
   - `merge.ts`, `reply.ts`, `brief.ts`, `export.ts`, `rate-limit.ts`, `saved-example.ts`
 - **Tests & Eval:** 10 Vitest suites (`42` tests), `scripts/eval.ts`, 16 self-written fixtures in `fixtures/requests/*.json`, `eval-results.md`.

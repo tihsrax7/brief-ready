@@ -42,7 +42,7 @@ Request / Reply -> Input Validation & Optional PII Masking
 - **Framework:** Next.js `15.5.29` (App Router), React `19.1.0`, TypeScript `5.8.3` (strict mode)
 - **Styling:** Tailwind CSS `4.1.4`
 - **Validation:** Zod `3.24.2`
-- **AI:** Google Gemini REST API (`gemini-2.5-flash`, free tier, server-side only, optional; rules-only fallback)
+- **AI:** Google Gemini REST API (`gemini-3.5-flash-lite`, free tier, server-side only, optional; rules-only fallback)
 - **Testing & Eval:** Vitest `3.1.2`, `tsx` `4.19.3`, ESLint `9.25.0`
 
 ---
@@ -59,7 +59,7 @@ Request / Reply -> Input Validation & Optional PII Masking
    ```
    - `GEMINI_API_KEY`: Optional server-side Google Gemini key (free from https://aistudio.google.com/apikey). If omitted, BriefReady runs seamlessly in **`RULES_ONLY`** mode.
    - `AI_DAILY_LIMIT` / `AI_PER_MINUTE_LIMIT`: Caps on Gemini calls (defaults 200 per day, 8 per minute). When reached, the app falls back to rules-only mode.
-   - `GEMINI_MODEL`: Model ID (defaults to `gemini-2.5-flash`).
+   - `GEMINI_MODEL`: Model ID (defaults to `gemini-3.5-flash-lite`).
    - `AI_DISABLED`: Set `true` to force deterministic rules-only mode.
 3. **Run development server:**
    ```bash

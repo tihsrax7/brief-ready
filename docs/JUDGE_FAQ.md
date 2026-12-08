@@ -13,7 +13,7 @@ Checking `request.includes(quote)` fails when a quote appears inside a negated o
 Requirements normalize to granular semantic keys (`deliverable.page.menu`, `deliverable.page.contact`, `constraint.budget.maximum`). Adding a Contact page alongside a Menu page produces zero conflict. Changing `"₹15,000"` to `"Maximum ₹10,000"` or `"four pages"` to `"six pages"` triggers a typed conflict (`BUDGET_CONTRADICTION`, `NUMERIC_CONTRADICTION`) preserving both quotes so the user chooses **Keep previous**, **Accept new**, or **Leave unresolved**.
 
 ### 5. What happens when AI is unavailable?
-If `GEMINI_API_KEY` is missing, `AI_DISABLED=true` is set, or the Gemini API times out (`15s`), hits its free quota or the daily AI cap, errors, or fails Zod validation, `/api/review` automatically returns a verified `RULES_ONLY` review with an explicit `fallbackReason` shown in the UI and **Live Trust Inspector**.
+If `GEMINI_API_KEY` is missing, `AI_DISABLED=true` is set, or the Gemini API times out (`22s`), hits its free quota or the daily AI cap, errors, or fails Zod validation, `/api/review` automatically returns a verified `RULES_ONLY` review with an explicit `fallbackReason` shown in the UI and **Live Trust Inspector**.
 
 ### 6. How is user privacy handled?
 BriefReady has no database, no login, no persistent history, and never logs request text (`console.log` is absent from `app/`, `components/`, and `lib/`). Optional PII masking (`lib/rules/pii.ts`) replaces emails and Indian/international phone numbers with tokens (`[EMAIL_1]`, `[PHONE_1]`) before external AI calls and unmasks them locally.
