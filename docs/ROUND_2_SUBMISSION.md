@@ -8,7 +8,7 @@
 1. **Quote-Verified Requirement Extraction (Upgraded to Evidence Integrity Engine):**
    - Exact original-text offset localization (`lib/verify/quote.ts`) + clause-level negation, tentative, conditional, example, question, and numeric/currency consistency verification (`lib/evidence/`).
 2. **Hybrid AI + Deterministic Rules with Offline/Rules-Only Fallback:**
-   - Tool-forced `@anthropic-ai/sdk` extraction (`lib/ai/extract.ts`) constrained by Zod (`lib/schema.ts`) and deterministic rules (`lib/rules/`), with seamless `RULES_ONLY` fallback (`0.31 ms` median latency on 16 fixtures).
+   - Schema-forced Google Gemini extraction (`lib/ai/extract.ts`) constrained by Zod (`lib/schema.ts`) and deterministic rules (`lib/rules/`), with seamless `RULES_ONLY` fallback (`0.31 ms` median latency on 16 fixtures).
 3. **Versioned Client Reply Loop:**
    - Immutable `SourceMessage[]` history, `ProjectRevision[]` diffs, granular conflict taxonomy (`lib/conflicts.ts`), and working `ScopeBaseline` scope-creep detection (`lib/versions.ts`).
 

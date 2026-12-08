@@ -19,7 +19,7 @@ A decision is MISSING if no item exists for it, UNCLEAR if any item for it is UN
 Clarity score = number of CONFIRMED decisions, shown as n / 8. No weighting. Readiness is tracked separately from Clarity.
 
 STACK & COMMANDS
-Next.js App Router, TypeScript strict, Tailwind, Zod, @anthropic-ai/sdk, Vitest. Deploy on Vercel. Model name comes from env ANTHROPIC_MODEL, key from ANTHROPIC_API_KEY.
+Next.js App Router, TypeScript strict, Tailwind, Zod, Google Gemini REST API (no SDK, `lib/ai/extract.ts`), Vitest. Deploy on Vercel. Model name comes from env GEMINI_MODEL, key from GEMINI_API_KEY. AI calls are capped by AI_DAILY_LIMIT and AI_PER_MINUTE_LIMIT.
 Commands: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run eval`.
 
 FOLDER LAYOUT

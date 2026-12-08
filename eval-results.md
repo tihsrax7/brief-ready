@@ -1,6 +1,6 @@
 # BriefReady Evaluation Results
 
-Run date: 2026-12-07T19:56:41.460Z
+Run date: 2026-12-08T18:13:46.932Z
 Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/semantic cases, 0 real anonymized cases (awaiting independent collection).
 
 ## Summary Metrics — Mode B (Rules-Only) on 16 Core Fixtures
@@ -12,12 +12,12 @@ Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/sem
 | Exact-match accuracy vs hand labels | 96.1% (123/128) | reported |
 | Vague words flagged (rules-only) | 7/7 fixtures | 100% |
 | Missing decisions flagged (rules-only) | 15/15 fixtures | 100% |
-| Median / P95 rules-only latency | 0.22 ms / 6.34 ms | low latency |
+| Median / P95 rules-only latency | 0.65 ms / 9.52 ms | low latency |
 
 ## Mode A (Unchecked AI Candidates) vs Mode C (BriefReady Evidence Firewall) — 10 Synthetic Cases
 
 > [!NOTE]
-> Mode A simulates unchecked AI candidate claims (negation reversal, fabricated quotes, currency assumptions, tentative/conditional over-confirmation). Live Anthropic API runs remain skipped when `ANTHROPIC_API_KEY` is unset.
+> Mode A simulates unchecked AI candidate claims (negation reversal, fabricated quotes, currency assumptions, tentative/conditional over-confirmation). Live Gemini API runs remain skipped when `GEMINI_API_KEY` is unset.
 
 | Metric | Mode A (Unchecked Candidate) | Mode C (BriefReady Verified) |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/sem
 ## Summary Metrics — Live AI + Rules Mode
 
 > [!NOTE]
-> Live AI mode (`ai+rules`) was **SKIPPED** during this run because `ANTHROPIC_API_KEY` is not set in the environment. Set `ANTHROPIC_API_KEY` and re-run `npm run eval` to populate live AI metrics.
+> Live AI mode (`ai+rules`) was **SKIPPED** during this run because `GEMINI_API_KEY` is not set in the environment. Set `GEMINI_API_KEY` and re-run `npm run eval` to populate live AI metrics.
 
 ## Versioned Client Reply Loop Evaluation (Rules-Only)
 

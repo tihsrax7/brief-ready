@@ -1,14 +1,311 @@
 @import "tailwindcss";
 
+/*
+ * BriefReady theme: one colour (emerald) on soft neutrals.
+ * The existing panels use Tailwind's slate / amber / rose / sky / purple classes, so those
+ * palettes are re-mapped here to tones of the same green. Status meaning stays the same:
+ * deep green = confirmed, soft sage = unclear, grey = missing.
+ */
+@theme {
+  --font-sans: var(--font-manrope), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+
+  --color-slate-50: #f7f9f8;
+  --color-slate-100: #eef2f0;
+  --color-slate-200: #e4eae7;
+  --color-slate-300: #cdd6d2;
+  --color-slate-400: #a3ada9;
+  --color-slate-500: #7d8984;
+  --color-slate-600: #66726d;
+  --color-slate-700: #4d5a55;
+  --color-slate-800: #2f3a36;
+  --color-slate-900: #16211d;
+  --color-slate-950: #16211d;
+
+  --color-emerald-50: #eef6f2;
+  --color-emerald-100: #dcece4;
+  --color-emerald-200: #c3ded1;
+  --color-emerald-300: #9cc4b5;
+  --color-emerald-400: #5e9c86;
+  --color-emerald-500: #2f8466;
+  --color-emerald-600: #0f6b4f;
+  --color-emerald-700: #0c5a43;
+  --color-emerald-800: #0a4d39;
+  --color-emerald-900: #083d2e;
+  --color-emerald-950: #062a20;
+
+  --color-amber-50: #f3f8f5;
+  --color-amber-100: #e6f0eb;
+  --color-amber-200: #d3e6dd;
+  --color-amber-300: #b5d3c6;
+  --color-amber-400: #8dbba8;
+  --color-amber-500: #5e9c86;
+  --color-amber-600: #4a8571;
+  --color-amber-700: #3a6e5c;
+  --color-amber-800: #2c5a4a;
+  --color-amber-900: #234a3d;
+  --color-amber-950: #1a3a2f;
+
+  --color-rose-50: #f6f7f6;
+  --color-rose-100: #eceeed;
+  --color-rose-200: #dde1df;
+  --color-rose-300: #c8cecb;
+  --color-rose-400: #a3aca8;
+  --color-rose-500: #858f8a;
+  --color-rose-600: #6b7570;
+  --color-rose-700: #56605b;
+  --color-rose-800: #434c48;
+  --color-rose-900: #333b37;
+  --color-rose-950: #252b28;
+
+  --color-sky-50: #eef6f2;
+  --color-sky-100: #dcece4;
+  --color-sky-200: #c3ded1;
+  --color-sky-300: #9cc4b5;
+  --color-sky-400: #5e9c86;
+  --color-sky-500: #2f8466;
+  --color-sky-600: #0f6b4f;
+  --color-sky-700: #0c5a43;
+  --color-sky-800: #0a4d39;
+  --color-sky-900: #083d2e;
+  --color-sky-950: #062a20;
+
+  --color-purple-50: #f3f8f5;
+  --color-purple-100: #e6f0eb;
+  --color-purple-200: #d3e6dd;
+  --color-purple-300: #b5d3c6;
+  --color-purple-400: #8dbba8;
+  --color-purple-500: #5e9c86;
+  --color-purple-600: #4a8571;
+  --color-purple-700: #3a6e5c;
+  --color-purple-800: #2c5a4a;
+  --color-purple-900: #234a3d;
+  --color-purple-950: #1a3a2f;
+}
+
 :root {
   color-scheme: light;
+  --g: #0f6b4f;
+  --gd: #0a4d39;
+  --g2: #5e9c86;
+  --g3: #d3e6dd;
+  --g4: #eef6f2;
+  --ink: #16211d;
+  --mute: #6f7a75;
+  --line: #e4eae7;
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #fbfcfb;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
 }
+
+/* Panel headings inside the workspace read as formal serif titles. */
+.br-panels h2 {
+  font-family: var(--font-serif);
+  font-size: 1.45rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+  letter-spacing: 0 !important;
+  color: var(--ink) !important;
+}
+
+/* Primary dark buttons inside the panels use the brand green. */
+.br-panels .bg-slate-900 {
+  background-color: var(--g);
+}
+.br-panels .hover\:bg-slate-800:hover {
+  background-color: var(--gd);
+}
+.br-panels .rounded-full {
+  border-radius: 2px;
+}
+
+/* Soft shadows instead of hard card edges. */
+.br-panels section.shadow-xs {
+  box-shadow: 0 18px 40px -32px rgba(10, 77, 57, 0.35);
+}
+
+.serif {
+  font-family: var(--font-serif);
+}
+
+/* ---------- Report layout ---------- */
+
+.br-band {
+  background:
+    radial-gradient(700px 300px at 85% 20%, rgba(255, 255, 255, 0.1), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 9px),
+    linear-gradient(160deg, var(--g), var(--gd));
+  color: #fff;
+}
+
+.br-nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.br-nav-link:hover {
+  color: #fff;
+}
+.br-nav-link[aria-current='page'] {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+.br-sheet {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 30px 70px -36px rgba(10, 77, 57, 0.45),
+    0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.br-cell {
+  position: relative;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.br-cell:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -22px rgba(10, 77, 57, 0.5);
+  z-index: 2;
+  background: #fff;
+  outline: 1px solid var(--g3);
+}
+.br-cell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+.br-cell[data-status='CONFIRMED'] {
+  background: linear-gradient(180deg, var(--g4), #fff);
+}
+.br-cell[data-status='CONFIRMED']::after {
+  background: var(--g);
+}
+.br-cell[data-status='UNCLEAR']::after {
+  background: #9cc4b5;
+}
+.br-cell[data-status='MISSING'] {
+  background: #fcfdfc;
+}
+
+.br-mark-ok {
+  border-bottom: 1.5px solid var(--g);
+  color: var(--ink);
+}
+.br-mark-unclear {
+  background: var(--g4);
+  color: var(--g);
+  padding: 0 3px;
+  box-shadow: inset 0 -1.5px 0 var(--g2);
+}
+.br-mark-excluded {
+  color: #a3aca8;
+  text-decoration: line-through;
+}
+
+.br-list {
+  list-style: none;
+  counter-reset: br;
+}
+.br-list > li {
+  counter-increment: br;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.br-list > li::before {
+  content: counter(br, decimal-leading-zero);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--g);
+  line-height: 1.2;
+}
+
+.br-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--g);
+  color: #fff;
+  box-shadow: 0 14px 28px -14px rgba(15, 107, 79, 0.8);
+  transition: background 0.2s ease;
+}
+.br-btn:hover {
+  background: var(--gd);
+}
+.br-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.br-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--g);
+  border: 1px solid var(--g);
+  background: #fff;
+}
+.br-btn-ghost:hover {
+  background: var(--g4);
+}
+
+@keyframes br-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.br-rise {
+  animation: br-up 0.7s both;
+}
+.br-rise-2 {
+  animation: br-up 0.8s 0.1s both;
+}
+.br-rise-3 {
+  animation: br-up 0.8s 0.2s both;
+}
+
+@keyframes br-draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+.br-seg {
+  stroke-dasharray: 60;
+  animation: br-draw 1.2s ease-out both;
+}
+.br-seg-dotted {
+  stroke-dasharray: 2 3;
+}
+
+/* ---------- Base helpers kept from the original app ---------- */
 
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
@@ -23,12 +320,14 @@ body {
 }
 
 :where(a:any-link, button, input, select, textarea):focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid var(--g);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -7,7 +7,7 @@ flowchart TD
     U[Freelancer] -->|Paste request / reply + select project type| UI[Next.js Workspace UI]
     UI -->|POST /api/review| API[API Route + Rate Limiter]
     API -->|Validate <= 4000 chars + optional PII mask| AI{AI Enabled & Key Present?}
-    AI -->|Yes| Claude[Anthropic Tool Extraction - Untrusted Candidates]
+    AI -->|Yes| Claude[Gemini JSON Extraction - Untrusted Candidates]
     AI -->|No / Failure / Timeout| Fallback[Rules-Only Mode]
     Claude --> Schema[Zod Schema Validation]
     Schema --> Evid[Evidence Localization & Offset Mapping]

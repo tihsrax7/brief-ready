@@ -156,7 +156,7 @@ function percentile(values: number[], p: number): string {
 async function main() {
   const fixtures = loadFixtures();
   const benchmarkCases = loadBenchmarkCases();
-  const hasApiKey = Boolean(process.env.ANTHROPIC_API_KEY?.trim()) && !isAiDisabled();
+  const hasApiKey = Boolean(process.env.GEMINI_API_KEY?.trim()) && !isAiDisabled();
 
   const rulesStats = emptyStats();
   const aiStats = emptyStats();
@@ -388,7 +388,7 @@ async function main() {
     '## Mode A (Unchecked AI Candidates) vs Mode C (BriefReady Evidence Firewall) — 10 Synthetic Cases',
     '',
     '> [!NOTE]',
-    '> Mode A simulates unchecked AI candidate claims (negation reversal, fabricated quotes, currency assumptions, tentative/conditional over-confirmation). Live Anthropic API runs remain skipped when `ANTHROPIC_API_KEY` is unset.',
+    '> Mode A simulates unchecked AI candidate claims (negation reversal, fabricated quotes, currency assumptions, tentative/conditional over-confirmation). Live Gemini API runs remain skipped when `GEMINI_API_KEY` is unset.',
     '',
     `| Metric | Mode A (Unchecked Candidate) | Mode C (BriefReady Verified) |`,
     `| --- | --- | --- |`,
@@ -410,7 +410,7 @@ async function main() {
           `| Exact-match accuracy vs hand labels | ${pct(aiStats.exactMatches, aiStats.totalDecisions)} (${aiStats.exactMatches}/${aiStats.totalDecisions}) | reported |`,
           `| Median / P95 live AI latency | ${percentile(aiStats.latenciesMs, 0.5)} / ${percentile(aiStats.latenciesMs, 0.95)} | tracked |`,
         ].join('\n')
-      : '> [!NOTE]\n> Live AI mode (`ai+rules`) was **SKIPPED** during this run because `ANTHROPIC_API_KEY` is not set in the environment. Set `ANTHROPIC_API_KEY` and re-run `npm run eval` to populate live AI metrics.',
+      : '> [!NOTE]\n> Live AI mode (`ai+rules`) was **SKIPPED** during this run because `GEMINI_API_KEY` is not set in the environment. Set `GEMINI_API_KEY` and re-run `npm run eval` to populate live AI metrics.',
     '',
     '## Versioned Client Reply Loop Evaluation (Rules-Only)',
     '',

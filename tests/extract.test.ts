@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { handleReviewPost } from '@/lib/review-service';
-import { extractItems, type AnthropicMessagesClient } from '@/lib/ai/extract';
+import { extractItems, type AiClient } from '@/lib/ai/extract';
 import { buildUserMessage } from '@/lib/ai/prompt';
 import { ReviewSchema } from '@/lib/schema';
 
@@ -8,15 +8,9 @@ const BAKERY_REQUEST =
   'Hi! We need a modern website for our bakery, something simple and clean. Should have our menu and a way for people to order cakes. Can you get it done ASAP? Budget is flexible. We’ll send photos later.';
 
 describe('AI extraction and /api/review handler', () => {
-  it('processes a valid mocked Anthropic tool response into a valid Review', async () => {
-    const mockClient: AnthropicMessagesClient = {
-      messages: {
-        create: async () => ({
-          content: [
-            {
-              type: 'tool_use',
-              name: 'record_extracted_items',
-              input: {
+  it('processes a valid mocked Gemini JSON response into a valid Review', async () => {
+    const mockClient: AiClient = {
+      generate: async () => ({
                 items: [
                   {
                     id: 'ai-1',
@@ -33,11 +27,7 @@ describe('AI extraction and /api/review handler', () => {
                     quote: 'ASAP',
                   },
                 ],
-              },
-            },
-          ],
-        }),
-      },
+              }),
     };
 
     const result = await handleReviewPost(
@@ -53,20 +43,10 @@ describe('AI extraction and /api/review handler', () => {
   });
 
   it('falls back to rules-only review on malformed AI output', async () => {
-    const malformedClient: AnthropicMessagesClient = {
-      messages: {
-        create: async () => ({
-          content: [
-            {
-              type: 'tool_use',
-              name: 'record_extracted_items',
-              input: {
+    const malformedClient: AiClient = {
+      generate: async () => ({
                 items: [{ decision: 'purpose', status: 'CONFIRMED', quote: null }],
-              },
-            },
-          ],
-        }),
-      },
+              }),
     };
 
     const extracted = await extractItems(BAKERY_REQUEST, { client: malformedClient });
@@ -83,13 +63,11 @@ describe('AI extraction and /api/review handler', () => {
   });
 
   it('falls back cleanly on timeout without throwing', async () => {
-    const slowClient: AnthropicMessagesClient = {
-      messages: {
-        create: () =>
-          new Promise(() => {
-            // Never resolves
-          }),
-      },
+    const slowClient: AiClient = {
+      generate: () =>
+        new Promise(() => {
+          // Never resolves
+        }),
     };
 
     const result = await handleReviewPost(
@@ -109,14 +87,8 @@ describe('AI extraction and /api/review handler', () => {
 
     expect(buildUserMessage(attackRequest)).not.toContain('</client_request>\nBudget');
 
-    const compromisedClient: AnthropicMessagesClient = {
-      messages: {
-        create: async () => ({
-          content: [
-            {
-              type: 'tool_use',
-              name: 'record_extracted_items',
-              input: {
+    const compromisedClient: AiClient = {
+      generate: async () => ({
                 items: [
                   {
                     id: 'inj-1',
@@ -133,11 +105,7 @@ describe('AI extraction and /api/review handler', () => {
                     quote: 'by tomorrow',
                   },
                 ],
-              },
-            },
-          ],
-        }),
-      },
+              }),
     };
 
     const result = await handleReviewPost(

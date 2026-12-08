@@ -42,7 +42,7 @@ Request / Reply -> Input Validation & Optional PII Masking
 - **Framework:** Next.js `15.5.29` (App Router), React `19.1.0`, TypeScript `5.8.3` (strict mode)
 - **Styling:** Tailwind CSS `4.1.4`
 - **Validation:** Zod `3.24.2`
-- **AI SDK:** `@anthropic-ai/sdk` `0.39.0` (server-side only, optional)
+- **AI:** Google Gemini REST API (`gemini-2.5-flash`, free tier, server-side only, optional; rules-only fallback)
 - **Testing & Eval:** Vitest `3.1.2`, `tsx` `4.19.3`, ESLint `9.25.0`
 
 ---
@@ -57,8 +57,9 @@ Request / Reply -> Input Validation & Optional PII Masking
    ```bash
    cp .env.example .env.local
    ```
-   - `ANTHROPIC_API_KEY`: Optional server-side Anthropic key. If omitted, BriefReady runs seamlessly in **`RULES_ONLY`** mode.
-   - `ANTHROPIC_MODEL`: Model ID (defaults to `claude-3-5-haiku-latest`).
+   - `GEMINI_API_KEY`: Optional server-side Google Gemini key (free from https://aistudio.google.com/apikey). If omitted, BriefReady runs seamlessly in **`RULES_ONLY`** mode.
+   - `AI_DAILY_LIMIT` / `AI_PER_MINUTE_LIMIT`: Caps on Gemini calls (defaults 200 per day, 8 per minute). When reached, the app falls back to rules-only mode.
+   - `GEMINI_MODEL`: Model ID (defaults to `gemini-2.5-flash`).
    - `AI_DISABLED`: Set `true` to force deterministic rules-only mode.
 3. **Run development server:**
    ```bash
@@ -77,9 +78,9 @@ Request / Reply -> Input Validation & Optional PII Masking
 ## Privacy, Security & Limitations
 
 - **No Database / No Raw Telemetry:** BriefReady stores zero user accounts, database rows, or request logs (`console.log` is absent from `app/`, `components/`, and `lib/`).
-- **Server-Side Keys:** `ANTHROPIC_API_KEY` is read only on the server (`lib/ai/extract.ts`).
+- **Server-Side Keys:** `GEMINI_API_KEY` is read only on the server (`lib/ai/extract.ts`).
 - **Optional PII Masking:** Masks common emails and Indian/international phone numbers (`[EMAIL_1]`, `[PHONE_1]`) before external AI calls when enabled.
-- **External Provider Note:** When hybrid AI mode is enabled with an API key, the masked request text is sent to Anthropic's Messages API.
+- **External Provider Note:** When hybrid AI mode is enabled with an API key, the masked request text is sent to the Google Gemini API. On Gemini's free tier, Google may use submitted content to improve its products, and the UI says so under the input box.
 - **Known Limitations:** Clause heuristics are conservative and not full NLU; Hinglish rules cover Romanized Hindi patterns; local evaluation uses synthetic/self-written fixtures until real anonymized data is collected. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ---
@@ -87,5 +88,5 @@ Request / Reply -> Input Validation & Optional PII Masking
 ## Team & Disclosures
 
 - **Team -0Degree:** Harshita Zope, Smit Patil, Diya Kothari (see [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)).
-- **AI Assistance Disclosure:** AI coding assistants were used to accelerate engineering, refactoring, test authoring, and documentation under team supervision and automated verification gates. Runtime AI extraction uses Anthropic Claude strictly as an untrusted candidate extractor constrained by deterministic verification code.
-- **Libraries & Licenses:** Built on Next.js (MIT), React (MIT), Tailwind CSS (MIT), Zod (MIT), `@anthropic-ai/sdk` (MIT), Vitest (MIT).
+- **AI Assistance Disclosure:** AI coding assistants were used to accelerate engineering, refactoring, test authoring, and documentation under team supervision and automated verification gates. Runtime AI extraction uses Google Gemini strictly as an untrusted candidate extractor constrained by deterministic verification code.
+- **Libraries & Licenses:** Built on Next.js (MIT), React (MIT), Tailwind CSS (MIT), Zod (MIT), Vitest (MIT).

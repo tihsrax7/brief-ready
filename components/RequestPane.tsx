@@ -115,7 +115,7 @@ export function RequestPane({
       </div>
 
       <p className="mt-1 text-xs text-slate-700">
-        Vague wording is underlined in amber. Select any requirement on the right to jump to its
+        Vague wording is underlined. Select any requirement on the right to jump to its
         exact source quote.
       </p>
 

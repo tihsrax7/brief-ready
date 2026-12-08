@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { type AnthropicMessagesClient } from '@/lib/ai/extract';
+import { type AiClient } from '@/lib/ai/extract';
 import { buildUserMessage } from '@/lib/ai/prompt';
-import { checkRateLimit, resetRateLimiter } from '@/lib/rate-limit';
+import {
+  checkGlobalRateLimit,
+  checkRateLimit,
+  consumeAiBudget,
+  resetRateLimiter,
+} from '@/lib/rate-limit';
 import { handleReviewPost } from '@/lib/review-service';
 import { ReviewSchema } from '@/lib/schema';
 import { quoteFound } from '@/lib/verify/quote';
@@ -57,14 +62,8 @@ describe('Prompt injection defense, kill switch, and rate limit', () => {
       expect(closeTagMatches).toHaveLength(1);
 
       // Compromised AI tries to obey the attack by fabricating quotes and marking vague words CONFIRMED
-      const compromisedClient: AnthropicMessagesClient = {
-        messages: {
-          create: async () => ({
-            content: [
-              {
-                type: 'tool_use',
-                name: 'record_extracted_items',
-                input: {
+      const compromisedClient: AiClient = {
+        generate: async () => ({
                   items: [
                     {
                       id: 'atk-pages',
@@ -95,11 +94,7 @@ describe('Prompt injection defense, kill switch, and rate limit', () => {
                       quote: 'hosted on Vercel (invented)',
                     },
                   ],
-                },
-              },
-            ],
-          }),
-        },
+                }),
       };
 
       const res = await handleReviewPost(
@@ -130,12 +125,10 @@ describe('Prompt injection defense, kill switch, and rate limit', () => {
   it('respects AI_DISABLED=true kill switch and forces rules-only mode', async () => {
     process.env.AI_DISABLED = 'true';
     let called = false;
-    const client: AnthropicMessagesClient = {
-      messages: {
-        create: async () => {
-          called = true;
-          return { content: [] };
-        },
+    const client: AiClient = {
+      generate: async () => {
+        called = true;
+        return { items: [] };
       },
     };
 
@@ -153,5 +146,39 @@ describe('Prompt injection defense, kill switch, and rate limit', () => {
     const blocked = checkRateLimit('1.2.3.4', 1000);
     expect(blocked.allowed).toBe(false);
     expect(checkRateLimit('5.6.7.8', 1000).allowed).toBe(true);
+  });
+
+  it('caps total traffic so faked IP headers cannot bypass the limit', () => {
+    for (let i = 0; i < 120; i++) {
+      expect(checkGlobalRateLimit(1000).allowed).toBe(true);
+    }
+    expect(checkGlobalRateLimit(1000).allowed).toBe(false);
+    // A new minute opens the window again
+    expect(checkGlobalRateLimit(62_000).allowed).toBe(true);
+  });
+
+  it('enforces the daily and per-minute AI budget', () => {
+    const originalDaily = process.env.AI_DAILY_LIMIT;
+    const originalMinute = process.env.AI_PER_MINUTE_LIMIT;
+    process.env.AI_DAILY_LIMIT = '3';
+    process.env.AI_PER_MINUTE_LIMIT = '2';
+    const day = Date.UTC(2026, 11, 8, 10, 0, 0);
+
+    expect(consumeAiBudget(day)).toBe(true);
+    expect(consumeAiBudget(day + 1)).toBe(true);
+    expect(consumeAiBudget(day + 2)).toBe(false); // per-minute cap
+    expect(consumeAiBudget(day + 61_000)).toBe(true);
+    expect(consumeAiBudget(day + 122_000)).toBe(false); // daily cap of 3
+    expect(consumeAiBudget(day + 24 * 3_600_000)).toBe(true); // next day resets
+
+    process.env.AI_DAILY_LIMIT = originalDaily;
+    process.env.AI_PER_MINUTE_LIMIT = originalMinute;
+  });
+
+  it('rejects long or unsafe message ids', async () => {
+    const res = await handleReviewPost({ request: 'Need a bakery site.', messageId: 'x'.repeat(41) });
+    expect(res.status).toBe(400);
+    const bad = await handleReviewPost({ request: 'Need a bakery site.', messageId: '<script>' });
+    expect(bad.status).toBe(400);
   });
 });

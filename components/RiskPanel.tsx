@@ -57,7 +57,6 @@ export function RiskPanel({ risks }: RiskPanelProps) {
             <li key={risk.id} className="rounded-md border border-slate-200 bg-slate-50 p-3.5">
               <div className="flex flex-wrap items-center gap-2">
                 <SeverityBadge severity={risk.severity} />
-                <span className="text-xs font-mono text-slate-700">{risk.type}</span>
               </div>
               <h3 className="mt-1.5 text-sm font-semibold text-slate-950">{risk.title}</h3>
               <p className="mt-1 text-xs text-slate-800">{risk.explanation}</p>

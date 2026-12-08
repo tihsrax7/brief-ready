@@ -9,8 +9,18 @@ import { QuestionList } from '@/components/QuestionList';
 import { RequestPane } from '@/components/RequestPane';
 import { ReviewList } from '@/components/ReviewList';
 import { RiskPanel } from '@/components/RiskPanel';
-import { ReadinessBadge, SeverityBadge } from '@/components/StatusBadge';
 import { TrustInspector } from '@/components/TrustInspector';
+import {
+  ClarityGauge,
+  DECISION_ORDER,
+  DecisionGrid,
+  MarkedMessage,
+  QuestionsColumn,
+  READINESS_LABELS,
+  RisksColumn,
+  headlineFor,
+  inShortText,
+} from '@/components/report/ReportParts';
 import { buildProfessionalBrief } from '@/lib/brief';
 import {
   BAKERY_SAMPLE_TEXT,
@@ -53,7 +63,7 @@ type WorkspaceTab =
 
 const WORKSPACE_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
   { id: 'overview', label: 'Overview' },
-  { id: 'review', label: 'Review' },
+  { id: 'review', label: 'Evidence' },
   { id: 'risks', label: 'Risks' },
   { id: 'ambiguity', label: 'Ambiguity' },
   { id: 'questions', label: 'Questions' },
@@ -70,7 +80,6 @@ export default function HomePage() {
   const [workspace, setWorkspace] = useState<ProjectWorkspaceState | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('overview');
   const [isSavedExample, setIsSavedExample] = useState(false);
-  const [modelName, setModelName] = useState('claude-3-5-haiku-latest');
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckingReply, setIsCheckingReply] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -130,9 +139,6 @@ export default function HomePage() {
         }),
         signal: controller.signal,
       });
-
-      const headerModel = response.headers.get('X-BriefReady-Model');
-      if (headerModel) setModelName(headerModel);
 
       const data = await response.json();
       if (!response.ok) {
@@ -292,362 +298,310 @@ export default function HomePage() {
     }
   }
 
+  const modeLabel = !workspace
+    ? null
+    : isSavedExample
+      ? 'Saved demo'
+      : workspace.trace.mode === 'HYBRID'
+        ? 'AI + rules'
+        : 'Rules only';
+  const headline = workspace ? headlineFor(workspace.readiness.clarityScore.confirmed) : null;
+  const topBlocker = workspace?.readiness.blockers[0];
+  const isOverview = activeTab === 'overview';
+
+  function startNewRequest() {
+    setWorkspace(null);
+    setIsSavedExample(false);
+    setErrorMsg(null);
+    setReplyErrorMsg(null);
+  }
+
   return (
     <>
       <a
         href="#main-content"
-        className="visually-hidden fixed top-2 left-2 z-50 rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white"
+        className="visually-hidden fixed top-2 left-2 z-50 bg-[var(--g)] px-3 py-2 text-sm font-medium text-white"
       >
         Skip to main content
       </a>
 
-      <header className="no-print border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-lg font-bold tracking-tight text-slate-950">BriefReady</h1>
-            <span className="text-xs text-slate-700">
-              Evidence-grounded requirements firewall
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {workspace && (
-              <>
-                <span className="rounded border border-slate-300 bg-slate-50 px-2 py-1 font-medium text-slate-800">
-                  {PROJECT_TEMPLATES[workspace.projectCategory].label}
-                </span>
-                <span className="rounded border border-slate-300 bg-slate-50 px-2 py-1 font-mono font-medium text-slate-800">
-                  {isSavedExample ? 'SAVED DEMO' : workspace.trace.mode}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWorkspace(null);
-                    setIsSavedExample(false);
-                    setErrorMsg(null);
-                    setReplyErrorMsg(null);
-                  }}
-                  className="min-h-8 rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-900 hover:bg-slate-50"
-                >
-                  New request
-                </button>
-              </>
-            )}
-            <span className="text-slate-700">
-              Model: <span className="font-mono font-medium">{modelName}</span> · AI drafts, code
-              verifies
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
+      <header
+        className={`br-band no-print px-6 lg:px-16 ${
+          workspace ? (isOverview ? 'pb-[72px]' : 'pb-10') : 'pb-[96px]'
+        }`}
       >
-        {!workspace ? (
-          <div className="mx-auto max-w-4xl space-y-6">
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
-              <h2 className="text-xl font-bold tracking-tight text-slate-950">
-                Clarify the scope before you commit.
-              </h2>
-              <p className="mt-1 text-sm text-slate-700">
-                Paste any vague client message. BriefReady verifies quotes against source clauses,
-                flags exclusions, risks, and hidden ambiguities, and builds a brief where anything
-                unconfirmed stays <strong>To be confirmed</strong>.
-              </p>
+        <div className="mx-auto max-w-[1312px]">
+          <div className="flex min-h-[66px] flex-wrap items-center gap-x-8 gap-y-2 border-b border-white/15 py-3">
+            <button
+              type="button"
+              onClick={startNewRequest}
+              className="serif text-[28px] font-semibold text-white"
+              aria-label="BriefReady home"
+            >
+              Brief<span className="font-medium italic opacity-75">Ready</span>
+            </button>
 
-              <form onSubmit={handleAnalyze} className="mt-4 space-y-3" noValidate>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <label htmlFor="request-input" className="text-sm font-semibold text-slate-900">
-                    Client request
-                  </label>
-                  <span className="text-xs text-slate-700">
-                    {requestInput.length} / 4000 characters
-                  </span>
-                </div>
-
-                <textarea
-                  id="request-input"
-                  name="request"
-                  rows={5}
-                  maxLength={4000}
-                  value={requestInput}
-                  onChange={(e) => {
-                    setRequestInput(e.target.value);
-                    if (errorMsg) setErrorMsg(null);
-                  }}
-                  placeholder="Paste one client email, WhatsApp message, or DM here (English or Hinglish)..."
-                  className="w-full rounded-md border border-slate-300 bg-white p-3 text-base text-slate-900 placeholder:text-slate-600 sm:text-sm"
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center gap-2">
-                      <input
-                        id="mask-pii"
-                        type="checkbox"
-                        checked={maskPiiBeforeSend}
-                        onChange={(e) => setMaskPiiBeforeSend(e.target.checked)}
-                        className="h-5 w-5 rounded border-slate-400 accent-slate-900"
-                      />
-                      <label htmlFor="mask-pii" className="text-sm text-slate-800">
-                        Mask phone numbers & emails
-                      </label>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <label htmlFor="project-type-select" className="text-xs font-semibold text-slate-800">
-                        Project type:
-                      </label>
-                      <select
-                        id="project-type-select"
-                        value={selectedCategory}
-                        onChange={(e) =>
-                          setSelectedCategory(e.target.value as ProjectCategory | 'auto')
-                        }
-                        className="min-h-9 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900"
-                      >
-                        <option value="auto">Auto-detect</option>
-                        {Object.values(PROJECT_TEMPLATES).map((tpl) => (
-                          <option key={tpl.category} value={tpl.category}>
-                            {tpl.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={loadSavedDemo}
-                      className="min-h-10 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
-                    >
-                      Saved example
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isLoading}
-                      className="min-h-10 rounded-md bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {isLoading ? 'Analyzing…' : 'Analyze request'}
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              {isLoading && (
-                <div
-                  role="status"
-                  className="mt-3 rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800"
-                >
-                  Running evidence verification, context checks, risk analysis, and brief builder…
-                </div>
-              )}
-
-              {errorMsg && (
-                <div
-                  role="alert"
-                  className="mt-3 rounded border border-rose-300 bg-rose-50 p-3 text-sm font-medium text-rose-950"
-                >
-                  {errorMsg}
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Synthetic Demo Fixtures (Click to Load)
-                </h2>
-                <span className="text-xs text-slate-700">
-                  Clearly labeled synthetic scenarios for testing & judging
-                </span>
-              </div>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {DEMO_EXAMPLES.map((ex) => (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    onClick={() => {
-                      setRequestInput(ex.text);
-                      setErrorMsg(null);
-                    }}
-                    className="rounded border border-slate-200 bg-slate-50 p-3 text-left hover:border-slate-400 hover:bg-white"
-                  >
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                      {ex.badge}
-                    </span>
-                    <p className="mt-0.5 text-xs font-semibold text-slate-950">{ex.title}</p>
-                    <p className="mt-1 text-xs text-slate-700">{ex.description}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-            <aside className="no-print w-full shrink-0 lg:w-52">
+            {workspace && (
               <nav
                 aria-label="Workspace views"
-                className="flex flex-row gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-1.5 shadow-xs lg:flex-col"
+                className="ml-auto flex flex-wrap items-center gap-x-7 gap-y-2 text-[13px] tracking-[0.03em]"
               >
                 {WORKSPACE_TABS.map((tab) => {
-                  const isActive = activeTab === tab.id;
                   const count = getTabCount(tab.id);
                   return (
                     <button
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`flex min-h-9 shrink-0 items-center justify-between gap-2 rounded px-3 py-1.5 text-xs font-medium ${
-                        isActive
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-800 hover:bg-slate-100'
-                      }`}
+                      aria-current={activeTab === tab.id ? 'page' : undefined}
+                      className="br-nav-link"
                     >
-                      <span>{tab.label}</span>
-                      {count !== null && (
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] tabular-nums ${
-                            isActive
-                              ? 'bg-slate-700 text-white'
-                              : 'bg-slate-200 text-slate-900'
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      )}
+                      {tab.label}
+                      {count !== null && <sup className="ml-0.5 text-[10px] opacity-80">{count}</sup>}
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={startNewRequest}
+                  className="border border-white/40 px-3 py-1.5 text-[12px] text-white hover:bg-white/10"
+                >
+                  New request
+                </button>
               </nav>
+            )}
+            {!workspace && (
+              <span className="ml-auto border border-white/30 px-2.5 py-1.5 text-[11.5px] text-white/85">
+                Free · no login · nothing is stored
+              </span>
+            )}
+          </div>
 
-              <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-xs">
-                <label htmlFor="workspace-category" className="font-semibold text-slate-900">
-                  Project template
-                </label>
-                <select
-                  id="workspace-category"
-                  value={workspace.projectCategory}
-                  onChange={(e) =>
-                    setWorkspace(
-                      setProjectCategoryInWorkspace(
-                        workspace,
-                        e.target.value as ProjectCategory,
-                      ),
-                    )
-                  }
-                  className="mt-1.5 min-h-9 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900"
-                >
-                  {Object.values(PROJECT_TEMPLATES).map((tpl) => (
-                    <option key={tpl.category} value={tpl.category}>
-                      {tpl.label}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-1.5 text-[11px] text-slate-700">{workspace.categoryReason}</p>
+          {workspace && headline ? (
+            <div className="br-rise flex flex-wrap items-center justify-between gap-8 pt-7">
+              <div>
+                <h1 className="serif text-[40px] leading-[1.04] font-medium sm:text-[52px]">
+                  {headline.lead}
+                  <br />
+                  <i className="opacity-70">{headline.rest}</i>
+                </h1>
+                {modeLabel && (
+                  <p className="mt-3 text-[12px] text-white/75">
+                    {modeLabel}
+                    {workspace.trace.mode === 'RULES_ONLY' &&
+                      !isSavedExample &&
+                      workspace.trace.fallbackReason &&
+                      ` · ${workspace.trace.fallbackReason}`}
+                    {isSavedExample && ' · offline cached example, not a live AI run'}
+                  </p>
+                )}
               </div>
-            </aside>
-
-            <div className="min-w-0 flex-1 space-y-5">
-              {isSavedExample && (
-                <div
-                  role="status"
-                  className="no-print rounded-lg border border-sky-300 bg-sky-50 p-3 text-xs font-semibold text-sky-950"
-                >
-                  Saved example — offline cached demo output (not a live AI run).
+              <div className="flex items-center gap-6">
+                <ClarityGauge statuses={DECISION_ORDER.map((k) => workspace.decisions[k])} />
+                <div>
+                  <p className="serif text-xl tracking-[0.06em] opacity-80">CLARITY</p>
+                  <p className="mt-2 inline-block bg-white px-3 py-2 text-[10.5px] font-bold tracking-[0.2em] text-[var(--g)] uppercase">
+                    {READINESS_LABELS[workspace.readiness.state]}
+                  </p>
+                  {topBlocker && (
+                    <p className="mt-2 max-w-[190px] text-[12px] leading-snug opacity-75">
+                      {topBlocker.title}
+                    </p>
+                  )}
                 </div>
-              )}
-
-              {workspace.trace.mode === 'RULES_ONLY' && !isSavedExample && (
-                <div
-                  role="status"
-                  className="no-print rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs font-medium text-amber-950"
-                >
-                  Rules-only mode active
-                  {workspace.trace.fallbackReason ? `: ${workspace.trace.fallbackReason}` : '.'}
-                </div>
-              )}
-
-              <div aria-live="polite" className="sr-only">
-                {liveAnnouncement}
               </div>
+            </div>
+          ) : (
+            <div className="br-rise max-w-3xl pt-10">
+              <h1 className="serif text-[44px] leading-[1.04] font-medium sm:text-[56px]">
+                Clarify the scope
+                <br />
+                <i className="opacity-70">before you quote.</i>
+              </h1>
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
+                Paste a client message. BriefReady shows what is clear, what is vague and what is
+                missing, backs every point with the client&apos;s own words, and writes the questions
+                to ask next.
+              </p>
+            </div>
+          )}
+        </div>
+      </header>
 
-              {activeTab === 'overview' && (
-                <div className="space-y-5">
-                  <ClarityScore
-                    clarity={workspace.readiness.clarityScore}
-                    decisions={workspace.decisions}
-                    applicability={workspace.applicability}
-                    readiness={workspace.readiness}
+      <main id="main-content" tabIndex={-1} className="px-6 pb-16 lg:px-16">
+        <div className="mx-auto max-w-[1312px]">
+          <div aria-live="polite" className="sr-only">
+            {liveAnnouncement}
+          </div>
+
+          {!workspace ? (
+            <div className="space-y-12">
+              <section className="br-sheet br-rise-2 -mt-14 p-7 sm:p-9">
+                <form onSubmit={handleAnalyze} className="space-y-4" noValidate>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <label htmlFor="request-input" className="serif text-2xl font-semibold">
+                      Client&apos;s message
+                    </label>
+                    <span className="text-xs text-[var(--mute)]">
+                      {requestInput.length} / 4000 characters
+                    </span>
+                  </div>
+
+                  <textarea
+                    id="request-input"
+                    name="request"
+                    rows={6}
+                    maxLength={4000}
+                    value={requestInput}
+                    onChange={(e) => {
+                      setRequestInput(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder="Paste one client email, WhatsApp message or DM here (English or Hinglish)..."
+                    className="serif w-full border-0 border-l-2 border-[var(--g)] bg-[var(--g4)]/50 p-4 text-[21px] leading-relaxed text-[var(--ink)] placeholder:text-[#8d9893] focus:bg-white"
                   />
 
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-sm font-semibold text-slate-900">
-                          Critical Blockers ({workspace.readiness.blockers.length})
-                        </h2>
-                        <ReadinessBadge state={workspace.readiness.state} />
-                      </div>
-                      {workspace.readiness.blockers.length === 0 ? (
-                        <p className="mt-2 text-xs text-emerald-900">
-                          Zero unresolved blockers.
-                        </p>
-                      ) : (
-                        <ul className="mt-2.5 space-y-2 text-xs">
-                          {workspace.readiness.blockers.slice(0, 5).map((b) => (
-                            <li key={b.id} className="rounded border border-slate-200 bg-slate-50 p-2.5">
-                              <div className="flex items-center gap-2">
-                                <SeverityBadge severity={b.severity} />
-                                <span className="font-semibold text-slate-950">{b.title}</span>
-                              </div>
-                              <p className="mt-1 text-slate-700">{b.reason}</p>
-                            </li>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-6 text-sm">
+                      <label className="flex items-center gap-2">
+                        <input
+                          id="mask-pii"
+                          type="checkbox"
+                          checked={maskPiiBeforeSend}
+                          onChange={(e) => setMaskPiiBeforeSend(e.target.checked)}
+                          className="h-4 w-4 accent-[var(--g)]"
+                        />
+                        Hide emails and phone numbers from the AI
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <span className="text-[var(--mute)]">Project type</span>
+                        <select
+                          id="project-type-select"
+                          value={selectedCategory}
+                          onChange={(e) =>
+                            setSelectedCategory(e.target.value as ProjectCategory | 'auto')
+                          }
+                          className="border border-[var(--line)] bg-white px-2.5 py-1.5 text-sm"
+                        >
+                          <option value="auto">Auto-detect</option>
+                          {Object.values(PROJECT_TEMPLATES).map((tpl) => (
+                            <option key={tpl.category} value={tpl.category}>
+                              {tpl.label}
+                            </option>
                           ))}
-                        </ul>
-                      )}
-                    </section>
+                        </select>
+                      </label>
+                    </div>
 
-                    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-                      <h2 className="text-sm font-semibold text-slate-900">Recommended Next Steps</h2>
-                      <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs text-slate-800">
-                        {workspace.readiness.nextActions.map((act, idx) => (
-                          <li key={idx}>{act}</li>
-                        ))}
-                      </ul>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('review')}
-                          className="min-h-9 rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
-                        >
-                          Inspect requirements & quotes
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('questions')}
-                          className="min-h-9 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 hover:bg-slate-50"
-                        >
-                          Questions & client reply ({workspace.questions.length})
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('brief')}
-                          className="min-h-9 rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 hover:bg-slate-50"
-                        >
-                          Open brief & export
-                        </button>
-                      </div>
-                    </section>
+                    <div className="flex flex-wrap gap-3">
+                      <button type="button" onClick={loadSavedDemo} className="br-btn-ghost">
+                        Saved example
+                      </button>
+                      <button type="submit" disabled={isLoading} className="br-btn min-w-[200px]">
+                        {isLoading ? 'Checking…' : 'Check this request'}
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
 
+                  <p className="border-t border-[var(--line)] pt-3 text-[12.5px] leading-relaxed text-[var(--mute)]">
+                    Privacy: when AI is on, your text is sent to Google Gemini (emails and phone
+                    numbers hidden if the box is ticked). On Gemini&apos;s free tier Google may use
+                    it to improve its products, so avoid pasting sensitive client details.
+                    BriefReady itself stores nothing.
+                  </p>
+                </form>
+
+                {isLoading && (
+                  <p role="status" className="mt-4 text-sm text-[var(--g)]">
+                    Checking quotes, vague words, risks and missing decisions…
+                  </p>
+                )}
+                {errorMsg && (
+                  <p
+                    role="alert"
+                    className="mt-4 border-l-2 border-[var(--ink)] bg-[var(--g4)] px-4 py-3 text-sm font-medium"
+                  >
+                    {errorMsg}
+                  </p>
+                )}
+              </section>
+
+              <section className="br-rise-3" aria-labelledby="examples-heading">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ink)] pb-2.5">
+                  <h2 id="examples-heading" className="serif text-[27px] font-semibold">
+                    Try an example
+                  </h2>
+                  <span className="text-[13px] text-[var(--mute)]">
+                    Made-up requests for testing and judging
+                  </span>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {DEMO_EXAMPLES.map((ex, i) => (
+                    <li key={ex.id} className="border-b border-[var(--line)]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRequestInput(ex.text);
+                          setErrorMsg(null);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="grid w-full grid-cols-[38px_1fr] py-4 pr-6 text-left hover:bg-[var(--g4)]"
+                      >
+                        <span className="serif text-xl text-[var(--g)]">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span>
+                          <span className="block text-[15px] font-semibold">
+                            {ex.title.replace(/^Example [A-Z] — /, '')}
+                          </span>
+                          <span className="mt-1 block text-[13px] leading-snug text-[var(--mute)]">
+                            {ex.description}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          ) : isOverview ? (
+            <>
+              <div className="br-sheet br-rise-2 -mt-14 grid grid-cols-1 xl:grid-cols-[1fr_440px]">
+                <DecisionGrid
+                  decisions={workspace.decisions}
+                  applicability={workspace.applicability}
+                  requirements={workspace.requirements}
+                />
+                <MarkedMessage messages={workspace.messages} requirements={workspace.requirements} />
+              </div>
+
+              <div className="br-rise-3 mt-8 grid grid-cols-1 gap-14 lg:grid-cols-2">
+                <QuestionsColumn questions={workspace.questions} />
+                <RisksColumn risks={workspace.risks} />
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 items-center gap-4 border-t border-[var(--line)] pt-6 lg:grid-cols-[1fr_260px_300px]">
+                <div>
+                  <p className="serif text-xl text-[var(--g)] italic">In short</p>
+                  <p className="mt-0.5 text-[13.5px] text-[#4d5a55]">
+                    {inShortText({
+                      decisions: workspace.decisions,
+                      requirements: workspace.requirements,
+                      readiness: workspace.readiness.state,
+                    })}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setActiveTab('brief')} className="br-btn-ghost">
+                  Open editable brief <span aria-hidden="true">→</span>
+                </button>
+                <button type="button" onClick={() => setActiveTab('questions')} className="br-btn">
+                  Send questions to client <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="br-panels br-rise-2 -mt-6 space-y-5">
               {activeTab === 'review' && (
                 <div className="space-y-4">
                   <ClarityScore
@@ -698,15 +652,14 @@ export default function HomePage() {
                     }
                   />
 
-                  <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-                    <h2 className="text-base font-semibold text-slate-900">Paste client reply</h2>
-                    <p className="mt-1 text-xs text-slate-700">
-                      Each reply creates a new revision (`v{workspace.revisions.length + 1}`),
-                      verifies quotes against the reply text, preserves exclusions, and surfaces
-                      conflicts or post-baseline scope changes.
+                  <section className="br-sheet p-6">
+                    <h2>Paste the client&apos;s reply</h2>
+                    <p className="mt-1 text-[13px] text-[var(--mute)]">
+                      Each reply makes a new version (v{workspace.revisions.length + 1}), checks
+                      quotes against the reply, keeps exclusions and flags conflicts or new scope.
                     </p>
 
-                    <form onSubmit={handleApplyReply} className="mt-3 space-y-3" noValidate>
+                    <form onSubmit={handleApplyReply} className="mt-4 space-y-3" noValidate>
                       <label htmlFor="reply-input" className="sr-only">
                         Client reply message
                       </label>
@@ -721,32 +674,29 @@ export default function HomePage() {
                           if (replyErrorMsg) setReplyErrorMsg(null);
                         }}
                         placeholder="Paste the client’s follow-up reply here..."
-                        className="w-full rounded-md border border-slate-300 bg-white p-3 text-base text-slate-900 placeholder:text-slate-600 sm:text-sm"
+                        className="serif w-full border-0 border-l-2 border-[var(--g)] bg-[var(--g4)]/50 p-4 text-[19px] leading-relaxed placeholder:text-[#8d9893] focus:bg-white"
                       />
 
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-slate-700">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-xs text-[var(--mute)]">
                           {workspace.baseline
-                            ? `Scope baseline active (${workspace.baseline.revisionId}) — new features will be flagged for review.`
-                            : 'Tip: Set a working scope baseline in History once core scope settles.'}
+                            ? `Scope baseline set (${workspace.baseline.revisionId}). New features will be flagged.`
+                            : 'Tip: set a scope baseline in History once the core scope settles.'}
                         </span>
-                        <button
-                          type="submit"
-                          disabled={isCheckingReply}
-                          className="min-h-10 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {isCheckingReply ? 'Reconciling reply…' : 'Update brief from reply'}
+                        <button type="submit" disabled={isCheckingReply} className="br-btn">
+                          {isCheckingReply ? 'Checking reply…' : 'Update brief from reply'}
+                          <span aria-hidden="true">→</span>
                         </button>
                       </div>
                     </form>
 
                     {replyErrorMsg && (
-                      <div
+                      <p
                         role="alert"
-                        className="mt-3 rounded border border-rose-300 bg-rose-50 p-3 text-sm font-medium text-rose-950"
+                        className="mt-3 border-l-2 border-[var(--ink)] bg-[var(--g4)] px-4 py-3 text-sm font-medium"
                       >
                         {replyErrorMsg}
-                      </div>
+                      </p>
                     )}
                   </section>
                 </div>
@@ -778,12 +728,40 @@ export default function HomePage() {
                 />
               )}
 
-              <div className="no-print rounded-lg border border-slate-300 bg-slate-100 px-4 py-2.5 text-center text-xs font-medium text-slate-900">
-                Check before sending to your client. BriefReady never invents unverified scope.
-              </div>
+              <section className="no-print border-l-2 border-[var(--g)] bg-[var(--g4)] p-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label htmlFor="workspace-category" className="font-semibold">
+                    Project type
+                  </label>
+                  <select
+                    id="workspace-category"
+                    value={workspace.projectCategory}
+                    onChange={(e) =>
+                      setWorkspace(
+                        setProjectCategoryInWorkspace(workspace, e.target.value as ProjectCategory),
+                      )
+                    }
+                    className="border border-[var(--line)] bg-white px-2 py-1 text-sm"
+                  >
+                    {Object.values(PROJECT_TEMPLATES).map((tpl) => (
+                      <option key={tpl.category} value={tpl.category}>
+                        {tpl.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-xs text-[var(--mute)]">{workspace.categoryReason}</span>
+                </div>
+              </section>
             </div>
-          </div>
-        )}
+          )}
+
+          {workspace && (
+            <p className="no-print mt-10 text-center text-xs text-[var(--mute)]">
+              Check before sending to your client. BriefReady never invents scope the client did not
+              state.
+            </p>
+          )}
+        </div>
       </main>
     </>
   );

@@ -103,12 +103,12 @@ export const ReviewSchema = z.object({
 
 const AiRawItemSchema = z
   .object({
-    id: z.string().min(1),
+    id: z.string().min(1).max(80),
     decision: ItemDecisionSchema,
     status: StatusSchema,
-    label: z.string().min(1),
-    quote: z.string().nullable(),
-    note: z.string().optional(),
+    label: z.string().min(1).max(200),
+    quote: z.string().max(600).nullable(),
+    note: z.string().max(300).optional(),
     source: z.unknown().optional(),
   })
   .superRefine(enforceQuoteRule)
@@ -124,8 +124,9 @@ const AiRawItemSchema = z
     }),
   );
 
+// Bounded so a misbehaving model cannot flood the UI with huge or endless items.
 export const AiExtractionSchema = z.object({
-  items: z.array(AiRawItemSchema),
+  items: z.array(AiRawItemSchema).max(40),
 });
 
 export type AiExtraction = z.infer<typeof AiExtractionSchema>;
