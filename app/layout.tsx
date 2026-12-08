@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  style: ['normal', 'italic'],
+// Fonts are self-hosted (Latin subset, SIL Open Font License) so builds never
+// depend on reaching Google Fonts.
+const cormorant = localFont({
+  src: [
+    { path: './fonts/CormorantGaramond-latin.woff2', weight: '500 600', style: 'normal' },
+    { path: './fonts/CormorantGaramond-italic-latin.woff2', weight: '500 600', style: 'italic' },
+  ],
   variable: '--font-cormorant',
   display: 'swap',
 });
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const manrope = localFont({
+  src: [{ path: './fonts/Manrope-latin.woff2', weight: '400 700', style: 'normal' }],
   variable: '--font-manrope',
   display: 'swap',
 });
