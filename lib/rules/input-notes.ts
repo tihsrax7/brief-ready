@@ -26,6 +26,12 @@ export function messageNotes(request: string): string[] {
     );
   }
 
+  if (/[\u0900-\u097F]/.test(text)) {
+    notes.push(
+      'Hindi words were read in their Hinglish form (for example बजट as budget). Quotes stay in Hindi, exactly as the client wrote them.',
+    );
+  }
+
   return notes;
 }
 
@@ -33,6 +39,8 @@ export function typoCorrections(request: string): Array<Pick<TypoCorrection, 'fr
   const seen = new Set<string>();
   const out: Array<Pick<TypoCorrection, 'from' | 'to'>> = [];
   for (const c of correctTypos(request).corrections) {
+    // Hindi script is reported once as a note, and case-only changes are not typos.
+    if (/[^\x00-\x7F]/.test(c.from) || c.from.toLowerCase() === c.to.toLowerCase()) continue;
     const key = `${c.from.toLowerCase()}>${c.to.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);

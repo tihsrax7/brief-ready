@@ -41,7 +41,7 @@ const RELATIVE_DEADLINE_PATTERNS: readonly RegExp[] = [
 ];
 
 const NON_DATE_PATTERNS: readonly RegExp[] = [
-  /\b(?:asap|soon|urgent|urgently|no\s+rush|whenever|right\s+away|immediately|at\s+the\s+earliest|jaldi)\b/i,
+  /\b(?:asap|soon|urgent|urgently|no\s+rush|whenever|right\s+away|immediately|at\s+the\s+earliest|jaldi\b(?!\s+(?:se\s+)?(?:bata|batao|batana|batado|reply|jawab|call|message|msg|quote)))\b/i,
 ];
 
 export function extractDeadlineMatch(request: string): DeadlineMatch {

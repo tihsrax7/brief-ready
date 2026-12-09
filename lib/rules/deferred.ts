@@ -13,9 +13,21 @@ const DEFERRAL_PATTERNS: readonly RegExp[] = [
   /\bin\s+(?:the\s+)?future\b/i,
   /\bdown\s+the\s+line\b/i,
   /\bnot\s+(?:right\s+)?now\b/i,
-  /\bbaad\s+m(?:ei?n|e)\b/i,
+  /\bba+d\s*m(?:ei?n|e|ai)\b/i,
+  /\bba+d\s+(?:mein|me|m)?\s*(?:dekhte|dekhenge|dekh\s+lenge|karenge|krenge|add\s+karenge|sochenge)\b/i,
+  /\b(?:agle|next|dusre|doosre)\s+(?:phase|version|stage)\b/i,
   /\babhi\s+(?:ke\s+liye\s+)?nahi\b/i,
 ];
+
+const NOT_NOW = /\b(?:abhi|for\s+now|right\s+now|now|yet|filhaal|filhal|is\s+baar|this\s+time)\b/i;
+
+function sentenceAround(text: string, start: number, end: number): string {
+  const before = text.slice(0, start);
+  const from = Math.max(before.lastIndexOf('.'), before.lastIndexOf('!'), before.lastIndexOf('?'), before.lastIndexOf('\n')) + 1;
+  const after = text.slice(end).search(/[.!?\n]/);
+  const to = after === -1 ? text.length : end + after;
+  return text.slice(from, to);
+}
 
 export function isDeferredWording(text: string): boolean {
   return DEFERRAL_PATTERNS.some((p) => p.test(text));
@@ -32,7 +44,6 @@ export function markDeferredFeatures(requirements: Requirement[], messageText: s
       req.decisionKey !== 'features' ||
       req.deferred ||
       req.status === 'MISSING' ||
-      req.intent === 'EXCLUDE' ||
       req.origin === 'USER'
     ) {
       return req;
@@ -40,7 +51,14 @@ export function markDeferredFeatures(requirements: Requirement[], messageText: s
     const span = req.evidence[0];
     if (!span) return req;
     const { clauseText } = extractLocalClause(messageText, span.start, span.end);
-    if (!isDeferredWording(clauseText)) return req;
+    if (req.intent === 'EXCLUDE') {
+      // "login abhi mat banao, baad me dekhte hai" / "no login for now, maybe later":
+      // a "not now" plus a "later" in the same sentence is a deferral, not a hard no.
+      const sentence = sentenceAround(messageText, span.start, span.end);
+      if (!NOT_NOW.test(sentence) || !isDeferredWording(sentence)) return req;
+    } else if (!isDeferredWording(clauseText)) {
+      return req;
+    }
     return {
       ...req,
       // Settled for now (no question needed), but not part of the current scope.

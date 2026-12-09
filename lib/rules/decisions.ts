@@ -55,7 +55,9 @@ function detectPurpose(request: string, messageId: string): Requirement[] {
 
   const buildPattern =
     /\b(?:redesign|build|create|launch|make|need|want)\s+(?:a|an|our|my|the)\s+(?:[A-Za-z0-9'’-]+\s+){0,3}(?:website|web\s+app|mobile\s+app|app|site|store|shop|platform|portal|landing\s+page|portfolio|blog|logo|video)\b/i;
-  const buildMatch = buildPattern.exec(request);
+  const buildMatch =
+    buildPattern.exec(request) ??
+    /\b(?:need|want)\s+(?:a\s+)?(?:site|website|app)\s+redesign\b|\bneed\s+one\s+for\s+(?:our|my)\s+[^.!?\n,;]+?(?=\s+(?:with|that|which|having)\b|[.!?\n,;]|$)/i.exec(request);
   if (buildMatch) {
     return [
       buildVerifiedRuleReq(
@@ -99,7 +101,8 @@ function detectPages(request: string, messageId: string): Requirement[] {
     }
   }
 
-  const vaguePagesPattern = /\b(?:a\s+few|some|several|couple\s+of|multiple|various|many)\s+pages?\b/gi;
+  const vaguePagesPattern =
+    /\b(?:a\s+few|some|several|couple\s+of|multiple|various|many|same|kuch|thode|bahut\s+saare)\s+pages?\b|\bpages?\s+(?:same\s+as\s+(?:before|now|current)|jitne\s+chahiye)\b/gi;
   for (const match of request.matchAll(vaguePagesPattern)) {
     const q = match[0];
     if (!seenQuotes.has(q.toLowerCase())) {
@@ -119,7 +122,7 @@ function detectPages(request: string, messageId: string): Requirement[] {
   }
 
   const concreteCountPattern =
-    /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\s+pages?\b|\b(?:a\s+)?one[-\s]pager\b|\bsingle[-\s]page(?:\s+(?:site|website|app))?\b/gi;
+    /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\s+pages?\b|\b(?:a\s+)?one[-\s]pager\b|\bsingle[-\s]page(?:\s+(?:site|website|app))?\b|\b(?:bas\s+|sirf\s+)?ek\s+(?:hi\s+)?page\b/gi;
   for (const match of request.matchAll(concreteCountPattern)) {
     const q = match[0];
     const alreadyInRange = [...seenQuotes].some((sq) => sq.includes(q.toLowerCase()));
@@ -163,9 +166,14 @@ function detectPages(request: string, messageId: string): Requirement[] {
 
   // Also detect list of page names right after "pages:" (e.g. "four pages: Home, Menu, About and Contact")
   const pageListAfterColon =
-    /\bpages?\s*(?::|-|–|for|like|including|such\s+as)\s*([A-Za-z0-9,&\s]+?)(?=[.!?\n]|$)/gi;
+    /\bpages?\s*(?:only|total|chahiye)?\s*(:|-|–|for|like|including|such\s+as|\.)\s*([A-Za-z0-9,&\s]+?)(?=[.!?\n]|$)/gi;
   for (const listMatch of request.matchAll(pageListAfterColon)) {
-    const listText = listMatch[1] ?? '';
+    const listText = listMatch[2] ?? '';
+    // "2 pages only. Home and Contact." counts only when the next sentence is just page names.
+    if (listMatch[1] === '.') {
+      const pageWords = listText.match(/\b(?:home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|products|gallery|careers|testimonials)\b/gi) ?? [];
+      if (pageWords.length < 2 || listText.trim().split(/\s+/).length > 10) continue;
+    }
     const pageWordRegex =
       /\b(home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|checkout|adopt|volunteer|products|gallery|careers|testimonials|certifications|events|courses)\b/gi;
     for (const pm of listText.matchAll(pageWordRegex)) {
@@ -195,6 +203,10 @@ function detectPages(request: string, messageId: string): Requirement[] {
 
 function detectFeatures(request: string, messageId: string): Requirement[] {
   const reqs: Requirement[] = [];
+  const pageListRanges: Array<[number, number]> = [];
+  for (const m of request.matchAll(/\bpages?\s*(?:chahiye\s*)?(?::|for|like|including|such\s+as)\s*[A-Za-z0-9,&\s]+?(?=[.!?\n]|$)/gi)) {
+    pageListRanges.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
+  }
   const occupied: Array<[number, number]> = [];
 
   const overlaps = (start: number, end: number) =>
@@ -241,6 +253,10 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
       const end = start + match[0].length;
       if (!overlaps(start, end)) {
         occupied.push([start, end]);
+        // "payment karunga" / "payment de dunga" is the client paying us, not a feature.
+        if (/pay/i.test(match[0]) && /^\s*(?:karunga|karungi|karenge|kar\s+dunga|kar\s+denge|de\s+dunga|de\s+denge|dunga|denge|milega|milegi|after|on\s+delivery\s+of)/i.test(request.slice(end, end + 20))) {
+          continue;
+        }
         // verifyCandidateToRequirement inspects local clause context:
         // if negated ("don't need a login system"), intent becomes EXCLUDE and status CONFIRMED;
         // if positive without details, remains UNCLEAR!
@@ -260,6 +276,14 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
             status: 'CONFIRMED',
             statement: `Excluded: ${match[0]}`,
           });
+        } else if (
+          /payment|gateway|checkout/i.test(match[0]) &&
+          /\b(?:razorpay|stripe|payu|paytm|instamojo|cashfree|phonepe|paypal)\b/i.test(
+            request.slice(Math.max(0, start - 60), end + 60),
+          )
+        ) {
+          // A named provider ("Razorpay ka payment gateway") makes it concrete.
+          reqs.push({ ...req, status: 'CONFIRMED' });
         } else {
           reqs.push(req);
         }
@@ -270,7 +294,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
   const concreteFeaturePatterns: Array<{ pattern: RegExp; label: (q: string) => string }> = [
     {
       pattern:
-        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi)\b/gi,
+        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi|donation\s+(?:button|page|form)|donations?|admission\s+form|table\s+booking|sms\s+reminders?|email\s+reminders?|whatsapp\s+button|notes\s+download|downloadable\s+notes|chat(?:bot)?|registration(?:\s+form)?|mobile\s+app|result\s+check|\d+\s*(?:(?:-|–|to)\s*\d+\s*)?products?|product\s+(?:listing|catalog(?:ue)?|page)s?|razorpay|stripe|payu|paytm|instamojo|cashfree)\b/gi,
       label: (q) => `Feature: ${q}`,
     },
   ];
@@ -282,6 +306,8 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
       // Avoid matching "menu" inside "Menu page" if already part of named pages list
       const after = request.slice(end, end + 6);
       if (/^\s+page\b/i.test(after)) continue;
+      // "Pages: Home, Blog, Gallery" names pages, not features.
+      if (pageListRanges.some(([s, e]) => start >= s && end <= e)) continue;
 
       if (!overlaps(start, end)) {
         occupied.push([start, end]);
@@ -505,8 +531,8 @@ function detectDeadline(request: string, messageId: string): Requirement[] {
 }
 
 // Money amounts: ₹15,000 · Rs 40,000 · $2,500 · 20k · 1.5 lakh · 25-30k · 50 hazar
-const MONEY_NUM = String.raw`\d[\d,]*(?:\.\d+)?`;
-const MONEY_SUFFIX = String.raw`(?:\s*(?:k|K|lakhs?|lacs?|L|cr(?:ores?)?|hazar|thousand))`;
+const MONEY_NUM = String.raw`\d(?:[\d,]*\d)?(?:\.\d+)?`;
+const MONEY_SUFFIX = String.raw`(?:\s*(?:k|K|lakhs?|lacs?|L|cr(?:ores?)?|hazar|thousand)\b)`;
 const CURRENCY_BEFORE = String.raw`(?:[$₹€£]\s*|\b(?:rs\.?|inr|usd|eur|gbp)\s*)`;
 const CURRENCY_AFTER = String.raw`(?:\s*(?:USD|INR|EUR|GBP|CAD|AUD|dollars?|rupees?|rs\.?|bucks|\/-))`;
 const MONEY_AMOUNT = `${CURRENCY_BEFORE}?${MONEY_NUM}${MONEY_SUFFIX}?(?:${CURRENCY_AFTER})?`;
@@ -547,7 +573,7 @@ export function findBudgetMentions(request: string): BudgetHit[] {
     // Max bound: "max 15k", "budget max 15k", "can't go above 15k", "not more than ₹10,000", "15k tak", "under $500"
     {
       re: new RegExp(
-        String.raw`\b(?:(?:max(?:imum)?\s+budget|budget\s+(?:is\s+)?(?:max(?:imum)?|up\s+to|under|at\s+most|within|below))(?:\s+is)?|max(?:imum)?|up\s+to|under|below|within|at\s+most|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|don['’]?t\s+want\s+to)\s+(?:go|spend|pay)\s+(?:above|beyond|over|more\s+than))\s+${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:max(?:imum)?|tak|ke\s+andar|se\s+(?:zyada|jyada)\s+nahi)\b`,
+        String.raw`\b(?:(?:max(?:imum)?\s+budget|budget\s+(?:is\s+)?(?:max(?:imum)?|up\s+to|under|at\s+most|within|below))(?:\s+is)?|max(?:imum)?|up\s+to|under|below|within|at\s+most|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|don['’]?t\s+want\s+to)\s+(?:go|spend|pay)\s+(?:above|beyond|over|more\s+than))\s+${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:max(?:imum)?|tak|ke\s+andar|ke\s+under|se\s+(?:zyada|jyada|upar|aage|uppar)\s+(?:nahi|nhi|mat|na))\b`,
         'gi',
       ),
       kind: 'max',
@@ -602,7 +628,7 @@ function detectBudget(request: string, messageId: string): Requirement[] {
 
   for (const hit of hits) {
     // Quote the budget word too when it sits right before the amount ("Budget is 20k").
-    const lead = /\bbudget\s+(?:is\s+|hai\s+|of\s+|:\s*)?$/i.exec(request.slice(Math.max(0, hit.start - 15), hit.start));
+    const lead = /\b(?:budget|paise|paisa|bajat)\s+(?:is\s+|hai\s+|of\s+|:\s*)?$/i.exec(request.slice(Math.max(0, hit.start - 15), hit.start));
     const start = lead ? hit.start - lead[0].length : hit.start;
     const quote = request.slice(start, hit.end);
     const parsed = parseBudgetConstraint(quote);
@@ -632,7 +658,7 @@ function detectBudget(request: string, messageId: string): Requirement[] {
   if (reqs.length > 0) return reqs;
 
   const vagueBudgetPattern =
-    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget|paisa\s+jitna\s+lagega|jitna\s+lagega|budget\s+(?:ki\s+)?(?:chinta|tension)\s+(?:mat|nahi))\b/i;
+    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget|paisa\s+jitna\s+lagega|jitna\s+lagega|budget\s+(?:ki\s+)?(?:chinta|tension)\s+(?:mat|nahi)|budget\s+(?:is\s+)?(?:not\s+(?:yet\s+)?(?:decided|fixed|final(?:ised|ized)?)|undecided)|not\s+sure\s+about\s+(?:the\s+)?budget|budget\s+same\s+as\s+(?:last\s+time|before)|same\s+budget\s+as\s+(?:last\s+time|before)|budget\s+(?:ka\s+)?(?:abhi\s+)?(?:decide|fix|final|pakka|tay)\s+nahi|budget\s+baad\s+mein|budget\s+(?:thoda\s+)?(?:kam|tight|low)\s+hai|(?:paisa|paise|budget)\s+(?:koi\s+)?(?:problem|issue|dikkat|tension)\s+nahi|kitna\s+(?:kharcha|paisa|cost)\s+(?:aayega|lagega|hoga))\b/i;
   const vagueMatch = vagueBudgetPattern.exec(request);
   if (vagueMatch) {
     return [
@@ -656,11 +682,11 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
 
   // Split: "already have a domain, but need you to arrange hosting"
   const haveDomainMatch =
-    /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?domain\b/i.exec(
+    /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?domain\b|\bdomain\s+(?:hum(?:are|ara)?|mere|mera|apna)\s+(?:paas|pass)\s+(?:hai|already\s+hai|pehle\s+se\s+hai)\b|\bdomain\s+(?:pehle\s+se|already)\s+hai\b/i.exec(
       request,
     );
   const needHostingMatch =
-    /\b(?:need\s+(?:you\s+to\s+)?(?:arrange|set\s*up|handle|buy|manage)\s+hosting|arrange\s+hosting)\b/i.exec(
+    /\b(?:need\s+(?:you\s+to\s+)?(?:arrange|set\s*up|handle|buy|manage)\s+hosting|arrange\s+hosting|hosting\s+(?:aap|tum|you)\s+(?:kar\s+dena|kar\s+do|dekh\s+lena|handle\s+kar\s+lena|le\s+lena|arrange\s+kar\s+dena|handle|manage|arrange))\b/i.exec(
       request,
     );
 
@@ -699,7 +725,7 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
     // Freelancer takes care of it: "hosting you handle please", "domain + hosting your side"
     /\b(?:hosting|domain)(?:\s*(?:and|&|aur|\+)\s*(?:hosting|host|domain))?\s+(?:(?:you|aap|tum)\s+(?:handle|manage|arrange|set\s*up|take\s+care\s+of|kar\s+dena|dekh\s+lena)|(?:your|aapki|aapke)\s+(?:side|taraf|end))\b[^.!?\n,;]*/i,
     /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting)\b[^.!?\n,;]*/i,
-    /\b(?:hosted?\s+on|using|on)\s+(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|hostinger|bluehost|siteground|shopify|wix|squarespace)\b/i,
+    /\b(?:hosted?\s+on|hosting\s+(?:on|with|is\s+on|at)|using|on|with)\s+(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|hostinger|hostgator|bigrock|bluehost|siteground|shopify|wix|squarespace)\b/i,
     /\bdomain\s+(?:is|at)\s+[a-z0-9.-]+\.[a-z]{2,}\b/i,
   ];
 
@@ -754,6 +780,11 @@ function detectDoneCriteria(request: string, messageId: string): Requirement[] {
     /\bonce\s+we\s+approve[^.!?\n,;]*/i,
     /\bwhen\s+we\s+sign\s+off[^.!?\n,;]*/i,
     /\bready\s+when\s+[^.!?\n,;]*/i,
+    /\bjab\s+(?:hum|main|mai|client)\s+approve\s+kar(?:enge|ungi|unga|e|ein)\b[^.!?\n]*/i,
+    /\bjab\s+[^.!?\n]{3,60}?\s+(?:sahi|theek|thik|achha|accha|acha|properly)\s+(?:chale|chalega|chalegi|dikhe|ho\s+jaye)\s+tab\b[^.!?\n]*/i,
+    /\bapprove\s+(?:hone|karne)\s+ke\s+baad\b[^.!?\n]*/i,
+    /\bmobile\s+(?:pe|par|per|mein)\s+(?:bhi\s+)?(?:achha|acha|accha|sahi|theek|thik|badhiya)\s+(?:dikhna|dikhe|chalna|chale|lagna)\b[^.!?\n,;]*/i,
+    /\b(?:works?|look(?:s)?\s+good|look(?:s)?\s+fine)\s+on\s+(?:all\s+)?(?:mobiles?|phones?)\b/i,
   ];
 
   for (const pattern of confirmedPatterns) {

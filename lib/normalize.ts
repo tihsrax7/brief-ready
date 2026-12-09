@@ -80,7 +80,7 @@ export function normalizeRequirementKey(
         return `deliverable.page.${page}`;
       }
     }
-    if (/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+pages?\b|\bone[-\s]pager\b|\bsingle[-\s]page\b/i.test(combined)) {
+    if (/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+pages?\b|\bone[-\s]pager\b|\bsingle[-\s]page\b|\bek\s+(?:hi\s+)?page\b/i.test(combined)) {
       return 'deliverable.pages.count';
     }
     return `deliverable.pages.${slugify(quote || statement) || 'unspecified'}`;

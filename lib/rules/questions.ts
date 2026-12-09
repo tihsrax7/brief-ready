@@ -194,6 +194,27 @@ const QUESTION_TYPE_MAP: Record<DecisionKey, SmartQuestionType> = {
   done_criteria: 'ACCEPTANCE_CRITERIA',
 };
 
+function conflictQuestionHinglish(conflict: RequirementConflict): string {
+  const a = conflict.previousRequirement.evidence[0]?.quote ?? conflict.previousRequirement.statement;
+  const b = conflict.incomingRequirement.evidence[0]?.quote ?? conflict.incomingRequirement.statement;
+  switch (conflict.type) {
+    case 'SCOPE_REDUCTION':
+      return `Pehle aapne “${a}” bola tha, ab aap keh rahe hain ki iski zarurat nahi hai. Kya hum ise project se hata dein?`;
+    case 'INCLUSION_VS_EXCLUSION': {
+      const wanted = conflict.previousRequirement.intent === 'EXCLUDE' ? b : a;
+      return `Aapne “${wanted}” bola, aur yeh bhi likha ki iski zarurat nahi hai. Kya yeh is project mein chahiye?`;
+    }
+    case 'BUDGET_CONTRADICTION':
+      return `Aapne do budget bataye: “${a}” aur “${b}”. Quote kis budget ke hisaab se banayein?`;
+    case 'DATE_CONTRADICTION':
+      return `Aapne do dates likhi hain: “${a}” aur “${b}”. Final deadline kaunsi hai?`;
+    case 'NUMERIC_CONTRADICTION':
+      return `Aapne “${a}” aur “${b}” likha hai. Total kitne pages ya sections chahiye?`;
+    default:
+      return `Humne dekha “${a}” aur “${b}” alag hain. Inme se kaunsa final rakhna hai?`;
+  }
+}
+
 function conflictQuestion(conflict: RequirementConflict, decKey: DecisionKey): string {
   const a = conflict.previousRequirement.evidence[0]?.quote ?? conflict.previousRequirement.statement;
   const b = conflict.incomingRequirement.evidence[0]?.quote ?? conflict.incomingRequirement.statement;
@@ -255,7 +276,7 @@ export function buildSmartQuestions(params: {
       decision: decKey,
       text:
         language === 'hinglish'
-          ? `Humne dekha "${conflict.previousRequirement.evidence[0]?.quote}" aur "${conflict.incomingRequirement.evidence[0]?.quote}" alag hain. Inme se kaunsa final rakhna hai?`
+          ? conflictQuestionHinglish(conflict)
           : conflictQuestion(conflict, decKey),
       priority,
       questionType: 'CONFLICT_RESOLUTION',

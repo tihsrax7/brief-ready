@@ -20,12 +20,12 @@ export type ContextAnalysis = {
 };
 
 const NEGATION_PATTERNS: readonly RegExp[] = [
-  /\b(?:do\s+not|don['’]t|does\s+not|doesn['’]t|did\s+not|didn['’]t|will\s+not|won['’]t|should\s+not|shouldn['’]t|can\s+not|cannot|can['’]t|is\s+not|isn['’]t|are\s+not|aren['’]t)\s+(?:need|want|require|include|add|have|use|build)\b/i,
+  /\b(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|did\s+not|didn['’]?t|will\s+not|won['’]?t|should\s+not|shouldn['’]?t|can\s+not|cannot|can['’]?t|is\s+not|isn['’]?t|are\s+not|aren['’]?t)\s+(?:need|want|require|include|add|have|use|build)\b/i,
   /\b(?:no\s+need\s+(?:for|of)|not\s+needed|not\s+required|not\s+looking\s+for|skip|exclude|without)\b/i,
   // Contrastive negation: "need a contact form, not a booking system"
   /(?:^|[,;])\s*not\s+(?!now\b|yet\b|right\s+now\b|today\b)(?:a|an|the)?\s*[a-z0-9]/i,
   // Hinglish exclusions
-  /\b(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|nahi\s+rakhna|nhi\s+rakhna|mat\s+rakhna|mat\s+dalna|ki\s+zar(?:oo|u)rat\s+nahi|zar(?:oo|u)rat\s+nahi|ki\s+zar(?:oo|u)rat\s+nhi|nahi\s+hona|nahi\s+dalna)\b/i,
+  /\b(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|nahi\s+rakhna|nhi\s+rakhna|mat\s+rakhna|mat\s+dalna|ki\s+zar(?:oo|u)rat\s+nahi|zar(?:oo|u)rat\s+nahi|ki\s+zar(?:oo|u)rat\s+nhi|nahi\s+hona|nahi\s+dalna|mat\s+(?:banao|banana|dalo|daalo|daalna|lagao|lagana|rakho|rakhna|karo|add\s+karo)|koi\s+zar(?:oo|u)rat\s+nahi)\b/i,
 ];
 
 // "no X" / "without X" right before the matched words, or "X not needed" / "X nahi chahiye"
@@ -33,7 +33,7 @@ const NEGATION_PATTERNS: readonly RegExp[] = [
 const SPAN_NEGATION_BEFORE =
   /(?:^|[^a-z])(?:no|without|koi\s+(?:bhi\s+)?nahi|na\s+hi)\s+(?:[a-z0-9-]+\s+){0,2}$/i;
 const SPAN_NEGATION_AFTER =
-  /^\s*(?:is\s+|are\s+)?(?:not\s+(?:needed|required|necessary|wanted)|nahi\s+(?:chahiye|chahie|hai|hona|rakhna)|nhi\s+chahiye|ki\s+zar(?:oo|u)rat\s+nahi|mat\s+rakhna|(?:is\s+)?unnecessary)\b/i;
+  /^\s*(?:is\s+|are\s+)?(?:not\s+(?:needed|required|necessary|wanted)|(?:bhi\s+)?nahi\s+(?:chahiye|chahie|hai|hona|rakhna|dalna|lagana|banana)|nhi\s+chahiye|(?:ki\s+)?(?:koi\s+)?zar(?:oo|u)rat\s+nahi|mat\s+(?:rakhna|rakho|banao|banana|dalo|daalna|lagao)|(?:is\s+)?unnecessary|nahi(?=\s*(?:[,.;!]|$)))/i;
 
 function isSpanNegated(fullText: string, spanStart: number, spanEnd: number): boolean {
   const { clauseStart, clauseEnd } = extractLocalClause(fullText, spanStart, spanEnd);
