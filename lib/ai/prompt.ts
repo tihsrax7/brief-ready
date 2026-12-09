@@ -26,6 +26,7 @@ COVERAGE RULES:
 - Exclusions: "no X", "without X", "X not needed", "X nahi chahiye", "X ki zarurat nahi" are CONFIRMED exclusions labelled "Excluded: X". Never ask how an excluded thing should work.
 - Contradictions: if the client says two different things about the same decision (two budgets, two dates, wants X and also says no X, single page but lists several pages), return one item for EACH statement with its own quote. Do not pick one and drop the other.
 - Numbers: "4-5 pages" is about pages, "2-3 weeks" is a deadline, "10 products" is a feature. Only call something a budget when it is money (currency, k, lakh, or the word budget/price/cost).
+- A budget ceiling ("max 15k", "can't go above 15k", "15k tak") is labelled "Maximum budget 15k", never "Excluded".
 - Later-phase items ("later", "phase 2", "baad mein", "not now") are labelled "Deferred: X", status UNCLEAR.
 
 TYPOS AND SHORTHAND:

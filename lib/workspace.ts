@@ -1,3 +1,4 @@
+import { looksHinglish } from './rules/typos';
 import { simulateAmbiguities } from './ambiguity';
 import {
   detectFeasibilityTensions,
@@ -114,7 +115,8 @@ export function createWorkspaceFromInitialReview(params: {
     projectCategory: category,
     suggestedCategory: suggested.category,
     categoryReason: suggested.reason,
-    questionLanguage: params.questionLanguage ?? 'en',
+    // Hinglish or Hindi messages get Hinglish questions by default; the user can switch.
+    questionLanguage: params.questionLanguage ?? (looksHinglish(params.requestText) ? 'hinglish' : 'en'),
     messages: [message],
     requirements: params.requirements,
     vague,

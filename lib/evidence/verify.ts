@@ -151,7 +151,20 @@ export function verifyCandidateToRequirement(
   }
 
   const primarySpan = spans[0]!;
-  const ctx = inspectClauseContext(messageText, primarySpan.start, primarySpan.end);
+  const rawCtx = inspectClauseContext(messageText, primarySpan.start, primarySpan.end);
+  // "Not sure about budget", "no rush" or "don't have a deadline" are not exclusions:
+  // only features, pages and hosting can be ruled out of scope.
+  const canExclude = ['features', 'pages', 'hosting_domain', 'other'].includes(item.decision);
+  const ctx =
+    rawCtx.isNegative && !canExclude
+      ? {
+          ...rawCtx,
+          isNegative: false,
+          intent: 'INCLUDE' as const,
+          reasons: rawCtx.reasons.filter((r) => r !== 'NEGATION_DETECTED'),
+          checks: rawCtx.checks.filter((c) => c.code !== 'NEGATION_DETECTED'),
+        }
+      : rawCtx;
   const reasons: VerificationReasonCode[] = [...ctx.reasons];
   const checks: VerificationCheck[] = [...ctx.checks];
 

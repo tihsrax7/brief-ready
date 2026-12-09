@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 — Hindi, Hinglish and duplicate clean-up (2026-12-09)
+- **No more duplicates (`lib/merge.ts`):** when AI and rules point at the same words, one item is kept (AI label, stricter status, all evidence, rules' numbers). Trailing full stops in AI quotes are trimmed and nested quotes dropped. A budget ceiling is never labelled "Excluded".
+- **Hindi script (`lib/rules/typos.ts`):** common Devanagari words and digits are read in their Hinglish form, so the same rules work. Quotes stay in Hindi.
+- **Hinglish spellings:** chaiye, k liye, nhi, krna h, hazaar, rupay, lac and more. Brand names (Hostinger, Razorpay) are never "corrected", and English words like "me" are only read as Hindi inside a Hinglish message.
+- **More Hinglish patterns:** purpose ("restaurant ka app banana hai", "landing page bana do", "Logo banana hai meri cafe ke liye"), "bas ek hi page", "2 din me", "Domain humare paas hai, hosting aap kar dena", "text aap likh dena", done criteria ("Jab hum approve karenge", "Mobile pe achha dikhna chahiye"), Hinglish vague words, and look-and-feel words no longer listed as features.
+- **Hinglish questions by default** for Hinglish or Hindi messages, with Hinglish wording for each conflict type.
+- **English fixes:** "dont need" without an apostrophe, "Not sure about budget" (was read as an exclusion), "$800, launch" (the "l" was read as lakh), page names in the sentence after a page count, page-list names not repeated as features, "Hosting on Hostinger", "site redesign", "budget not decided / same as last time".
+
 ## 2.1.0 — Round 3 test fixes (2026-12-09)
 Fixes from testing 36 client messages (English, informal, Hinglish, typos, contradictions, edge cases).
 - **Typos and shorthand (`lib/rules/typos.ts`):** rules read a corrected copy ("bugdet" -> budget, "3 pgs" -> 3 pages, "u handle" -> you handle) while every evidence quote is mapped back to the client's exact words. The overview lists what was read past.

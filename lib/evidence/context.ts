@@ -20,7 +20,7 @@ export type ContextAnalysis = {
 };
 
 const NEGATION_PATTERNS: readonly RegExp[] = [
-  /\b(?:do\s+not|don['’]t|does\s+not|doesn['’]t|did\s+not|didn['’]t|will\s+not|won['’]t|should\s+not|shouldn['’]t|can\s+not|cannot|can['’]t|is\s+not|isn['’]t|are\s+not|aren['’]t)\s+(?:need|want|require|include|add|have|use|build)\b/i,
+  /\b(?:do\s+not|don['’]?t|does\s+not|doesn['’]?t|did\s+not|didn['’]?t|will\s+not|won['’]?t|should\s+not|shouldn['’]?t|can\s+not|cannot|can['’]?t|is\s+not|isn['’]?t|are\s+not|aren['’]?t)\s+(?:need|want|require|include|add|have|use|build)\b/i,
   /\b(?:no\s+need\s+(?:for|of)|not\s+needed|not\s+required|not\s+looking\s+for|skip|exclude|without)\b/i,
   // Contrastive negation: "need a contact form, not a booking system"
   /(?:^|[,;])\s*not\s+(?!now\b|yet\b|right\s+now\b|today\b)(?:a|an|the)?\s*[a-z0-9]/i,

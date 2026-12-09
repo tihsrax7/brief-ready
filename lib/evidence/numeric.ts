@@ -233,7 +233,7 @@ export function parsePageCountConstraint(text: string): {
     }
   }
 
-  if (/\b(?:a\s+)?one[-\s]pager\b|\bsingle[-\s]page\b/i.test(text)) {
+  if (/\b(?:a\s+)?one[-\s]pager\b|\bsingle[-\s]page\b|\bek\s+(?:hi\s+)?page\b/i.test(text)) {
     return {
       constraint: {
         kind: 'pages',

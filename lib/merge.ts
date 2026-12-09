@@ -73,6 +73,97 @@ export function recomputeReviewFromItems(
   };
 }
 
+const STRICTNESS: Record<Status, number> = { UNCLEAR: 3, CONFIRMED: 2, MISSING: 1 };
+
+function spansTouch(a: Requirement, b: Requirement): boolean {
+  return a.evidence.some((sa) =>
+    b.evidence.some((sb) => sa.messageId === sb.messageId && sa.start < sb.end && sb.start < sa.end),
+  );
+}
+
+function primaryOverlap(a: Requirement, b: Requirement): boolean {
+  const pa = a.evidence[0];
+  const pb = b.evidence[0];
+  if (!pa || !pb || pa.messageId !== pb.messageId) return false;
+  return pa.start < pb.end && pb.start < pa.end;
+}
+
+/**
+ * AI and rules often find the same fact with different wording ("Membership plans" and
+ * "Feature: membership plans", "Budget 25-30k" and "25-30k"). When two items of the same
+ * decision and intent point at the same words in the message, keep one: the clearer AI
+ * label, the stricter status, every evidence span, and the rules' numeric reading.
+ */
+export function mergeSameEvidence(requirements: Requirement[]): Requirement[] {
+  const out: Requirement[] = [];
+  for (const req of requirements) {
+    if (req.status === 'MISSING' || req.evidence.length === 0) {
+      out.push(req);
+      continue;
+    }
+    const idx = out.findIndex(
+      (o) =>
+        o.status !== 'MISSING' &&
+        o.decisionKey === req.decisionKey &&
+        o.intent === req.intent &&
+        Boolean(o.deferred) === Boolean(req.deferred) &&
+        (primaryOverlap(o, req) ||
+          (spansTouch(o, req) && (o.origin !== req.origin || o.normalizedKey === req.normalizedKey))),
+    );
+    if (idx === -1) {
+      out.push(req);
+      continue;
+    }
+    const existing = out[idx]!;
+    const ai = existing.origin === 'AI' ? existing : req.origin === 'AI' ? req : existing;
+    const other = ai === existing ? req : existing;
+    const status = STRICTNESS[req.status] > STRICTNESS[existing.status] ? req.status : existing.status;
+    const seen = new Set<string>();
+    const evidence = [...ai.evidence, ...other.evidence].filter((sp) => {
+      const key = `${sp.messageId}:${sp.start}:${sp.end}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    // An AI label that says "Excluded" on something the client did not exclude reads wrong.
+    const aiLabelMisleads = /^excluded\b/i.test(ai.statement) && ai.intent !== 'EXCLUDE';
+    // Keep a stable key: a rules key ("feature.contact_form") links to risks and templates.
+    const keepKey = other.origin === 'RULES' ? other.normalizedKey : ai.normalizedKey;
+    out[idx] = {
+      ...ai,
+      statement: aiLabelMisleads ? other.statement : ai.statement,
+      status,
+      normalizedKey: keepKey,
+      evidence,
+      verification: {
+        ...ai.verification,
+        reasons: Array.from(new Set([...ai.verification.reasons, ...other.verification.reasons])),
+        checks: [...ai.verification.checks, ...other.verification.checks],
+        state: status === 'UNCLEAR' && ai.verification.state === 'SUPPORTED' ? other.verification.state : ai.verification.state,
+      },
+      ...(other.numericConstraint || ai.numericConstraint
+        ? { numericConstraint: other.numericConstraint ?? ai.numericConstraint }
+        : {}),
+    };
+  }
+  return out.map((req) => ({ ...req, evidence: dropNestedSpans(req.evidence) }));
+}
+
+/** Drop a span that sits inside a longer one ("next Friday" inside "by next Friday"). */
+function dropNestedSpans(spans: Requirement['evidence']): Requirement['evidence'] {
+  return spans.filter(
+    (sp) =>
+      !spans.some(
+        (o) =>
+          o !== sp &&
+          o.messageId === sp.messageId &&
+          o.start <= sp.start &&
+          o.end >= sp.end &&
+          o.end - o.start > sp.end - sp.start,
+      ),
+  );
+}
+
 export type VerifiedBuildOutput = {
   review: Review;
   requirements: Requirement[];
@@ -106,7 +197,9 @@ export function buildVerifiedRequirementsReview(
 
   const aiReqs: Requirement[] = hasAi
     ? aiItems.map((raw) => {
-        const aiItem: Item = { ...raw, source: 'ai' };
+        // Gemini sometimes copies the full stop or comma after a phrase ("25-30k.").
+        const quote = raw.quote ? raw.quote.trim().replace(/[\s.,;:!]+$/, '') || raw.quote : raw.quote;
+        const aiItem: Item = { ...raw, quote, source: 'ai' };
         const verified = verifyCandidateToRequirement(aiItem, {
           messageId,
           messageText: request,
@@ -124,7 +217,10 @@ export function buildVerifiedRequirementsReview(
     : [];
 
   const combined = [...ruleReqs, ...aiReqs];
-  const dedupedReqs = markDeferredFeatures(deduplicateRequirements(combined), request);
+  const dedupedReqs = markDeferredFeatures(
+    mergeSameEvidence(deduplicateRequirements(combined)),
+    request,
+  );
   const tensions = detectFeasibilityTensions(dedupedReqs, request);
   const items = dedupedReqs.map(requirementToItem);
   const allWarnings = Array.from(new Set([...warnings, ...messageNotes(request)]));

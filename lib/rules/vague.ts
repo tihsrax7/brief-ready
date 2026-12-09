@@ -19,6 +19,25 @@ export const VAGUE_WORDS: readonly string[] = [
   'whenever',
   'flexible budget',
   'jaldi',
+  // Hinglish and Hindi vague words
+  'jaldi se',
+  'jitna jaldi',
+  'turant',
+  'accha',
+  'achha',
+  'acha',
+  'sundar',
+  'badhiya',
+  'mast',
+  'ekdum',
+  'attractive',
+  'stylish',
+  'premium',
+  'अच्छा',
+  'सुंदर',
+  'जल्दी',
+  'सिंपल',
+  'मॉडर्न',
 ] as const;
 
 const SORTED_VAGUE_WORDS = [...VAGUE_WORDS].sort((a, b) => b.length - a.length);

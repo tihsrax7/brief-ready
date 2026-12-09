@@ -40,21 +40,32 @@ export function detectHinglishRequirements(
     );
   };
 
-  // Purpose: "Ek website chahiye", "Ek app chahiye"
-  const purposeMatch = /\b(?:ek|humko|hume|mujhe)\s+(?:[a-z]+\s+){0,2}(?:website|site|app|store|logo)\s+(?:chahiye|chahie|banana\s+hai|banwani\s+hai)\b/i.exec(
-    request,
-  );
-  if (purposeMatch) {
-    push('purpose', 'CONFIRMED', `Project purpose: ${purposeMatch[0]}`, purposeMatch[0]);
-  } else {
-    // "apni bakery ke liye website chahiye", "coaching institute ke liye ek app banana hai"
-    const forMatch =
-      /\b(?:[a-z]+\s+){1,3}ke\s+liye\s+(?:ek\s+)?(?:website|site|app|store|logo|landing\s+page|portfolio)\b(?:\s+(?:chahiye|chahie|banana\s+hai|banwani\s+hai|banwana\s+hai))?/i.exec(
-        request,
-      );
-    if (forMatch) {
-      push('purpose', 'CONFIRMED', `Project purpose: ${forMatch[0]}`, forMatch[0]);
+  // Purpose: "Ek website chahiye", "mujhe e-commerce site chahiye", "landing page bana do",
+  // "bakery ke liye website chahiye", "restaurant ka app banana hai", "Logo banana hai meri cafe ke liye"
+  const THING = String.raw`(?:website|web\s*site|site|app|store|logo|landing\s+page|portfolio|video|reel|e-?commerce\s+(?:site|store|website))`;
+  const MAKE = String.raw`(?:chahiye|banana\s+hai|banani\s+hai|banwana\s+hai|banwani\s+hai|bana\s+do|bana\s+dijiye|bana\s+dena|edit\s+karna\s+hai|karna\s+hai|redesign\s+karna\s+hai)`;
+  const purposePatterns: RegExp[] = [
+    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,3}(?:ke|ki)\s+liye\s+(?:ek\s+)?${THING}\b(?:\s+${MAKE})?`, 'i'),
+    new RegExp(String.raw`\b${THING}\s+${MAKE}\s+(?:meri|mere|mera|humari|humare|humara|apni|apne|apna)?\s*(?:[a-z-]+\s+){0,2}(?:ke|ki)\s+liye\b`, 'i'),
+    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?${THING}\s+${MAKE}`, 'i'),
+    new RegExp(String.raw`\b(?:ek|humko|hume|mujhe)\s+(?:[a-z-]+\s+){0,2}${THING}\s+${MAKE}`, 'i'),
+    new RegExp(String.raw`\b(?:ek\s+)?${THING}\s+${MAKE}`, 'i'),
+  ];
+  for (const pattern of purposePatterns) {
+    const m = pattern.exec(request);
+    if (m) {
+      push('purpose', 'CONFIRMED', `Project purpose: ${m[0]}`, m[0]);
+      break;
     }
+  }
+
+  // Durations in Hinglish: "2 din mein", "1 hafte me", "agle hafte tak", "ek mahine mein"
+  const durationMatch =
+    /\b(?:\d+|ek|do|teen|char|paanch|das)\s*(?:-\s*\d+\s*)?(?:din|dino|hafte|hafton|hafta|mahine|mahina|week|weeks)\s+(?:mein|me|mai|ke\s+andar|tak)\b/i.exec(
+      request,
+    );
+  if (durationMatch) {
+    push('deadline', 'UNCLEAR', `Relative timeline (needs exact date): ${durationMatch[0]}`, durationMatch[0]);
   }
 
   // Deadline with a reference point but no exact date: "Diwali se pehle", "kal tak", "month end tak"
@@ -102,7 +113,7 @@ export function detectHinglishRequirements(
   // Features listed before "hona chahiye" / "chahiye":
   // "Membership plans, trainers ki details aur enquiry ka option hona chahiye"
   const NOT_FEATURE =
-    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?|pehle|tak|before|diwali|holi|eid|christmas|navratri|kal|parso|hafte|mahine|week|month|\d+k?)\b/i;
+    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?|pehle|tak|before|diwali|holi|eid|christmas|navratri|kal|parso|hafte|mahine|week|month|\d+k?|modern|simple|clean|professional|accha|achha|acha|sundar|attractive|beautiful|nice|good|stylish|premium|mobile|colou?rs?|fast)\b/i;
   for (const sentence of request.matchAll(/[^.!?\n]+/g)) {
     const listMatch =
       /^\s*(.+?)\s+(?:(?:ka|ki|ke)\s+option\s+)?(?:hona|hone|honi|bhi)?\s*(?:chahiye|chahie)\b/i.exec(
@@ -169,7 +180,7 @@ export function detectHinglishRequirements(
   }
 
   const copyAgencyMatch =
-    /\b(?:content|text|copy)\s+(?:aapko|aap|tumhe)\s+(?:banana\s+hai|likhna\s+hai|karna\s+hai)\b/i.exec(
+    /\b(?:content|text|copy)\s+(?:aapko|aap|tumhe|tum|aap\s+hi)\s+(?:banana\s+hai|likhna\s+hai|karna\s+hai|likh\s+dena|likh\s+do|likhoge|likhenge|likh\s+dijiye|bana\s+dena|dekh\s+lena)\b/i.exec(
       request,
     );
   if (copyAgencyMatch) {
