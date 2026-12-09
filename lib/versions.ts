@@ -78,7 +78,111 @@ export type ReconcileReplyOutput = {
   changes: RequirementChange[];
   scopeChanges: ScopeChangeNotice[];
   resolvedDecisions: DecisionKey[];
+  /** Keys the reply answered. Older open conflicts on these keys are now closed. */
+  settledKeys: string[];
+  settledDecisions: DecisionKey[];
 };
+
+/** True when `value` sits inside the earlier, vaguer number (a range, "up to", or "around"). */
+function fitsEarlierNumber(earlier: Requirement['numericConstraint'], value: number): boolean {
+  if (!earlier) return false;
+  if (earlier.min !== undefined && earlier.max !== undefined) {
+    return value >= earlier.min && value <= earlier.max;
+  }
+  if (earlier.max !== undefined && earlier.min === undefined && earlier.exact === undefined) {
+    return value <= earlier.max;
+  }
+  if (earlier.exact !== undefined && earlier.approximate) {
+    return Math.abs(value - earlier.exact) <= earlier.exact * 0.2;
+  }
+  return false;
+}
+
+function singleValue(req: Requirement): number | undefined {
+  const n = req.numericConstraint;
+  if (!n) return undefined;
+  if (n.exact !== undefined) return n.exact;
+  if (n.min === undefined && n.max !== undefined) return n.max;
+  return undefined;
+}
+
+/**
+ * A reply is usually the client answering our questions. Where the earlier point was
+ * open (unclear, or said both ways), the reply's answer replaces it instead of being
+ * shown as a new clash. Points the client had firmly confirmed are left alone, so a
+ * real change of mind is still flagged.
+ */
+function settleOpenPointsWithReply(
+  working: Requirement[],
+  incoming: Requirement[],
+): { working: Requirement[]; settledKeys: Set<string>; settledDecisions: Set<DecisionKey> } {
+  const settledKeys = new Set<string>();
+  const settledDecisions = new Set<DecisionKey>();
+  let next = working;
+
+  for (const inc of incoming) {
+    if (inc.status === 'MISSING') continue;
+
+    // 1. Yes/no answers: "login for staff would be nice" + "no login needed", then reply "no staff login".
+    // A firm earlier ask ("need a login") that the reply drops is still a change of mind, so it stays a clash.
+    if (inc.decisionKey !== 'budget' && inc.decisionKey !== 'pages') {
+      const sameKey = next.filter(
+        (r) => r.status !== 'MISSING' && r.normalizedKey === inc.normalizedKey,
+      );
+      const opposite = sameKey.filter((r) => r.intent !== inc.intent);
+      const saidBothWays = new Set(sameKey.map((r) => r.intent)).size > 1;
+      if (
+        opposite.length > 0 &&
+        (saidBothWays ||
+          opposite.every((r) => r.status === 'UNCLEAR' && r.modality !== 'REQUIRED'))
+      ) {
+        const drop = new Set(opposite.map((r) => r.id));
+        next = next.filter((r) => !drop.has(r.id));
+        settledKeys.add(inc.normalizedKey);
+      }
+      continue;
+    }
+
+    // 2. Budget: "25-30k" then "fixed 28k" is an answer, not a contradiction.
+    if (inc.decisionKey === 'budget') {
+      const value = singleValue(inc);
+      const open = next.filter((r) => r.decisionKey === 'budget' && r.status === 'UNCLEAR');
+      if (
+        value !== undefined &&
+        open.length > 0 &&
+        open.every((r) => !r.numericConstraint || fitsEarlierNumber(r.numericConstraint, value))
+      ) {
+        const drop = new Set(open.map((r) => r.id));
+        next = next.filter((r) => !drop.has(r.id));
+        settledDecisions.add('budget');
+        for (const r of open) settledKeys.add(r.normalizedKey);
+      }
+      continue;
+    }
+
+    // 3. Pages: "4-5 pages" then "home, menu, about, contact" (or "5 pages").
+    if (inc.decisionKey === 'pages' && inc.status === 'CONFIRMED' && inc.intent === 'INCLUDE') {
+      const isNamedPage = inc.normalizedKey.startsWith('deliverable.page.');
+      const value = singleValue(inc);
+      const open = next.filter(
+        (r) =>
+          r.decisionKey === 'pages' &&
+          r.status === 'UNCLEAR' &&
+          !r.normalizedKey.startsWith('deliverable.page.') &&
+          (isNamedPage ||
+            (value !== undefined && (!r.numericConstraint || fitsEarlierNumber(r.numericConstraint, value)))),
+      );
+      if (open.length > 0) {
+        const drop = new Set(open.map((r) => r.id));
+        next = next.filter((r) => !drop.has(r.id));
+        settledDecisions.add('pages');
+        for (const r of open) settledKeys.add(r.normalizedKey);
+      }
+    }
+  }
+
+  return { working: next, settledKeys, settledDecisions };
+}
 
 /**
  * Reconciles existing verified requirements against verified requirements from
@@ -100,6 +204,9 @@ export function reconcileRequirementsWithReply(
   let working = existingRequirements.filter(
     (r) => !(r.status === 'MISSING' && addressedDecisions.has(r.decisionKey)),
   );
+
+  const settled = settleOpenPointsWithReply(working, incomingNonMissing);
+  working = settled.working;
 
   // Detect conflicts between existing requirements and incoming reply
   const rawConflicts = detectConflicts(
@@ -296,6 +403,8 @@ export function reconcileRequirementsWithReply(
     changes,
     scopeChanges,
     resolvedDecisions,
+    settledKeys: [...settled.settledKeys],
+    settledDecisions: [...settled.settledDecisions],
   };
 }
 

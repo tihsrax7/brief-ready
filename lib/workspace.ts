@@ -176,8 +176,17 @@ export function applyClientReplyToWorkspace(params: {
   );
 
   // Merge prior open/resolved conflicts with newly detected conflicts
+  // Conflicts the reply has now answered are closed.
+  const settledKeys = new Set(reconciled.settledKeys);
+  const settledDecisions = new Set<string>(reconciled.settledDecisions);
   const existingUnresolvedConflicts = state.conflicts.filter(
-    (c) => c.type !== 'FEASIBILITY_TENSION' && c.type !== 'INCOMPATIBLE_CHOICE',
+    (c) =>
+      c.type !== 'FEASIBILITY_TENSION' &&
+      c.type !== 'INCOMPATIBLE_CHOICE' &&
+      !settledKeys.has(c.normalizedKey) &&
+      !settledKeys.has(c.previousRequirement.normalizedKey) &&
+      !(settledDecisions.has(c.decisionKey) &&
+        (c.type === 'BUDGET_CONTRADICTION' || c.type === 'NUMERIC_CONTRADICTION')),
   );
   const mergedConflicts = [
     ...existingUnresolvedConflicts,

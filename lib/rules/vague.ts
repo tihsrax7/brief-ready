@@ -96,3 +96,18 @@ export function containsVagueWord(text: string): string | null {
   const spans = findVague(text);
   return spans[0]?.word ?? null;
 }
+
+// Words that only say "fast". They make a deadline unclear, but not the purpose,
+// pages or features that happen to sit in the same sentence ("website for my cafe asap").
+const TIMING_WORDS = new Set(
+  ['asap', 'quickly', 'soon', 'whenever', 'jaldi', 'jaldi se', 'jitna jaldi', 'turant', 'जल्दी'].map(
+    (w) => w.toLowerCase(),
+  ),
+);
+
+/** Like containsVagueWord, but ignores timing words unless the decision is the deadline. */
+export function containsVagueWordFor(text: string, decision: string): string | null {
+  const spans = findVague(text);
+  const hit = spans.find((s) => decision === 'deadline' || !TIMING_WORDS.has(s.word.toLowerCase()));
+  return hit?.word ?? null;
+}
