@@ -129,6 +129,21 @@ export function deduplicateRequirements(requirements: Requirement[]): Requiremen
         evidence: mergedEvidence,
       };
     }
+    // Keep a label its quote supports ("Checkout at launch"), not an AI misreading of the
+    // same words ("Deferred: payments"), whichever of the two won above.
+    const kept = deduped[existingIdx]!;
+    const misread = (r: Requirement) => r.verification.reasons.includes('CLAIM_NOT_IN_QUOTE');
+    const sound = [existing, candidate].find((r) => !misread(r));
+    if (misread(kept) && sound) {
+      deduped[existingIdx] = {
+        ...kept,
+        statement: sound.statement,
+        verification: {
+          ...kept.verification,
+          reasons: kept.verification.reasons.filter((code) => code !== 'CLAIM_NOT_IN_QUOTE'),
+        },
+      };
+    }
   }
 
   return deduped;

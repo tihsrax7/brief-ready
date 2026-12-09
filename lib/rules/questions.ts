@@ -10,9 +10,12 @@ import type {
   ScopeRisk,
   SmartQuestion,
   SmartQuestionType,
+  SourceMessage,
   Status,
   VagueSpan,
 } from '../types';
+import { phaseScopeOf } from './corrections';
+import { sentenceAround } from './deferred';
 
 const PRIORITY_ORDER: readonly DecisionKey[] = [
   'deadline',
@@ -236,6 +239,47 @@ function conflictQuestion(conflict: RequirementConflict, decKey: DecisionKey): s
   }
 }
 
+
+/** The sentence around a requirement's first quote, when the message text is known. */
+function sentenceOf(req: Requirement, messages: SourceMessage[]): string | null {
+  const span = req.evidence[0];
+  if (!span) return null;
+  const msg = messages.find((m) => m.id === span.messageId);
+  if (!msg) return null;
+  return sentenceAround(msg.text, span.start, span.end);
+}
+
+const WEEKDAY =
+  /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar)\b/i;
+const CALENDAR_DATE =
+  /\b(?:\d{1,2}(?:st|nd|rd|th)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}(?:st|nd|rd|th)?|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)\b/i;
+const CONDITION = /\b(?:depends?\s+on|depending\s+on|subject\s+to|as\s+long\s+as|agar|if|once|jab)\s+([^.,;!?]+)/i;
+
+/** Deadline question that builds on what the client already said instead of asking again. */
+function deadlineQuestion(quote: string, sentence: string | null, language: QuestionLanguage): string | null {
+  const text = sentence ?? quote;
+  const day = WEEKDAY.exec(quote)?.[1];
+  const hasDate = CALENDAR_DATE.test(quote);
+  const cond = CONDITION.exec(text)?.[1]?.trim();
+  if (!day && !hasDate) return null;
+  if (cond) {
+    return language === 'hinglish'
+      ? `Aapne “${quote}” likha hai, lekin ye “${cond}” pe depend karta hai. Kya ye date fixed hai? Agar wo late hua, to launch aage karein ya jo ready hai usse live karein?`
+      : `You mentioned “${quote}”, but it depends on “${cond}”. Is that date fixed? If that is late, should we move the launch or go live with what is ready?`;
+  }
+  if (day) {
+    return language === 'hinglish'
+      ? `Aapne “${quote}” likha hai. Kaunsa ${day} (date bata dijiye), aur kya ye pakki deadline hai ya thoda aage ho sakta hai?`
+      : `You mentioned “${quote}”. Which ${day} do you mean (the date), and is it a hard deadline or a target that can move?`;
+  }
+  return language === 'hinglish'
+    ? `Aapne “${quote}” likha hai. Kya ye pakki launch date hai, ya thoda aage ho sakti hai?`
+    : `You mentioned “${quote}”. Is that a fixed launch date, or a target that can move?`;
+}
+
+const DESIGN_REFERENCE =
+  /\b(?:i|we)\s+(?:really\s+)?(?:like|love)\s+(?:the\s+)?(?:look|design|style|feel|layout)\s+of\s+[^.!?,]+|\b(?:jaisi|jaisa|jaise)\s+(?:site|website|design|look)\b|\b(?:site|website|design|look)\s+(?:jaisi|jaisa|jaise)\b/i;
+
 export function buildSmartQuestions(params: {
   decisions: Record<DecisionKey, Status>;
   requirements: Requirement[];
@@ -245,6 +289,8 @@ export function buildSmartQuestions(params: {
   scopeChanges?: ScopeChangeNotice[];
   applicability?: Record<DecisionKey, DecisionApplicability>;
   language?: QuestionLanguage;
+  /** The client's messages, so questions can build on the exact sentence a quote came from. */
+  messages?: SourceMessage[];
 }): SmartQuestion[] {
   const {
     decisions,
@@ -255,6 +301,7 @@ export function buildSmartQuestions(params: {
     scopeChanges = [],
     applicability,
     language = 'en',
+    messages = [],
   } = params;
 
   const result: SmartQuestion[] = [];
@@ -334,6 +381,58 @@ export function buildSmartQuestions(params: {
       .filter((r) => r.affectedDecisions.includes(decision))
       .map((r) => r.id);
 
+    // Checkout wanted now, payments later: the open question is how customers pay at launch.
+    const checkoutNow = unclearReqs.find(
+      (r) => r.normalizedKey === 'feature.online_payments' && r.intent === 'INCLUDE' && /checkout/i.test(r.evidence[0]?.quote ?? ''),
+    );
+    const paymentsLater = requirements.find(
+      (r) => r.decisionKey === 'features' && r.deferred && r.normalizedKey === 'feature.online_payments',
+    );
+    if (decision === 'features' && checkoutNow && paymentsLater) {
+      const later =
+        sentenceOf(paymentsLater, messages)?.trim() ?? paymentsLater.evidence[0]?.quote ?? paymentsLater.statement;
+      result.push({
+        id: 'sq-features-checkout-without-payment',
+        decision: 'features',
+        text:
+          language === 'hinglish'
+            ? `Aapko launch pe checkout chahiye, lekin “${later}” bhi likha hai. Launch pe customers pay kaise karenge: cash ya UPI on delivery, ya sirf order request bhejenge?`
+            : `You need checkout at launch, but also said “${later}”. At launch, how should customers pay: cash or UPI on delivery, or just send an order request?`,
+        priority,
+        questionType: 'MULTIPLE_CHOICE',
+        priorityReason: 'Checkout without online payment changes the build and the price.',
+        linkedRequirementIds: [checkoutNow.id, paymentsLater.id],
+        resolvesRiskIds: matchingRiskIds,
+        options: ['Cash or UPI on delivery', 'Order request only', 'Online payment at launch'],
+        language,
+      });
+      priority += 1;
+      continue;
+    }
+
+    // "Abhi WhatsApp pe orders lete hain" is today's setup: ask whether the new site keeps it.
+    const current = unclearReqs.find((r) => r.currentSetup);
+    if (decision === 'features' && current) {
+      const cq = current.evidence[0]?.quote ?? current.statement;
+      result.push({
+        id: 'sq-features-current-setup',
+        decision: 'features',
+        text:
+          language === 'hinglish'
+            ? `Aapne “${cq}” likha hai. Nayi site pe kya yahi chalega, ya customers site pe order form bhejenge ya online pay karenge?`
+            : `You mentioned “${cq}”. Should the new site keep this as it is, or should customers order through the site (order form or online payment)?`,
+        priority,
+        questionType: 'MULTIPLE_CHOICE',
+        priorityReason: 'Keeping today’s setup or replacing it is the biggest scope and price swing.',
+        linkedRequirementIds: [current.id],
+        resolvesRiskIds: matchingRiskIds,
+        options: ['Keep it as it is', 'Order form on the site', 'Online payment on the site'],
+        language,
+      });
+      priority += 1;
+      continue;
+    }
+
     // Special parent-dependency question for unclear ordering/payments
     const unclearOrdering = unclearReqs.find(
       (r) => r.normalizedKey === 'feature.ordering' || r.normalizedKey === 'feature.online_payments',
@@ -364,10 +463,14 @@ export function buildSmartQuestions(params: {
       const primary = unclearReqs[0]!;
       const quote = primary.evidence[0]?.quote ?? primary.unverifiedQuote;
       if (quote) {
+        const smarter =
+          decision === 'deadline'
+            ? deadlineQuestion(quote, sentenceOf(primary, messages), language)
+            : null;
         result.push({
           id: `sq-${decision}`,
           decision,
-          text: buildUnclearQuestion(decision, quote, language),
+          text: smarter ?? buildUnclearQuestion(decision, quote, language),
           priority,
           questionType: QUESTION_TYPE_MAP[decision],
           priorityReason:
@@ -386,11 +489,24 @@ export function buildSmartQuestions(params: {
       }
     }
 
+    // "₹30k max for phase 1": ask what phase 1 holds, not a generic feature question.
+    const phaseBudget =
+      decision === 'features'
+        ? requirements.find((r) => {
+            if (r.decisionKey !== 'budget' || r.status === 'MISSING') return false;
+            const sentence = sentenceOf(r, messages);
+            return sentence ? phaseScopeOf(sentence) !== null : false;
+          })
+        : undefined;
+    const phaseQuote = phaseBudget ? sentenceOf(phaseBudget, messages)?.trim() : undefined;
     result.push({
       id: `sq-${decision}`,
       decision,
-      text:
-        language === 'hinglish'
+      text: phaseQuote
+        ? language === 'hinglish'
+          ? `Aapne “${phaseQuote}” likha hai. Phase 1 mein kaunse features chahiye, aur kya baad mein aa sakta hai?`
+          : `You mentioned “${phaseQuote}”. Which features should phase 1 include, and what can come later?`
+        : language === 'hinglish'
           ? MISSING_QUESTIONS_HINGLISH[decision]
           : MISSING_QUESTIONS[decision],
       priority,
@@ -403,9 +519,29 @@ export function buildSmartQuestions(params: {
     priority += 1;
   }
 
+  // "I like the look of their site": ask for the link, so the design is not guessed.
+  const reference = messages.map((m) => DESIGN_REFERENCE.exec(m.text)?.[0]).find(Boolean);
+  if (reference && !/https?:\/\/|www\./i.test(reference) && result.length < 8) {
+    result.push({
+      id: 'sq-design-reference',
+      decision: 'purpose',
+      text:
+        language === 'hinglish'
+          ? `Aapne “${reference.trim()}” likha hai. Us site ka link share kar sakte hain, aur uska kaunsa part (colours, layout, photos) aapko pasand hai?`
+          : `You mentioned “${reference.trim()}”. Can you share the link, and say which parts of the look (colours, layout, photos) you like?`,
+      priority,
+      questionType: 'OPEN_CLARIFICATION',
+      priorityReason: 'Turns a design reference into something the freelancer can price and build.',
+      linkedRequirementIds: [],
+      resolvesRiskIds: [],
+      language,
+    });
+    priority += 1;
+  }
+
   // Style reference question if subjective style words were flagged
   const styleHit = vague.find((v) => STYLE_WORDS.has(v.word.toLowerCase()));
-  if (styleHit && result.length < 8) {
+  if (styleHit && !reference && result.length < 8) {
     result.push({
       id: 'sq-style-reference',
       decision: 'purpose',

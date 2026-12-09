@@ -168,7 +168,7 @@ export function ReviewList({
                   className="min-w-0 flex-1 rounded text-left"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusBadge status={item.status} />
+                    <StatusBadge status={item.status} later={Boolean(req?.deferred)} />
                     <span className="text-xs font-semibold tracking-wide text-slate-700 uppercase">
                       {decisionLabel}
                     </span>
@@ -180,6 +180,11 @@ export function ReviewList({
                     {req && req.modality !== 'REQUIRED' && req.status !== 'MISSING' && (
                       <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-950">
                         {req.modality}
+                      </span>
+                    )}
+                    {req?.currentSetup && (
+                      <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-950">
+                        Current setup
                       </span>
                     )}
                     {req?.introducedAfterBaseline && (

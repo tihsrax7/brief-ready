@@ -6,6 +6,7 @@ import type {
   DecisionApplicability,
   DecisionKey,
   ReadinessState,
+  ReplacedStatement,
   Requirement,
   ScopeRisk,
   SmartQuestion,
@@ -188,12 +189,22 @@ export function DecisionGrid({
 
 // ---------------------------------------------------------------- Marked message
 
-type MarkKind = 'ok' | 'unclear' | 'excluded' | null;
+type MarkKind = 'ok' | 'later' | 'unclear' | 'excluded' | 'replaced' | null;
 
-function buildMarks(message: SourceMessage, requirements: Requirement[]) {
+function buildMarks(
+  message: SourceMessage,
+  requirements: Requirement[],
+  replaced: ReplacedStatement[] = [],
+) {
   const text = message.text;
   const kinds: MarkKind[] = new Array(text.length).fill(null);
-  const rank: Record<Exclude<MarkKind, null>, number> = { ok: 1, unclear: 2, excluded: 3 };
+  const rank: Record<Exclude<MarkKind, null>, number> = {
+    ok: 1,
+    later: 2,
+    unclear: 3,
+    excluded: 4,
+    replaced: 5,
+  };
 
   const paint = (start: number, end: number, kind: Exclude<MarkKind, null>) => {
     for (let i = Math.max(0, start); i < Math.min(text.length, end); i++) {
@@ -207,8 +218,12 @@ function buildMarks(message: SourceMessage, requirements: Requirement[]) {
     for (const ev of req.evidence) {
       if (ev.messageId !== message.id) continue;
       if (req.intent === 'EXCLUDE') paint(ev.start, ev.end, 'excluded');
+      else if (req.deferred) paint(ev.start, ev.end, 'later');
       else paint(ev.start, ev.end, req.status === 'CONFIRMED' ? 'ok' : 'unclear');
     }
+  }
+  for (const r of replaced) {
+    if (r.messageId === message.id) paint(r.start, r.end, 'replaced');
   }
   for (const span of findVague(text)) {
     paint(span.start, span.end, 'unclear');
@@ -227,9 +242,11 @@ function buildMarks(message: SourceMessage, requirements: Requirement[]) {
 export function MarkedMessage({
   messages,
   requirements,
+  replaced = [],
 }: {
   messages: SourceMessage[];
   requirements: Requirement[];
+  replaced?: ReplacedStatement[];
 }) {
   return (
     <div className="flex h-full flex-col px-[30px] py-6">
@@ -243,7 +260,7 @@ export function MarkedMessage({
               </p>
             )}
             <blockquote className="serif border-l-2 border-[var(--g)] pl-[18px] text-[22px] leading-normal whitespace-pre-wrap text-[#33403b]">
-              {buildMarks(msg, requirements).map((seg, i) =>
+              {buildMarks(msg, requirements, replaced).map((seg, i) =>
                 seg.kind ? (
                   <span key={i} className={`br-mark-${seg.kind}`}>
                     {seg.text}
@@ -256,14 +273,26 @@ export function MarkedMessage({
           </div>
         ))}
       </div>
-      <div className="mt-auto flex gap-4 pt-4 text-[11px] text-[var(--mute)]">
+      {replaced.length > 0 && (
+        <ul className="mt-3 space-y-1 text-[13px] text-[var(--mute)]">
+          {replaced.map((r) => (
+            <li key={`${r.messageId}-${r.start}`}>
+              Replaced by the client&apos;s correction:{' '}
+              <span className="br-mark-replaced">“{r.quote}”</span> → “{r.replacedBy}”
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-auto flex flex-wrap gap-4 pt-4 text-[11px] text-[var(--mute)]">
         <span>
           <span className="br-mark-ok">confirmed</span>
         </span>
         <span>
           <span className="br-mark-unclear">unclear</span>
         </span>
+        <span className="br-mark-later">later</span>
         <span className="br-mark-excluded">excluded</span>
+        {replaced.length > 0 && <span className="br-mark-replaced">replaced</span>}
       </div>
     </div>
   );
@@ -271,12 +300,18 @@ export function MarkedMessage({
 
 // ---------------------------------------------------------------- Questions and risks
 
+// A freelancer sends a few questions, not eight: lead with the three that matter most.
+const FIRST_QUESTIONS = 3;
+
 export function QuestionsColumn({ questions }: { questions: SmartQuestion[] }) {
   const [copied, setCopied] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const sorted = [...questions].sort((a, b) => a.priority - b.priority);
+  const visible = showAll ? sorted : sorted.slice(0, FIRST_QUESTIONS);
+  const hidden = sorted.length - visible.length;
 
   async function copyAll() {
-    const text = sorted.map((q, i) => `${i + 1}. ${q.text}`).join('\n');
+    const text = visible.map((q, i) => `${i + 1}. ${q.text}`).join('\n');
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -298,18 +333,30 @@ export function QuestionsColumn({ questions }: { questions: SmartQuestion[] }) {
             onClick={copyAll}
             className="border-b border-[var(--g)] text-[13px] font-medium text-[var(--g)]"
           >
-            {copied ? 'Copied' : 'Copy all'}
+            {copied ? 'Copied' : visible.length < sorted.length ? `Copy these ${visible.length}` : 'Copy all'}
           </button>
         )}
       </div>
       {sorted.length === 0 ? (
         <p className="py-4 text-sm text-[var(--mute)]">No questions needed. Every decision is clear.</p>
       ) : (
-        <ol className="br-list">
-          {sorted.map((q) => (
-            <li key={q.id}>{q.text}</li>
-          ))}
-        </ol>
+        <>
+          <ol className="br-list">
+            {visible.map((q) => (
+              <li key={q.id}>{q.text}</li>
+            ))}
+          </ol>
+          {sorted.length > FIRST_QUESTIONS && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              className="mt-3 min-h-10 border-b border-[var(--g)] text-[13px] font-medium text-[var(--g)]"
+            >
+              {showAll ? 'Show only the first 3' : `Show ${hidden} more question${hidden === 1 ? '' : 's'}`}
+            </button>
+          )}
+        </>
       )}
       <span aria-live="polite" className="sr-only">
         {copied ? 'Questions copied to clipboard.' : ''}

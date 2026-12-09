@@ -2,6 +2,8 @@ import type { ReadinessState, RiskSeverity, Status } from '@/lib/types';
 
 type StatusBadgeProps = {
   status: Status;
+  /** The client pushed this to a later phase: settled for now, but not in the current scope. */
+  later?: boolean;
 };
 
 const STYLES: Record<
@@ -63,7 +65,18 @@ function StatusIcon({ status }: { status: Status }) {
   );
 }
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({ status, later = false }: StatusBadgeProps) {
+  if (later && status !== 'MISSING') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-slate-800">
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="h-3.5 w-3.5 shrink-0">
+          <circle cx="8" cy="8" r="5.75" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 4.75V8L10.25 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+        <span>LATER</span>
+      </span>
+    );
+  }
   const style = STYLES[status];
 
   return (
