@@ -1,5 +1,5 @@
 import { normalizeRequirementKey } from '../normalize';
-import { containsVagueWord } from '../rules/vague';
+import { containsVagueWordFor } from '../rules/vague';
 import type {
   Item,
   NumericConstraint,
@@ -234,7 +234,7 @@ export function verifyCandidateToRequirement(
   }
 
   // Vague wording override (except explicit exclusions or concrete quotes without vague hits)
-  const vagueHit = containsVagueWord(primarySpan.quote);
+  const vagueHit = containsVagueWordFor(primarySpan.quote, item.decision);
   if (vagueHit && status === 'CONFIRMED' && intent !== 'EXCLUDE') {
     status = 'UNCLEAR';
     reasons.push('VAGUE_LANGUAGE');

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { clearSession, loadSession, saveSession } from '@/lib/storage';
 import { AmbiguityPanel } from '@/components/AmbiguityPanel';
 import { BriefEditor } from '@/components/BriefEditor';
 import { ClarityScore } from '@/components/ClarityScore';
@@ -89,6 +90,33 @@ export default function HomePage() {
   const [selectedQuote, setSelectedQuote] = useState<string | null>(null);
   const [selectedSpan, setSelectedSpan] = useState<EvidenceSpan | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [restoredNote, setRestoredNote] = useState<string | null>(null);
+  const loadedFromStorage = useRef(false);
+
+  // Bring back the last brief after a refresh or a closed tab (kept in this browser only).
+  useEffect(() => {
+    const saved = loadSession();
+    loadedFromStorage.current = true;
+    if (!saved) return;
+    setRequestInput(saved.requestInput);
+    setWorkspace(saved.workspace);
+    setIsSavedExample(saved.isSavedExample);
+    if (WORKSPACE_TABS.some((t) => t.id === saved.activeTab)) {
+      setActiveTab(saved.activeTab as WorkspaceTab);
+    }
+    setRestoredNote('Welcome back. Your last brief was restored from this browser.');
+  }, []);
+
+  useEffect(() => {
+    if (!loadedFromStorage.current) return;
+    if (workspace) {
+      saveSession({ requestInput, workspace, activeTab, isSavedExample });
+    } else {
+      clearSession();
+    }
+    // requestInput is saved with the workspace it produced, not on every key press.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace, activeTab, isSavedExample]);
 
   const proBrief = useMemo(() => {
     if (!workspace) return null;
@@ -160,6 +188,8 @@ export default function HomePage() {
 
       setWorkspace(nextWorkspace);
       setActiveTab('overview');
+      setRestoredNote(null);
+      window.scrollTo({ top: 0 });
       setLiveAnnouncement(
         `Analysis complete. ${nextWorkspace.readiness.clarityScore.confirmed} of 8 decisions confirmed. Readiness: ${nextWorkspace.readiness.state}.`,
       );
@@ -316,6 +346,7 @@ export default function HomePage() {
 
   function startNewRequest() {
     setWorkspace(null);
+    setRestoredNote(null);
     setIsSavedExample(false);
     setErrorMsg(null);
     setReplyErrorMsg(null);
@@ -377,7 +408,7 @@ export default function HomePage() {
             )}
             {!workspace && (
               <span className="ml-auto border border-white/30 px-2.5 py-1.5 text-[11.5px] text-white/85">
-                Free · no login · nothing is stored
+                Free · no login · saved only in your browser
               </span>
             )}
           </div>
@@ -398,6 +429,14 @@ export default function HomePage() {
                       workspace.trace.fallbackReason &&
                       ` · ${workspace.trace.fallbackReason}`}
                     {isSavedExample && ' · offline cached example, not a live AI run'}
+                  </p>
+                )}
+                {restoredNote && (
+                  <p className="mt-2 text-[12px] text-white/90" role="status">
+                    {restoredNote}{' '}
+                    <button type="button" onClick={startNewRequest} className="underline underline-offset-2">
+                      Start fresh
+                    </button>
                   </p>
                 )}
                 {messageNoteList.map((note) => (
@@ -526,7 +565,7 @@ export default function HomePage() {
                     Privacy: when AI is on, your text is sent to Google Gemini (emails and phone
                     numbers hidden if the box is ticked). On Gemini&apos;s free tier Google may use
                     it to improve its products, so avoid pasting sensitive client details.
-                    BriefReady itself stores nothing.
+                    BriefReady keeps your work only in this browser, never on a server.
                   </p>
                 </form>
 
