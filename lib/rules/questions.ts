@@ -433,6 +433,29 @@ export function buildSmartQuestions(params: {
       continue;
     }
 
+    // "Our competitor has customer accounts": now, later, or not at all?
+    const seen = unclearReqs.filter((r) => r.referenceOnly);
+    if (decision === 'features' && seen.length > 0 && seen.length === unclearReqs.length) {
+      const names = seen.map((r) => `“${r.evidence[0]?.quote ?? r.statement}”`).join(language === 'hinglish' ? ' aur ' : ' and ');
+      result.push({
+        id: 'sq-features-reference-only',
+        decision: 'features',
+        text:
+          language === 'hinglish'
+            ? `Aapne dusri site ke ${names} ka zikr kiya. Kya ye aapki site pe abhi chahiye, baad mein, ya nahi chahiye?`
+            : `You mentioned ${names} on another site. Do you want these on your site now, later, or not at all?`,
+        priority,
+        questionType: 'MULTIPLE_CHOICE',
+        priorityReason: 'Stops features seen elsewhere from creeping into the quote unasked.',
+        linkedRequirementIds: seen.map((r) => r.id),
+        resolvesRiskIds: matchingRiskIds,
+        options: ['Now', 'Later', 'Not needed'],
+        language,
+      });
+      priority += 1;
+      continue;
+    }
+
     // Special parent-dependency question for unclear ordering/payments
     const unclearOrdering = unclearReqs.find(
       (r) => r.normalizedKey === 'feature.ordering' || r.normalizedKey === 'feature.online_payments',
@@ -460,7 +483,7 @@ export function buildSmartQuestions(params: {
     }
 
     if (status === 'UNCLEAR' && unclearReqs.length > 0) {
-      const primary = unclearReqs[0]!;
+      const primary = unclearReqs.find((r) => !r.referenceOnly) ?? unclearReqs[0]!;
       const quote = primary.evidence[0]?.quote ?? primary.unverifiedQuote;
       if (quote) {
         const smarter =

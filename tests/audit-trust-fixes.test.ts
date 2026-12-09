@@ -190,3 +190,29 @@ describe('case A stays as it was', () => {
     expect(live.map((r) => r.evidence[0]?.quote).sort()).toEqual(['Need a simple modern website', 'asap', 'budget flexible']);
   });
 });
+
+describe('live re-test after merge (AI followed the new prompt in new ways)', () => {
+  it('B: "Current setup" filed under hosting moves to features and gets the keep-or-change question', () => {
+    const { out, ws } = run(B, [
+      ai('purpose', 'CONFIRMED', 'Bakery website', 'Bakery ki site chahiye'),
+      ai('hosting_domain', 'UNCLEAR', 'Current setup: WhatsApp orders', 'Abhi WhatsApp pe orders lete hain'),
+    ]);
+    expect(out.requirements.some((r) => r.decisionKey === 'hosting_domain' && r.status !== 'MISSING')).toBe(false);
+    const wa = features(out.requirements).find((r) => r.currentSetup);
+    expect(wa?.evidence[0]?.quote).toBe('Abhi WhatsApp pe orders lete hain');
+    expect(ws.questions.some((q) => q.id === 'sq-features-current-setup')).toBe(true);
+  });
+
+  it('D: competitor features stay visible as "seen elsewhere", with a now/later/never question', () => {
+    const { out, ws } = run(D, [
+      ai('features', 'CONFIRMED', 'WhatsApp ordering', 'WhatsApp ordering'),
+      ai('features', 'CONFIRMED', 'Menu', 'menu'),
+      ai('features', 'UNCLEAR', 'Competitor features mentioned: customer accounts', 'customer accounts'),
+      ai('features', 'UNCLEAR', 'Competitor features mentioned: delivery tracking', 'delivery tracking'),
+    ]);
+    const seen = features(out.requirements).filter((r) => r.referenceOnly);
+    expect(seen.map((r) => r.evidence[0]?.quote).sort()).toEqual(['customer accounts', 'delivery tracking']);
+    expect(ws.questions.some((q) => /how that should work/i.test(q.text))).toBe(false);
+    expect(ws.questions.find((q) => q.id === 'sq-features-reference-only')?.text).toMatch(/now, later, or not at all/);
+  });
+});

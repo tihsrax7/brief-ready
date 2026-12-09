@@ -29,7 +29,8 @@ COVERAGE RULES:
 - A budget ceiling ("max 15k", "can't go above 15k", "15k tak") is labelled "Maximum budget 15k", never "Excluded".
 - Later-phase items ("later", "phase 2", "baad mein", "not now", "can wait") are labelled "Deferred: X", status UNCLEAR, and the quote must be the words that defer it.
 - Corrections: if the client takes something back ("Initially I said no checkout. Actually we need checkout"), return only the latest statement. Do not return the retracted one.
-- Current setup: what the client does today ("Abhi WhatsApp pe orders lete hain", "currently we use Wix") is not a request. Label it "Current setup: X", status UNCLEAR.
+- Current setup: what the client does today ("Abhi WhatsApp pe orders lete hain", "currently we use Wix") is not a request. Label it "Current setup: X", status UNCLEAR, decision "features" (or whichever decision it is about).
+- Things another business has ("our competitor has customer accounts") are not requests. Only return them if the client asks for them.
 - Keep scope words in labels: "₹30k max for phase 1" is "Maximum budget ₹30k for phase 1", not the whole-project budget.
 - The label must describe what its own quote says. Never pin a claim about one thing (payments) to a quote about another (checkout).
 

@@ -6,6 +6,7 @@ import {
   markContentReadiness,
   markCurrentSetup,
   markPhaseScopedBudget,
+  markReferenceFeatures,
 } from './rules/corrections';
 import { markDeferredFeatures } from './rules/deferred';
 import { messageNotes, typoCorrections } from './rules/input-notes';
@@ -255,11 +256,9 @@ export function buildVerifiedRequirementsReview(
   const combined = [...ruleReqs, ...aiReqs];
   // Mark deferred and current-setup items before merging, so "checkout at launch" is not
   // folded into "payments can wait" just because both are about payments.
-  const marked = markCurrentSetup(markDeferredFeatures(combined, request), request);
-  const merged = markCurrentSetup(
-    markDeferredFeatures(mergeSameEvidence(deduplicateRequirements(marked)), request),
-    request,
-  );
+  const mark = (reqs: Requirement[]) =>
+    markReferenceFeatures(markCurrentSetup(markDeferredFeatures(reqs, request), request), request);
+  const merged = mark(mergeSameEvidence(deduplicateRequirements(mark(combined))));
   const corrected = applyCorrections(merged, request);
   const dedupedReqs = markPhaseScopedBudget(
     markContentReadiness(corrected.requirements, request, messageId),
