@@ -1,18 +1,18 @@
 # BriefReady Evaluation Results
 
-Run date: 2026-12-09T19:27:52.798Z
+Run date: 2026-12-09T19:37:30.487Z
 Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/semantic cases, 0 real anonymized cases (awaiting independent collection).
 
 ## Summary Metrics — Mode B (Rules-Only) on 16 Core Fixtures
 
 | Metric | Result | Target |
 | --- | --- | --- |
-| CONFIRMED items with verified quote | 100.0% (67/67) | 100% |
+| CONFIRMED items with verified quote | 100.0% (68/68) | 100% |
 | Missing-decision recall | 100.0% (52/52) | >= 80% |
 | Exact-match accuracy vs hand labels | 96.9% (124/128) | reported |
 | Vague words flagged (rules-only) | 7/7 fixtures | 100% |
 | Missing decisions flagged (rules-only) | 15/15 fixtures | 100% |
-| Median / P95 rules-only latency | 1.02 ms / 14.80 ms | low latency |
+| Median / P95 rules-only latency | 1.16 ms / 16.33 ms | low latency |
 
 ## Mode A (Unchecked AI Candidates) vs Mode C (BriefReady Evidence Firewall) — 10 Synthetic Cases
 

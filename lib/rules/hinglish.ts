@@ -43,16 +43,19 @@ export function detectHinglishRequirements(
   // Purpose: "Ek website chahiye", "mujhe e-commerce site chahiye", "landing page bana do",
   // "bakery ke liye website chahiye", "restaurant ka app banana hai", "Logo banana hai meri cafe ke liye"
   const THING = String.raw`(?:website|web\s*site|site|app|store|logo|landing\s+page|portfolio|video|reel|e-?commerce\s+(?:site|store|website))`;
-  const MAKE = String.raw`(?:chahiye|banana\s+hai|banani\s+hai|banwana\s+hai|banwani\s+hai|bana\s+do|bana\s+dijiye|bana\s+dena|edit\s+karna\s+hai|karna\s+hai|redesign\s+karna\s+hai)`;
+  const MAKE = String.raw`(?:chahiye|banana\s+hai|banani\s+hai|banwana\s+hai|banwani\s+hai|bana\s+do|bana\s+de|bana\s+dijiye|bana\s+dena|bana\s+doge|banao|edit\s+karna\s+hai|karna\s+hai|karwana\s+hai|karwani\s+hai|design\s+karwana\s+hai|design\s+karna\s+hai|redesign\s+karna\s+hai)`;
   const purposePatterns: RegExp[] = [
     new RegExp(String.raw`\b(?:[a-z-]+\s+){1,3}(?:ke|ki)\s+liye\s+(?:ek\s+)?${THING}\b(?:\s+${MAKE})?`, 'i'),
     new RegExp(String.raw`\b${THING}\s+${MAKE}\s+(?:meri|mere|mera|humari|humare|humara|apni|apne|apna)?\s*(?:[a-z-]+\s+){0,2}(?:ke|ki)\s+liye\b`, 'i'),
-    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?${THING}\s+${MAKE}`, 'i'),
+    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?(?:[a-z-]+\s+){0,2}${THING}\s+${MAKE}`, 'i'),
+    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?(?:[a-z-]+\s+){0,1}(?:website|web\s*site|app)\b`, 'i'),
     new RegExp(String.raw`\b(?:ek|humko|hume|mujhe)\s+(?:[a-z-]+\s+){0,2}${THING}\s+${MAKE}`, 'i'),
     new RegExp(String.raw`\b(?:ek\s+)?${THING}\s+${MAKE}`, 'i'),
   ];
   for (const pattern of purposePatterns) {
     const m = pattern.exec(request);
+    // "Teen page ki site chahiye" is a page count, not the project's purpose.
+    if (m && /^(?:[a-z0-9-]+\s+)?pages?\s+(?:ka|ki|ke)\b/i.test(m[0])) continue;
     if (m) {
       push('purpose', 'CONFIRMED', `Project purpose: ${m[0]}`, m[0]);
       break;
@@ -70,7 +73,7 @@ export function detectHinglishRequirements(
 
   // Deadline with a reference point but no exact date: "Diwali se pehle", "kal tak", "month end tak"
   const beforeEventMatch =
-    /\b(?:diwali|holi|eid|christmas|navratri|ganesh\s+chaturthi|new\s+year|raksha\s+bandhan|durga\s+puja|pongal|onam|launch|event|exam(?:s)?|wedding|shaadi|sale|[a-z]+\s+(?:sale|event|launch))\s+se\s+pehle\b|\b(?:kal|parso|is\s+hafte|agle\s+hafte|is\s+mahine|agle\s+mahine|month\s+end|mahine\s+ke\s+end|next\s+week|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\s+tak\b/i.exec(
+    /\b(?:diwali|holi|eid|christmas|navratri|ganesh\s+chaturthi|new\s+year|raksha\s+bandhan|durga\s+puja|pongal|onam|launch|event|exam(?:s)?|wedding|shaadi|sale|[a-z]+\s+(?:sale|event|launch))\s+se\s+pehle\b|\b(?:kal(?:\s+(?:subah|shaam|sham|raat|dopahar))?|parso|aaj(?:\s+(?:shaam|sham|raat))?|is\s+hafte|agle\s+hafte|is\s+mahine(?:\s+ke\s+end)?|agle\s+mahine(?:\s+ke\s+end)?|month\s+end|mahine\s+ke\s+end|next\s+week|next\s+month(?:\s+ke\s+end)?|(?:diwali|holi|eid|christmas|navratri|new\s+year|raksha\s+bandhan|durga\s+puja|pongal|onam|launch|event|sale)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\s+tak\b/i.exec(
       request,
     );
   if (beforeEventMatch) {
@@ -101,7 +104,7 @@ export function detectHinglishRequirements(
 
   // Features: WhatsApp ordering ("WhatsApp pe order aana chahiye")
   const waMatch =
-    /\bwhatsapp\s+(?:pe|par|per)\s+order(?:s)?\s+(?:aana\s+chahiye|chahiye|lene\s+hai|aa\s+jaye)\b/i.exec(
+    /\bwhatsapp\s+(?:pe|par|per)\s+order(?:s)?\s+(?:aana\s+chahiye|aane\s+chahiye|aaye|aayenge|chahiye|lene\s+hai|lenge|aa\s+jaye)\b/i.exec(
       request,
     );
   if (waMatch) {
@@ -113,7 +116,7 @@ export function detectHinglishRequirements(
   // Features listed before "hona chahiye" / "chahiye":
   // "Membership plans, trainers ki details aur enquiry ka option hona chahiye"
   const NOT_FEATURE =
-    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?|pehle|tak|before|diwali|holi|eid|christmas|navratri|kal|parso|hafte|mahine|week|month|\d+k?|modern|simple|clean|professional|accha|achha|acha|sundar|attractive|beautiful|nice|good|stylish|premium|mobile|colou?rs?|fast)\b/i;
+    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?|pehle|tak|before|diwali|holi|eid|christmas|navratri|kal|parso|hafte|mahine|week|month|\d+k?|modern|simple|clean|professional|accha|achha|acha|sundar|attractive|beautiful|nice|good|stylish|premium|mobile|colou?rs?|fast|hindi|english|marathi|gujarati|tamil|telugu|bengali|punjabi|kannada|malayalam|languages?|dono|payment\s+karunga)\b/i;
   for (const sentence of request.matchAll(/[^.!?\n]+/g)) {
     const listMatch =
       /^\s*(.+?)\s+(?:(?:ka|ki|ke)\s+option\s+)?(?:hona|hone|honi|bhi)?\s*(?:chahiye|chahie)\b/i.exec(
@@ -170,7 +173,7 @@ export function detectHinglishRequirements(
   }
 
   const contentClientMatch =
-    /\b(?:content|text|copy)\s+(?:(?:aur|and)\s+(?:photos?|images?)\s+)?(?:hum|main|mein|mai|humlog|me)\s+(?:bhejenge|bhej\s+denge|bhej\s+dunga|bhej\s+dungi|de\s+denge|de\s+dunga|de\s+dungi|dunga|dungi|denge|provide\s+karenge|provide\s+karunga)\b/i.exec(
+    /\b(?:content|text|copy)\s+(?:(?:aur|and)\s+(?:photos?|images?|logo)\s+)?(?:sab\s+|saara\s+|pura\s+)?(?:hum|main|mein|mai|humlog|me)\s+(?:bhejenge|bhej\s+denge|bhej\s+dunga|bhej\s+dungi|de\s+denge|de\s+dunga|de\s+dungi|dunga|dungi|denge|provide\s+karenge|provide\s+karunga)\b/i.exec(
       request,
     );
   if (contentClientMatch) {
@@ -186,6 +189,33 @@ export function detectHinglishRequirements(
   if (copyAgencyMatch) {
     push('content_owner', 'CONFIRMED', `Freelancer writes content: ${copyAgencyMatch[0]}`, copyAgencyMatch[0], {
       normalizedKeyHint: 'responsibility.content.copywriting',
+    });
+  }
+
+  // Hosting and domain: "hosting domain sab aapko hi karna hai", "domain le liya hai maine"
+  const freelancerHostingMatch =
+    /\b(?:hosting|domain)(?:\s+(?:aur\s+|and\s+|,\s*)?(?:hosting|domain))?\s+(?:sab\s+|bhi\s+)?(?:aapko|aap|tum|tumhe|tumko)\s+(?:hi\s+)?(?:karna|lena|dekhna|arrange\s+karna|setup\s+karna|kharidna)\s+(?:hai|hoga|padega)\b/i.exec(
+      request,
+    );
+  if (freelancerHostingMatch) {
+    push('hosting_domain', 'CONFIRMED', `Freelancer arranges hosting/domain: ${freelancerHostingMatch[0]}`, freelancerHostingMatch[0]);
+  }
+  const clientDomainMatch =
+    /\bdomain\s+(?:le\s+liya|kharid\s+liya|liya\s+hua|already\s+liya|pehle\s+se\s+liya)\s+hai\b(?:\s+(?:maine|humne|hamne))?/i.exec(request);
+  if (clientDomainMatch) {
+    push('hosting_domain', 'CONFIRMED', `Client owns domain: ${clientDomainMatch[0]}`, clientDomainMatch[0], {
+      normalizedKeyHint: 'responsibility.domain',
+    });
+  }
+
+  // Languages: "hindi aur english dono mein", "3 language me chahiye: hindi, english, marathi"
+  const languageMatch =
+    /\b(?:hindi|english|marathi|gujarati|tamil|telugu|bengali|punjabi|kannada|malayalam|urdu)(?:\s*(?:,|aur|and|or|ya)\s*(?:hindi|english|marathi|gujarati|tamil|telugu|bengali|punjabi|kannada|malayalam|urdu))+(?:\s+(?:dono|teeno|sab)\s+(?:mein|me|mai))?/i.exec(
+      request,
+    );
+  if (languageMatch) {
+    push('features', 'CONFIRMED', `Site in more than one language: ${languageMatch[0]}`, languageMatch[0], {
+      normalizedKeyHint: 'feature.multilingual',
     });
   }
 

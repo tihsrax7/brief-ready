@@ -105,7 +105,12 @@ export function mergeSameEvidence(requirements: Requirement[]): Requirement[] {
       (o) =>
         o.status !== 'MISSING' &&
         o.decisionKey === req.decisionKey &&
-        o.intent === req.intent &&
+        (o.intent === req.intent ||
+          // "hosting ka pata nahi" read once as a mention and once as undecided: one item.
+          (o.decisionKey !== 'features' &&
+            o.intent !== 'EXCLUDE' &&
+            req.intent !== 'EXCLUDE' &&
+            primaryOverlap(o, req))) &&
         Boolean(o.deferred) === Boolean(req.deferred) &&
         (primaryOverlap(o, req) ||
           (spansTouch(o, req) && (o.origin !== req.origin || o.normalizedKey === req.normalizedKey))),
@@ -127,11 +132,14 @@ export function mergeSameEvidence(requirements: Requirement[]): Requirement[] {
     });
     // An AI label that says "Excluded" on something the client did not exclude reads wrong.
     const aiLabelMisleads = /^excluded\b/i.test(ai.statement) && ai.intent !== 'EXCLUDE';
+    // When the two reads disagree on intent, "undecided" is the safer one to show.
+    const undecided = existing.intent !== req.intent ? (existing.intent === 'UNDECIDED' ? existing : req) : null;
     // Keep a stable key: a rules key ("feature.contact_form") links to risks and templates.
     const keepKey = other.origin === 'RULES' ? other.normalizedKey : ai.normalizedKey;
     out[idx] = {
       ...ai,
-      statement: aiLabelMisleads ? other.statement : ai.statement,
+      statement: undecided ? undecided.statement : aiLabelMisleads ? other.statement : ai.statement,
+      intent: undecided ? 'UNDECIDED' : ai.intent,
       status,
       normalizedKey: keepKey,
       evidence,

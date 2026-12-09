@@ -204,7 +204,7 @@ function detectPages(request: string, messageId: string): Requirement[] {
 function detectFeatures(request: string, messageId: string): Requirement[] {
   const reqs: Requirement[] = [];
   const pageListRanges: Array<[number, number]> = [];
-  for (const m of request.matchAll(/\bpages?\s*(?::|for|like|including|such\s+as)\s*[A-Za-z0-9,&\s]+?(?=[.!?\n]|$)/gi)) {
+  for (const m of request.matchAll(/\bpages?\s*(?:chahiye\s*)?(?::|for|like|including|such\s+as)\s*[A-Za-z0-9,&\s]+?(?=[.!?\n]|$)/gi)) {
     pageListRanges.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
   }
   const occupied: Array<[number, number]> = [];
@@ -253,6 +253,10 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
       const end = start + match[0].length;
       if (!overlaps(start, end)) {
         occupied.push([start, end]);
+        // "payment karunga" / "payment de dunga" is the client paying us, not a feature.
+        if (/pay/i.test(match[0]) && /^\s*(?:karunga|karungi|karenge|kar\s+dunga|kar\s+denge|de\s+dunga|de\s+denge|dunga|denge|milega|milegi|after|on\s+delivery\s+of)/i.test(request.slice(end, end + 20))) {
+          continue;
+        }
         // verifyCandidateToRequirement inspects local clause context:
         // if negated ("don't need a login system"), intent becomes EXCLUDE and status CONFIRMED;
         // if positive without details, remains UNCLEAR!
@@ -272,6 +276,14 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
             status: 'CONFIRMED',
             statement: `Excluded: ${match[0]}`,
           });
+        } else if (
+          /payment|gateway|checkout/i.test(match[0]) &&
+          /\b(?:razorpay|stripe|payu|paytm|instamojo|cashfree|phonepe|paypal)\b/i.test(
+            request.slice(Math.max(0, start - 60), end + 60),
+          )
+        ) {
+          // A named provider ("Razorpay ka payment gateway") makes it concrete.
+          reqs.push({ ...req, status: 'CONFIRMED' });
         } else {
           reqs.push(req);
         }
@@ -282,7 +294,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
   const concreteFeaturePatterns: Array<{ pattern: RegExp; label: (q: string) => string }> = [
     {
       pattern:
-        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi|donation\s+(?:button|page|form)|donations?|admission\s+form|table\s+booking|sms\s+reminders?|email\s+reminders?|whatsapp\s+button|notes\s+download|downloadable\s+notes)\b/gi,
+        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi|donation\s+(?:button|page|form)|donations?|admission\s+form|table\s+booking|sms\s+reminders?|email\s+reminders?|whatsapp\s+button|notes\s+download|downloadable\s+notes|chat(?:bot)?|registration(?:\s+form)?|mobile\s+app|result\s+check|\d+\s*(?:(?:-|–|to)\s*\d+\s*)?products?|product\s+(?:listing|catalog(?:ue)?|page)s?|razorpay|stripe|payu|paytm|instamojo|cashfree)\b/gi,
       label: (q) => `Feature: ${q}`,
     },
   ];
@@ -561,7 +573,7 @@ export function findBudgetMentions(request: string): BudgetHit[] {
     // Max bound: "max 15k", "budget max 15k", "can't go above 15k", "not more than ₹10,000", "15k tak", "under $500"
     {
       re: new RegExp(
-        String.raw`\b(?:(?:max(?:imum)?\s+budget|budget\s+(?:is\s+)?(?:max(?:imum)?|up\s+to|under|at\s+most|within|below))(?:\s+is)?|max(?:imum)?|up\s+to|under|below|within|at\s+most|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|don['’]?t\s+want\s+to)\s+(?:go|spend|pay)\s+(?:above|beyond|over|more\s+than))\s+${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:max(?:imum)?|tak|ke\s+andar|se\s+(?:zyada|jyada)\s+nahi)\b`,
+        String.raw`\b(?:(?:max(?:imum)?\s+budget|budget\s+(?:is\s+)?(?:max(?:imum)?|up\s+to|under|at\s+most|within|below))(?:\s+is)?|max(?:imum)?|up\s+to|under|below|within|at\s+most|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|don['’]?t\s+want\s+to)\s+(?:go|spend|pay)\s+(?:above|beyond|over|more\s+than))\s+${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:max(?:imum)?|tak|ke\s+andar|ke\s+under|se\s+(?:zyada|jyada|upar|aage|uppar)\s+(?:nahi|nhi|mat|na))\b`,
         'gi',
       ),
       kind: 'max',
@@ -616,7 +628,7 @@ function detectBudget(request: string, messageId: string): Requirement[] {
 
   for (const hit of hits) {
     // Quote the budget word too when it sits right before the amount ("Budget is 20k").
-    const lead = /\bbudget\s+(?:is\s+|hai\s+|of\s+|:\s*)?$/i.exec(request.slice(Math.max(0, hit.start - 15), hit.start));
+    const lead = /\b(?:budget|paise|paisa|bajat)\s+(?:is\s+|hai\s+|of\s+|:\s*)?$/i.exec(request.slice(Math.max(0, hit.start - 15), hit.start));
     const start = lead ? hit.start - lead[0].length : hit.start;
     const quote = request.slice(start, hit.end);
     const parsed = parseBudgetConstraint(quote);
@@ -646,7 +658,7 @@ function detectBudget(request: string, messageId: string): Requirement[] {
   if (reqs.length > 0) return reqs;
 
   const vagueBudgetPattern =
-    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget|paisa\s+jitna\s+lagega|jitna\s+lagega|budget\s+(?:ki\s+)?(?:chinta|tension)\s+(?:mat|nahi)|budget\s+(?:is\s+)?(?:not\s+(?:yet\s+)?(?:decided|fixed|final(?:ised|ized)?)|undecided)|not\s+sure\s+about\s+(?:the\s+)?budget|budget\s+same\s+as\s+(?:last\s+time|before)|same\s+budget\s+as\s+(?:last\s+time|before)|budget\s+(?:abhi\s+)?(?:decide|fix|final)\s+nahi|budget\s+baad\s+mein)\b/i;
+    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget|paisa\s+jitna\s+lagega|jitna\s+lagega|budget\s+(?:ki\s+)?(?:chinta|tension)\s+(?:mat|nahi)|budget\s+(?:is\s+)?(?:not\s+(?:yet\s+)?(?:decided|fixed|final(?:ised|ized)?)|undecided)|not\s+sure\s+about\s+(?:the\s+)?budget|budget\s+same\s+as\s+(?:last\s+time|before)|same\s+budget\s+as\s+(?:last\s+time|before)|budget\s+(?:ka\s+)?(?:abhi\s+)?(?:decide|fix|final|pakka|tay)\s+nahi|budget\s+baad\s+mein|budget\s+(?:thoda\s+)?(?:kam|tight|low)\s+hai|(?:paisa|paise|budget)\s+(?:koi\s+)?(?:problem|issue|dikkat|tension)\s+nahi|kitna\s+(?:kharcha|paisa|cost)\s+(?:aayega|lagega|hoga))\b/i;
   const vagueMatch = vagueBudgetPattern.exec(request);
   if (vagueMatch) {
     return [
@@ -769,6 +781,8 @@ function detectDoneCriteria(request: string, messageId: string): Requirement[] {
     /\bwhen\s+we\s+sign\s+off[^.!?\n,;]*/i,
     /\bready\s+when\s+[^.!?\n,;]*/i,
     /\bjab\s+(?:hum|main|mai|client)\s+approve\s+kar(?:enge|ungi|unga|e|ein)\b[^.!?\n]*/i,
+    /\bjab\s+[^.!?\n]{3,60}?\s+(?:sahi|theek|thik|achha|accha|acha|properly)\s+(?:chale|chalega|chalegi|dikhe|ho\s+jaye)\s+tab\b[^.!?\n]*/i,
+    /\bapprove\s+(?:hone|karne)\s+ke\s+baad\b[^.!?\n]*/i,
     /\bmobile\s+(?:pe|par|per|mein)\s+(?:bhi\s+)?(?:achha|acha|accha|sahi|theek|thik|badhiya)\s+(?:dikhna|dikhe|chalna|chale|lagna)\b[^.!?\n,;]*/i,
     /\b(?:works?|look(?:s)?\s+good|look(?:s)?\s+fine)\s+on\s+(?:all\s+)?(?:mobiles?|phones?)\b/i,
   ];

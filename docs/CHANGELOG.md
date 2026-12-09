@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 — Hindi typed in English letters (2026-12-09)
+Tested on 48 romanised Hindi client messages (spelling variants, shorthand, slang, typos).
+- **Spellings and shorthand (`lib/rules/typos.ts`):** chiye/chaye, mko/mjhe, krdo/krwana, kl tk, hjar/hzar, rupye, mhine/hfte, phle, ap/hm and many more. Hindi numbers before a unit ("teen page", "do din") become digits; "4 se 5" reads as a range; "bad me" reads as "baad mein". One never-English word ("chahiye", "nahi", "mein") is enough to spot a Hinglish message.
+- **Purpose:** "gym ki website bana de", "school ki website", "logo design karwana hai"; a page count ("Teen page ki site") is no longer read as the purpose.
+- **No, not now, later:** "mat banao", "koi zarurat nahi", "mobile app nahi" are a no. "abhi mat banao, baad me dekhte hai" is a later phase, not a hard no.
+- **Money:** "se upar nahi", "se zyada nahi", "tak", "se kam me" are budget ceilings; "paise 8000 tak"; vague "budget ka abhi pakka nahi", "paisa koi problem nahi", "budget thoda kam hai".
+- **Dates:** "Holi tak", "kal subah tak", "agle hafte tk", "is mahine ke end tak". "Jaldi bata dena" (reply soon) is not a deadline.
+- **Features and more:** product counts ("10 se 12 products"), Razorpay makes the payment gateway clear, "payment karunga" is the client paying (not a feature), languages ("hindi aur english dono mein"), "content aur photos sab main dunga", "domain le liya hai maine", "hosting domain sab aapko hi karna hai", done criteria "jab ... sahi chale tab" and "approve hone ke baad".
+- **One item, not two:** "hosting ka pata nahi" shows once, as undecided.
+
 ## 2.2.0 — Hindi, Hinglish and duplicate clean-up (2026-12-09)
 - **No more duplicates (`lib/merge.ts`):** when AI and rules point at the same words, one item is kept (AI label, stricter status, all evidence, rules' numbers). Trailing full stops in AI quotes are trimmed and nested quotes dropped. A budget ceiling is never labelled "Excluded".
 - **Hindi script (`lib/rules/typos.ts`):** common Devanagari words and digits are read in their Hinglish form, so the same rules work. Quotes stay in Hindi.

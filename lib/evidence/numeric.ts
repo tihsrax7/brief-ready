@@ -68,7 +68,7 @@ export function parseBudgetConstraint(text: string): {
   const approximate = /\b(?:around|about|roughly|approx(?:imately)?|somewhere\s+around|maybe|lagbhag|aas\s*paas|or\s+so)\b|~/i.test(
     text,
   );
-  const isMaxBound = /\b(?:max(?:imum)?|up\s+to|at\s+most|under|below|within|tak|ke\s+andar|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|not)\s+(?:go\s+|spend\s+|pay\s+)?(?:above|beyond|over|more\s+than)|zyada\s+nahi|jyada\s+nahi)\b/i.test(
+  const isMaxBound = /\b(?:max(?:imum)?|up\s+to|at\s+most|under|below|within|tak|ke\s+andar|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|not)\s+(?:go\s+|spend\s+|pay\s+)?(?:above|beyond|over|more\s+than)|(?:zyada|jyada|upar|uper|aage|jada)\s+(?:nahi|nhi|mat)|se\s+kam\s+(?:me|mein|mai))\b/i.test(
     text,
   );
   const isMinBound =
