@@ -27,7 +27,11 @@ COVERAGE RULES:
 - Contradictions: if the client says two different things about the same decision (two budgets, two dates, wants X and also says no X, single page but lists several pages), return one item for EACH statement with its own quote. Do not pick one and drop the other.
 - Numbers: "4-5 pages" is about pages, "2-3 weeks" is a deadline, "10 products" is a feature. Only call something a budget when it is money (currency, k, lakh, or the word budget/price/cost).
 - A budget ceiling ("max 15k", "can't go above 15k", "15k tak") is labelled "Maximum budget 15k", never "Excluded".
-- Later-phase items ("later", "phase 2", "baad mein", "not now") are labelled "Deferred: X", status UNCLEAR.
+- Later-phase items ("later", "phase 2", "baad mein", "not now", "can wait") are labelled "Deferred: X", status UNCLEAR, and the quote must be the words that defer it.
+- Corrections: if the client takes something back ("Initially I said no checkout. Actually we need checkout"), return only the latest statement. Do not return the retracted one.
+- Current setup: what the client does today ("Abhi WhatsApp pe orders lete hain", "currently we use Wix") is not a request. Label it "Current setup: X", status UNCLEAR.
+- Keep scope words in labels: "₹30k max for phase 1" is "Maximum budget ₹30k for phase 1", not the whole-project budget.
+- The label must describe what its own quote says. Never pin a claim about one thing (payments) to a quote about another (checkout).
 
 TYPOS AND SHORTHAND:
 - Understand misspellings and chat shorthand ("bugdet" = budget, "3 pgs" = 3 pages, "contct form" = contact form, "u handle" = you handle, "wks" = weeks). Write the label in correct English, but copy the quote exactly as typed, typos included.

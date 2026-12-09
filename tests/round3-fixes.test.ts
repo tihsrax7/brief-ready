@@ -111,7 +111,13 @@ describe('contradictions inside one message', () => {
   const tensionTypes = (text: string) => review(text).tensions.map((t) => t.type);
 
   it('flags two budgets that cannot both be true', () => {
-    expect(tensionTypes("Budget is 20k. Actually we can't go above 15k.")).toContain('BUDGET_CONTRADICTION');
+    expect(tensionTypes("Budget is 20k. We can't go above 15k.")).toContain('BUDGET_CONTRADICTION');
+  });
+
+  it('follows a correction instead of flagging it ("Actually" replaces the earlier budget)', () => {
+    const out = review("Budget is 20k. Actually we can't go above 15k.");
+    expect(out.tensions.map((t) => t.type)).not.toContain('BUDGET_CONTRADICTION');
+    expect(out.replaced.map((r) => r.quote).join(' ')).toMatch(/20k/);
   });
 
   it('does not flag a budget that fits under the ceiling', () => {

@@ -38,6 +38,7 @@ import type {
   ProjectCategory,
   ProjectWorkspaceState,
   QuestionLanguage,
+  ReplacedStatement,
   Requirement,
   Status,
 } from '@/lib/types';
@@ -184,6 +185,7 @@ export default function HomePage() {
         trace,
         ...(selectedCategory !== 'auto' ? { projectCategory: selectedCategory } : {}),
         messageId: 'msg-1',
+        replaced: (data.replaced ?? []) as ReplacedStatement[],
       });
 
       setWorkspace(nextWorkspace);
@@ -268,6 +270,7 @@ export default function HomePage() {
         replyRequirements: (data.requirements ?? []) as Requirement[],
         replyTrace: data.trace as AnalysisTrace,
         replyMessageId: nextMsgId,
+        replyReplaced: (data.replaced ?? []) as ReplacedStatement[],
       });
 
       setWorkspace(nextWorkspace);
@@ -630,7 +633,11 @@ export default function HomePage() {
                   applicability={workspace.applicability}
                   requirements={workspace.requirements}
                 />
-                <MarkedMessage messages={workspace.messages} requirements={workspace.requirements} />
+                <MarkedMessage
+                  messages={workspace.messages}
+                  requirements={workspace.requirements}
+                  replaced={workspace.replaced ?? []}
+                />
               </div>
 
               <div className="br-rise-3 mt-8 grid grid-cols-1 gap-14 lg:grid-cols-2">

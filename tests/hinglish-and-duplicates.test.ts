@@ -53,7 +53,8 @@ describe('AI and rules duplicates are merged', () => {
       ai('budget', 'CONFIRMED', 'Excluded: budget above 15k', "can't go above 15k"),
     ]);
     expect(by(out.requirements, 'budget').some((r) => /^excluded/i.test(r.statement))).toBe(false);
-    expect(out.tensions.map((t) => t.type)).toContain('BUDGET_CONTRADICTION');
+    // "Actually" corrects the earlier budget, so the 20k is replaced rather than flagged.
+    expect(out.replaced.map((r) => r.quote).join(' ')).toMatch(/20k/);
   });
 
   it('keeps a wanted and a ruled-out item apart so the clash stays visible', () => {

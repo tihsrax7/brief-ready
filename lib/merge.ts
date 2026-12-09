@@ -1,6 +1,12 @@
 import { deduplicateRequirements, detectFeasibilityTensions } from './conflicts';
 import { requirementToItem, verifyCandidateToRequirement } from './evidence/verify';
 import { detectRequirements } from './rules/decisions';
+import {
+  applyCorrections,
+  markContentReadiness,
+  markCurrentSetup,
+  markPhaseScopedBudget,
+} from './rules/corrections';
 import { markDeferredFeatures } from './rules/deferred';
 import { messageNotes, typoCorrections } from './rules/input-notes';
 import { buildQuestions } from './rules/questions';
@@ -9,6 +15,7 @@ import { DECISION_KEYS } from './schema';
 import type {
   DecisionKey,
   Item,
+  ReplacedStatement,
   Requirement,
   RequirementConflict,
   Review,
@@ -131,21 +138,37 @@ export function mergeSameEvidence(requirements: Requirement[]): Requirement[] {
       return true;
     });
     // An AI label that says "Excluded" on something the client did not exclude reads wrong.
-    const aiLabelMisleads = /^excluded\b/i.test(ai.statement) && ai.intent !== 'EXCLUDE';
+    const aiLabelMisleads =
+      (/^excluded\b/i.test(ai.statement) && ai.intent !== 'EXCLUDE') ||
+      ai.verification.reasons.includes('CLAIM_NOT_IN_QUOTE');
     // When the two reads disagree on intent, "undecided" is the safer one to show.
     const undecided = existing.intent !== req.intent ? (existing.intent === 'UNDECIDED' ? existing : req) : null;
     // Keep a stable key: a rules key ("feature.contact_form") links to risks and templates.
     const keepKey = other.origin === 'RULES' ? other.normalizedKey : ai.normalizedKey;
+    const misread = (r: Requirement) => r.verification.reasons.includes('CLAIM_NOT_IN_QUOTE');
+    // Prefer a label that its quote supports; drop the "misread" flag once one is kept.
+    const goodLabel = [ai, other].find((r) => !misread(r));
+    const excludedMislabel = /^excluded\b/i.test(ai.statement) && ai.intent !== 'EXCLUDE';
+    const statement = undecided
+      ? undecided.statement
+      : excludedMislabel
+        ? other.statement
+        : aiLabelMisleads
+          ? (goodLabel ?? other).statement
+          : ai.statement;
+    const keepMisread = !goodLabel;
     out[idx] = {
       ...ai,
-      statement: undecided ? undecided.statement : aiLabelMisleads ? other.statement : ai.statement,
+      statement,
       intent: undecided ? 'UNDECIDED' : ai.intent,
       status,
       normalizedKey: keepKey,
       evidence,
       verification: {
         ...ai.verification,
-        reasons: Array.from(new Set([...ai.verification.reasons, ...other.verification.reasons])),
+        reasons: Array.from(new Set([...ai.verification.reasons, ...other.verification.reasons])).filter(
+          (code) => keepMisread || code !== 'CLAIM_NOT_IN_QUOTE',
+        ),
         checks: [...ai.verification.checks, ...other.verification.checks],
         state: status === 'UNCLEAR' && ai.verification.state === 'SUPPORTED' ? other.verification.state : ai.verification.state,
       },
@@ -183,6 +206,8 @@ export type VerifiedBuildOutput = {
   rulesMatchedCount: number;
   /** Typos and shorthand the rules read past ("bugdet" -> "budget"). Quotes stay as typed. */
   corrections: Array<{ from: string; to: string }>;
+  /** Statements the client took back later in the message ("Initially I said..."). */
+  replaced: ReplacedStatement[];
 };
 
 export function buildVerifiedRequirementsReview(
@@ -217,7 +242,10 @@ export function buildVerifiedRequirementsReview(
         } else if (aiItem.status !== 'MISSING') {
           unsupportedCount += 1;
         }
-        if (aiItem.status === 'CONFIRMED' && verified.status !== 'CONFIRMED') {
+        if (
+          (aiItem.status === 'CONFIRMED' && verified.status !== 'CONFIRMED') ||
+          verified.verification.reasons.includes('CLAIM_NOT_IN_QUOTE')
+        ) {
           downgradedCount += 1;
         }
         return verified;
@@ -225,8 +253,16 @@ export function buildVerifiedRequirementsReview(
     : [];
 
   const combined = [...ruleReqs, ...aiReqs];
-  const dedupedReqs = markDeferredFeatures(
-    mergeSameEvidence(deduplicateRequirements(combined)),
+  // Mark deferred and current-setup items before merging, so "checkout at launch" is not
+  // folded into "payments can wait" just because both are about payments.
+  const marked = markCurrentSetup(markDeferredFeatures(combined, request), request);
+  const merged = markCurrentSetup(
+    markDeferredFeatures(mergeSameEvidence(deduplicateRequirements(marked)), request),
+    request,
+  );
+  const corrected = applyCorrections(merged, request);
+  const dedupedReqs = markPhaseScopedBudget(
+    markContentReadiness(corrected.requirements, request, messageId),
     request,
   );
   const tensions = detectFeasibilityTensions(dedupedReqs, request);
@@ -237,6 +273,7 @@ export function buildVerifiedRequirementsReview(
   return {
     review,
     corrections: typoCorrections(request),
+    replaced: corrected.replaced,
     requirements: dedupedReqs,
     tensions,
     candidateCount: hasAi ? aiItems.length : 0,

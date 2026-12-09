@@ -17,11 +17,14 @@ const DEFERRAL_PATTERNS: readonly RegExp[] = [
   /\bba+d\s+(?:mein|me|m)?\s*(?:dekhte|dekhenge|dekh\s+lenge|karenge|krenge|add\s+karenge|sochenge)\b/i,
   /\b(?:agle|next|dusre|doosre)\s+(?:phase|version|stage)\b/i,
   /\babhi\s+(?:ke\s+liye\s+)?nahi\b/i,
+  // "Payments can wait", "hold off on login"
+  /\bcan\s+wait\b/i,
+  /\bhold\s+off\b/i,
 ];
 
 const NOT_NOW = /\b(?:abhi|for\s+now|right\s+now|now|yet|filhaal|filhal|is\s+baar|this\s+time)\b/i;
 
-function sentenceAround(text: string, start: number, end: number): string {
+export function sentenceAround(text: string, start: number, end: number): string {
   const before = text.slice(0, start);
   const from = Math.max(before.lastIndexOf('.'), before.lastIndexOf('!'), before.lastIndexOf('?'), before.lastIndexOf('\n')) + 1;
   const after = text.slice(end).search(/[.!?\n]/);

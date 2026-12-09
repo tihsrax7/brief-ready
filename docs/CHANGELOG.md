@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4.0 — Trust fixes from the judge audit (2026-12-09)
+From five trust cases run on the live app. Quotes were always exact, but in three cases a real quote backed the wrong claim.
+- **Corrections (`lib/rules/corrections.ts`):** "Initially I said no checkout. Actually we need checkout" keeps only the later statement. The earlier words are struck through on the Overview with "Replaced by the client's correction", and the client is not asked to confirm again. Works for "actually", "instead", "change of plan", "pehle maine kaha tha", "ab ...". A plain contradiction with no correction wording is still flagged as a question.
+- **Claim must match its quote (`lib/evidence/claim.ts`):** an AI label must name something its own quote says ("Deferred: payments" on "we need checkout at launch" is rejected), and a "Deferred" label needs a sentence that defers something. Failing items drop to Unclear with the reason in the Inspector and count as downgraded.
+- **Current setup:** "Abhi WhatsApp pe orders lete hain" or "currently we take bookings by phone" describes today, not a request. It is Unclear, tagged "Current setup", and the first question asks whether the new site keeps it.
+- **Later badge:** items pushed to a later phase show "Later" (not Confirmed) in the evidence list and on the message. "Payments can wait" and "hold off" now count as later.
+- **Smarter questions:** "Friday tak possible hai kya?" asks which Friday and whether it is fixed. A date that depends on something ("depends on whether the photos are ready") asks what happens if it is late. "₹30k max for phase 1" keeps "phase 1 only" on the budget and asks what phase 1 includes. Checkout now with payments later asks how customers pay at launch. "I like the look of their site" asks for the link.
+- **Content readiness:** "whether the photos are ready" makes Content owner Unclear (who and when), not Missing.
+- **Overview:** shows the first 3 questions, the rest behind "Show more". Copy follows what is shown.
+- **AI prompt:** told about corrections, current setup, phase scope and label-quote match. Code enforces all of these either way.
+
 ## 2.3.0 — Hindi typed in English letters (2026-12-09)
 Tested on 48 romanised Hindi client messages (spelling variants, shorthand, slang, typos).
 - **Spellings and shorthand (`lib/rules/typos.ts`):** chiye/chaye, mko/mjhe, krdo/krwana, kl tk, hjar/hzar, rupye, mhine/hfte, phle, ap/hm and many more. Hindi numbers before a unit ("teen page", "do din") become digits; "4 se 5" reads as a range; "bad me" reads as "baad mein". One never-English word ("chahiye", "nahi", "mein") is enough to spot a Hinglish message.

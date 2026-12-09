@@ -78,7 +78,11 @@ export type VerificationReasonCode =
   | 'UNRESOLVED_REFERENCE'
   | 'USER_CONFIRMED'
   | 'HUMAN_REVIEW_REQUIRED'
-  | 'VAGUE_LANGUAGE';
+  | 'VAGUE_LANGUAGE'
+  /** AI claim names something its own quote does not say ("Deferred: payments" on "we need checkout"). */
+  | 'CLAIM_NOT_IN_QUOTE'
+  /** The quote describes what the client does today ("Abhi WhatsApp pe orders lete hain"), not a request. */
+  | 'CURRENT_PRACTICE';
 
 export type VerificationCheck = {
   code: VerificationReasonCode;
@@ -126,6 +130,19 @@ export type Requirement = {
   introducedAfterBaseline?: boolean;
   /** Client pushed this to a later phase ("login later", "baad mein"). Settled, not open. */
   deferred?: boolean;
+  /** Describes the client's current setup ("we currently take orders on WhatsApp"), not a request yet. */
+  currentSetup?: boolean;
+};
+
+/** A statement the client took back later in the same message ("Initially I said no checkout. Actually..."). */
+export type ReplacedStatement = {
+  messageId: string;
+  quote: string;
+  start: number;
+  end: number;
+  /** The later words that replaced it. */
+  replacedBy: string;
+  decisionKey: DecisionKey | 'other';
 };
 
 export type SourceMessage = {
@@ -361,4 +378,6 @@ export type ProjectWorkspaceState = {
   questions: SmartQuestion[];
   trace: AnalysisTrace;
   review: Review;
+  /** Statements the client corrected later ("Initially I said..."), shown struck through. */
+  replaced?: ReplacedStatement[];
 };

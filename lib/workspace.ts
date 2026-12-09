@@ -20,6 +20,7 @@ import type {
   ProjectCategory,
   ProjectWorkspaceState,
   QuestionLanguage,
+  ReplacedStatement,
   Requirement,
   SourceMessage,
   Status,
@@ -68,6 +69,7 @@ function recomputeDerivedWorkspace(
     scopeChanges: partial.scopeChanges,
     applicability,
     language: partial.questionLanguage,
+    messages: partial.messages,
   });
 
   const mode = partial.trace.mode === 'HYBRID' ? 'ai+rules' : 'rules-only';
@@ -97,6 +99,8 @@ export function createWorkspaceFromInitialReview(params: {
   projectCategory?: ProjectCategory;
   questionLanguage?: QuestionLanguage;
   messageId?: string;
+  /** Statements the client corrected later in the same message. */
+  replaced?: ReplacedStatement[];
 }): ProjectWorkspaceState {
   const msgId = params.messageId ?? 'msg-1';
   const message: SourceMessage = {
@@ -125,6 +129,7 @@ export function createWorkspaceFromInitialReview(params: {
     baseline: null,
     scopeChanges: [],
     trace: params.trace,
+    ...(params.replaced && params.replaced.length > 0 ? { replaced: params.replaced } : {}),
   });
 
   const initialRevision = createProjectRevision({
@@ -158,6 +163,8 @@ export function applyClientReplyToWorkspace(params: {
   replyRequirements: Requirement[];
   replyTrace: AnalysisTrace;
   replyMessageId?: string;
+  /** Statements the client corrected later inside this reply. */
+  replyReplaced?: ReplacedStatement[];
 }): ProjectWorkspaceState {
   const { state, replyText, replyRequirements, replyTrace } = params;
   const nextMsgId = params.replyMessageId ?? `msg-${state.messages.length + 1}`;
@@ -238,6 +245,9 @@ export function applyClientReplyToWorkspace(params: {
     baseline: state.baseline,
     scopeChanges: combinedScopeChanges,
     trace: mergedTrace,
+    ...((state.replaced?.length ?? 0) + (params.replyReplaced?.length ?? 0) > 0
+      ? { replaced: [...(state.replaced ?? []), ...(params.replyReplaced ?? [])] }
+      : {}),
   });
 
   const latestRev = state.revisions[state.revisions.length - 1];

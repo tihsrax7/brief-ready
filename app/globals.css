@@ -344,3 +344,13 @@ body {
     display: none !important;
   }
 }
+
+/* Words the client took back later ("Initially I said no checkout"). */
+.br-mark-replaced {
+  color: #a3aca8;
+  text-decoration: line-through dotted;
+}
+.br-mark-later {
+  color: var(--g);
+  border-bottom: 1.5px dashed var(--g2);
+}

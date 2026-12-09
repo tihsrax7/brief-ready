@@ -11,7 +11,9 @@ import type {
   VerificationState,
 } from '../types';
 import { locateAllEvidenceSpans } from '../verify/quote';
+import { checkClaimAgainstQuote } from './claim';
 import { detectAiStatementContextMismatch, inspectClauseContext } from './context';
+import { sentenceAround } from '../rules/deferred';
 import {
   checkNumericConsistency,
   parseBudgetConstraint,
@@ -188,6 +190,21 @@ export function verifyCandidateToRequirement(
     }
   }
 
+  // A real quote can still back the wrong claim: the feature the AI names must be in its quote,
+  // and a "Deferred" claim must sit in a sentence that defers something.
+  let claimMismatch = false;
+  if (origin === 'AI' && (item.decision === 'features' || item.decision === 'other')) {
+    const sentence = sentenceAround(messageText, primarySpan.start, primarySpan.end);
+    const claim = checkClaimAgainstQuote(item.label, primarySpan.quote, sentence);
+    if (!claim.ok) {
+      claimMismatch = true;
+      reasons.push('CLAIM_NOT_IN_QUOTE');
+      checks.push({ code: 'CLAIM_NOT_IN_QUOTE', passed: false, message: claim.message });
+      status = 'UNCLEAR';
+      if (intent === 'EXCLUDE' && !ctx.isNegative) intent = 'UNDECIDED';
+    }
+  }
+
   // Tentative, conditional, optional, example, or open-question clauses cannot be CONFIRMED deliverables
   if (ctx.isTentative || ctx.isConditional || ctx.isOptionalOrPreference || ctx.isExample || ctx.isQuestion) {
     if (status === 'CONFIRMED' && intent !== 'EXCLUDE') {
@@ -247,7 +264,11 @@ export function verifyCandidateToRequirement(
 
   const dedupedReasons = Array.from(new Set(reasons));
   let state: VerificationState = 'SUPPORTED';
-  if (dedupedReasons.includes('CONTEXT_MISMATCH') || dedupedReasons.includes('NUMERIC_MISMATCH')) {
+  if (
+    dedupedReasons.includes('CONTEXT_MISMATCH') ||
+    dedupedReasons.includes('NUMERIC_MISMATCH') ||
+    dedupedReasons.includes('CLAIM_NOT_IN_QUOTE')
+  ) {
     state = 'NEEDS_REVIEW';
   } else if (status === 'UNCLEAR') {
     state = dedupedReasons.length > 0 ? 'PARTIAL' : 'NEEDS_REVIEW';
@@ -256,8 +277,9 @@ export function verifyCandidateToRequirement(
   return {
     id: item.id,
     decisionKey: item.decision,
-    statement:
-      origin === 'AI' && ctx.isNegative && intent === 'EXCLUDE'
+    statement: claimMismatch
+      ? `Check this: ${primarySpan.quote}`
+      : origin === 'AI' && ctx.isNegative && intent === 'EXCLUDE'
         ? `Excluded: ${primarySpan.quote}`
         : item.label,
     normalizedKey,
@@ -286,6 +308,10 @@ export function requirementToItem(req: Requirement): Item {
 
   if (req.verification.reasons.includes('EVIDENCE_NOT_FOUND') && req.status !== 'MISSING') {
     noteParts.push('Quote not found');
+  } else if (req.verification.reasons.includes('CLAIM_NOT_IN_QUOTE')) {
+    noteParts.push('AI claim not supported by its quote');
+  } else if (req.verification.reasons.includes('CURRENT_PRACTICE')) {
+    noteParts.push('Current setup, not a request yet');
   } else if (req.intent === 'EXCLUDE') {
     noteParts.push('Explicit exclusion');
   } else if (req.verification.reasons.includes('CONDITIONAL_REQUIREMENT')) {
