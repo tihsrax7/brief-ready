@@ -166,9 +166,10 @@ export function createGeminiClient(apiKey: string): AiClient {
       if (response.status === 400) {
         response = await call(request, request.model, false, signal);
       }
-      // 404: model id retired or unknown. Retry once on the current Flash alias.
-      if (response.status === 404 && request.model !== FALLBACK_MODEL) {
-        response = await call(request, FALLBACK_MODEL, false, signal);
+      // 404: model id retired or unknown. 503: this model is overloaded right now.
+      // Retry once on the current Flash alias.
+      if ((response.status === 404 || response.status === 503) && request.model !== FALLBACK_MODEL) {
+        response = await call(request, FALLBACK_MODEL, response.status === 503, signal);
       }
 
       if (response.status === 429) {
@@ -219,49 +220,72 @@ export async function extractItemsDetailed(
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const model = options.model ?? getConfiguredModel();
   const controller = new AbortController();
+  const startedAt = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let timedOut = false;
 
-  try {
-    const timeoutPromise = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        timedOut = true;
-        controller.abort();
-        reject(new Error('AI extraction timeout'));
-      }, timeoutMs);
-    });
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(new Error('AI extraction timeout'));
+    }, timeoutMs);
+  });
+  // Avoid an unhandled rejection when the timer fires after we already returned.
+  timeoutPromise.catch(() => undefined);
 
-    const apiPromise = client.generate(
-      {
-        model,
-        system: SYSTEM_PROMPT,
-        user: buildUserMessage(request),
-        responseSchema: EXTRACTION_RESPONSE_SCHEMA,
-        temperature: 0.2,
-        maxOutputTokens: 1500,
-      },
-      { signal: controller.signal },
-    );
-
-    const output = await Promise.race([apiPromise, timeoutPromise]);
-    const parsed = AiExtractionSchema.safeParse(output);
-    if (!parsed.success) {
-      console.error('[ai] Gemini answer failed schema validation');
-      return { ok: false, failure: 'invalid' };
+  const attempt = async (): Promise<ExtractResult> => {
+    try {
+      const apiPromise = client!.generate(
+        {
+          model,
+          system: SYSTEM_PROMPT,
+          user: buildUserMessage(request),
+          responseSchema: EXTRACTION_RESPONSE_SCHEMA,
+          temperature: 0.2,
+          // Long messages produce many items; a small cap cut the JSON off mid-way (BAD_JSON).
+          maxOutputTokens: 4096,
+        },
+        { signal: controller.signal },
+      );
+      const output = await Promise.race([apiPromise, timeoutPromise]);
+      const parsed = AiExtractionSchema.safeParse(output);
+      if (!parsed.success) {
+        console.error('[ai] Gemini answer failed schema validation');
+        return { ok: false, failure: 'invalid', code: output === null ? 'EMPTY_ANSWER' : 'SCHEMA' };
+      }
+      return { ok: true, items: parsed.data.items };
+    } catch (error) {
+      if (error instanceof QuotaError) return { ok: false, failure: 'quota' };
+      if (timedOut) return { ok: false, failure: 'timeout' };
+      const code =
+        error instanceof GeminiHttpError
+          ? error.code
+          : error instanceof SyntaxError
+            ? 'BAD_JSON'
+            : 'NETWORK';
+      // Safe for server logs: status and Google's reason label only, never the key.
+      console.error(`[ai] Gemini call failed: ${code}`);
+      return { ok: false, failure: 'error', code };
     }
-    return { ok: true, items: parsed.data.items };
-  } catch (error) {
-    if (error instanceof QuotaError) return { ok: false, failure: 'quota' };
-    if (timedOut) return { ok: false, failure: 'timeout' };
-    const code =
-      error instanceof GeminiHttpError
-        ? error.code
-        : error instanceof SyntaxError
-          ? 'BAD_JSON'
-          : 'NETWORK';
-    // Safe for server logs: status and Google's reason label only, never the key.
-    console.error(`[ai] Gemini call failed: ${code}`);
-    return { ok: false, failure: 'error', code };
+  };
+
+  // Free-tier Gemini sometimes fails once (503 overloaded, a dropped connection on a cold
+  // start, a cut-off or empty answer) and works on the next try. Retry once when there is
+  // still time left, so one hiccup does not drop the whole review to rules-only.
+  const isTransient = (r: ExtractResult) =>
+    !r.ok &&
+    (r.failure === 'invalid' ||
+      (r.failure === 'error' && (!r.code || /^(?:5\d\d|NETWORK|BAD_JSON)/.test(r.code))));
+
+  try {
+    let result = await attempt();
+    if (isTransient(result) && !timedOut && Date.now() - startedAt < timeoutMs - 8000) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      // Report the retry's outcome: it is the freshest answer either way.
+      result = await attempt();
+    }
+    return result;
   } finally {
     if (timer) {
       clearTimeout(timer);

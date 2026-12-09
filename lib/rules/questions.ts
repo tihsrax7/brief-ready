@@ -194,6 +194,27 @@ const QUESTION_TYPE_MAP: Record<DecisionKey, SmartQuestionType> = {
   done_criteria: 'ACCEPTANCE_CRITERIA',
 };
 
+function conflictQuestion(conflict: RequirementConflict, decKey: DecisionKey): string {
+  const a = conflict.previousRequirement.evidence[0]?.quote ?? conflict.previousRequirement.statement;
+  const b = conflict.incomingRequirement.evidence[0]?.quote ?? conflict.incomingRequirement.statement;
+  switch (conflict.type) {
+    case 'SCOPE_REDUCTION':
+      return `Earlier you mentioned “${a}”, and now you said you don't need it. Should we take it out of the project?`;
+    case 'INCLUSION_VS_EXCLUSION': {
+      const wanted = conflict.previousRequirement.intent === 'EXCLUDE' ? b : a;
+      return `You mentioned “${wanted}” but also said you don't need it. Should it be part of this project?`;
+    }
+    case 'BUDGET_CONTRADICTION':
+      return `You mentioned two budgets: “${a}” and “${b}”. Which one should we plan the quote around?`;
+    case 'DATE_CONTRADICTION':
+      return `You mentioned two dates: “${a}” and “${b}”. Which one is the final deadline?`;
+    case 'NUMERIC_CONTRADICTION':
+      return `You mentioned “${a}” and “${b}”. How many pages or sections do you need in total?`;
+    default:
+      return `We saw two different notes on ${decKey.replace('_', ' ')}: “${a}” and “${b}”. Which one should we follow?`;
+  }
+}
+
 export function buildSmartQuestions(params: {
   decisions: Record<DecisionKey, Status>;
   requirements: Requirement[];
@@ -235,7 +256,7 @@ export function buildSmartQuestions(params: {
       text:
         language === 'hinglish'
           ? `Humne dekha "${conflict.previousRequirement.evidence[0]?.quote}" aur "${conflict.incomingRequirement.evidence[0]?.quote}" alag hain. Inme se kaunsa final rakhna hai?`
-          : `We saw two different notes on ${decKey.replace('_', ' ')}: “${conflict.previousRequirement.evidence[0]?.quote ?? conflict.previousRequirement.statement}” and “${conflict.incomingRequirement.evidence[0]?.quote ?? conflict.incomingRequirement.statement}”. Which one should we follow?`,
+          : conflictQuestion(conflict, decKey),
       priority,
       questionType: 'CONFLICT_RESOLUTION',
       priorityReason: 'Resolves a direct contradiction before work starts.',

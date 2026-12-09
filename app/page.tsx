@@ -40,6 +40,7 @@ import type {
   Requirement,
   Status,
 } from '@/lib/types';
+import { messageNotes, typoCorrections } from '@/lib/rules/input-notes';
 import {
   applyClientReplyToWorkspace,
   createWorkspaceFromInitialReview,
@@ -308,6 +309,9 @@ export default function HomePage() {
         : 'Rules only';
   const headline = workspace ? headlineFor(workspace.readiness.clarityScore.confirmed) : null;
   const topBlocker = workspace?.readiness.blockers[0];
+  const firstMessageText = workspace?.messages[0]?.text ?? '';
+  const messageNoteList = workspace && !isSavedExample ? messageNotes(firstMessageText) : [];
+  const readTypos = workspace && !isSavedExample ? typoCorrections(firstMessageText) : [];
   const isOverview = activeTab === 'overview';
 
   function startNewRequest() {
@@ -394,6 +398,19 @@ export default function HomePage() {
                       workspace.trace.fallbackReason &&
                       ` · ${workspace.trace.fallbackReason}`}
                     {isSavedExample && ' · offline cached example, not a live AI run'}
+                  </p>
+                )}
+                {messageNoteList.map((note) => (
+                  <p key={note} className="mt-2 max-w-[560px] text-[12px] text-white/90">
+                    <span aria-hidden="true">⚠ </span>
+                    {note}
+                  </p>
+                ))}
+                {readTypos.length > 0 && (
+                  <p className="mt-2 max-w-[560px] text-[12px] text-white/75">
+                    Read typos and shorthand as:{' '}
+                    {readTypos.map((c) => `“${c.from}” → ${c.to}`).join(', ')}. Quotes stay exactly as the
+                    client typed them.
                   </p>
                 )}
               </div>

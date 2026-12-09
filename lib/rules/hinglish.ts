@@ -46,6 +46,29 @@ export function detectHinglishRequirements(
   );
   if (purposeMatch) {
     push('purpose', 'CONFIRMED', `Project purpose: ${purposeMatch[0]}`, purposeMatch[0]);
+  } else {
+    // "apni bakery ke liye website chahiye", "coaching institute ke liye ek app banana hai"
+    const forMatch =
+      /\b(?:[a-z]+\s+){1,3}ke\s+liye\s+(?:ek\s+)?(?:website|site|app|store|logo|landing\s+page|portfolio)\b(?:\s+(?:chahiye|chahie|banana\s+hai|banwani\s+hai|banwana\s+hai))?/i.exec(
+        request,
+      );
+    if (forMatch) {
+      push('purpose', 'CONFIRMED', `Project purpose: ${forMatch[0]}`, forMatch[0]);
+    }
+  }
+
+  // Deadline with a reference point but no exact date: "Diwali se pehle", "kal tak", "month end tak"
+  const beforeEventMatch =
+    /\b(?:diwali|holi|eid|christmas|navratri|ganesh\s+chaturthi|new\s+year|raksha\s+bandhan|durga\s+puja|pongal|onam|launch|event|exam(?:s)?|wedding|shaadi|sale|[a-z]+\s+(?:sale|event|launch))\s+se\s+pehle\b|\b(?:kal|parso|is\s+hafte|agle\s+hafte|is\s+mahine|agle\s+mahine|month\s+end|mahine\s+ke\s+end|next\s+week|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\s+tak\b/i.exec(
+      request,
+    );
+  if (beforeEventMatch) {
+    push(
+      'deadline',
+      'UNCLEAR',
+      `Timeline tied to an event or relative day (needs exact date): ${beforeEventMatch[0]}`,
+      beforeEventMatch[0],
+    );
   }
 
   // Deadline: "Jaldi bana dena", "Jaldi chahiye"
@@ -62,14 +85,8 @@ export function detectHinglishRequirements(
     push('pages', 'UNCLEAR', `Page count range: ${pagesRangeMatch[0]}`, pagesRangeMatch[0]);
   }
 
-  // Budget: "Budget 10k tak hai", "Budget 15000 ke andar hai"
-  const budgetMatch =
-    /\bbudget\s+(?:[$₹]?\s*\d[\d,]*(?:\.\d+)?\s*[kKmM]?(?:\s*(?:tak|ke\s+andar|ke\s+aas\s*paas))?(?:\s+hai)?)\b/i.exec(
-      request,
-    );
-  if (budgetMatch) {
-    push('budget', 'CONFIRMED', `Stated budget constraint: ${budgetMatch[0]}`, budgetMatch[0]);
-  }
+  // Budget is handled by the English budget detector, which understands
+  // "20k ke aas paas", "15k tak" and ranges, so it is not repeated here.
 
   // Features: WhatsApp ordering ("WhatsApp pe order aana chahiye")
   const waMatch =
@@ -85,7 +102,7 @@ export function detectHinglishRequirements(
   // Features listed before "hona chahiye" / "chahiye":
   // "Membership plans, trainers ki details aur enquiry ka option hona chahiye"
   const NOT_FEATURE =
-    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?)\b/i;
+    /\b(?:website|site|app|design|look|style|budget|jaldi|deadline|photos?|content|logo|domain|hosting|nahi|nhi|mat|pages?|pehle|tak|before|diwali|holi|eid|christmas|navratri|kal|parso|hafte|mahine|week|month|\d+k?)\b/i;
   for (const sentence of request.matchAll(/[^.!?\n]+/g)) {
     const listMatch =
       /^\s*(.+?)\s+(?:(?:ka|ki|ke)\s+option\s+)?(?:hona|hone|honi|bhi)?\s*(?:chahiye|chahie)\b/i.exec(
@@ -132,7 +149,7 @@ export function detectHinglishRequirements(
 
   // Content responsibilities: "Photos hum bhej denge", "Content hum bhejenge", "Content aapko banana hai"
   const photosClientMatch =
-    /\b(?:photos?|images?|logo)\s+(?:hum|main|mein|humlog)\s+(?:bhejenge|bhej\s+denge|de\s+denge|provide\s+karenge)\b/i.exec(
+    /\b(?:photos?|images?|logo)\s+(?:hum|main|mein|mai|humlog|me)\s+(?:bhejenge|bhej\s+denge|bhej\s+dunga|bhej\s+dungi|de\s+denge|de\s+dunga|de\s+dungi|dunga|dungi|denge|provide\s+karenge|provide\s+karunga)\b/i.exec(
       request,
     );
   if (photosClientMatch) {
@@ -142,7 +159,7 @@ export function detectHinglishRequirements(
   }
 
   const contentClientMatch =
-    /\b(?:content|text|copy)\s+(?:hum|main|mein|humlog)\s+(?:bhejenge|bhej\s+denge|de\s+denge|provide\s+karenge)\b/i.exec(
+    /\b(?:content|text|copy)\s+(?:(?:aur|and)\s+(?:photos?|images?)\s+)?(?:hum|main|mein|mai|humlog|me)\s+(?:bhejenge|bhej\s+denge|bhej\s+dunga|bhej\s+dungi|de\s+denge|de\s+dunga|de\s+dungi|dunga|dungi|denge|provide\s+karenge|provide\s+karunga)\b/i.exec(
       request,
     );
   if (contentClientMatch) {

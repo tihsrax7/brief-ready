@@ -23,10 +23,32 @@ const NEGATION_PATTERNS: readonly RegExp[] = [
   /\b(?:do\s+not|don['’]t|does\s+not|doesn['’]t|did\s+not|didn['’]t|will\s+not|won['’]t|should\s+not|shouldn['’]t|can\s+not|cannot|can['’]t|is\s+not|isn['’]t|are\s+not|aren['’]t)\s+(?:need|want|require|include|add|have|use|build)\b/i,
   /\b(?:no\s+need\s+(?:for|of)|not\s+needed|not\s+required|not\s+looking\s+for|skip|exclude|without)\b/i,
   // Contrastive negation: "need a contact form, not a booking system"
-  /(?:^|[,;])\s*not\s+(?:a|an|the)?\s*[a-z0-9]/i,
+  /(?:^|[,;])\s*not\s+(?!now\b|yet\b|right\s+now\b|today\b)(?:a|an|the)?\s*[a-z0-9]/i,
   // Hinglish exclusions
-  /\b(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|nahi\s+rakhna|nhi\s+rakhna|mat\s+rakhna|mat\s+dalna|ki\s+zar(?:oo|u)rat\s+nahi|zar(?:oo|u)rat\s+nahi)\b/i,
+  /\b(?:nahi\s+chahiye|nhi\s+chahiye|nahi\s+chahie|nahi\s+rakhna|nhi\s+rakhna|mat\s+rakhna|mat\s+dalna|ki\s+zar(?:oo|u)rat\s+nahi|zar(?:oo|u)rat\s+nahi|ki\s+zar(?:oo|u)rat\s+nhi|nahi\s+hona|nahi\s+dalna)\b/i,
 ];
+
+// "no X" / "without X" right before the matched words, or "X not needed" / "X nahi chahiye"
+// right after them. Scoped to the span so "need a login, no payments" negates only payments.
+const SPAN_NEGATION_BEFORE =
+  /(?:^|[^a-z])(?:no|without|koi\s+(?:bhi\s+)?nahi|na\s+hi)\s+(?:[a-z0-9-]+\s+){0,2}$/i;
+const SPAN_NEGATION_AFTER =
+  /^\s*(?:is\s+|are\s+)?(?:not\s+(?:needed|required|necessary|wanted)|nahi\s+(?:chahiye|chahie|hai|hona|rakhna)|nhi\s+chahiye|ki\s+zar(?:oo|u)rat\s+nahi|mat\s+rakhna|(?:is\s+)?unnecessary)\b/i;
+
+function isSpanNegated(fullText: string, spanStart: number, spanEnd: number): boolean {
+  const { clauseStart, clauseEnd } = extractLocalClause(fullText, spanStart, spanEnd);
+  const before = fullText.slice(Math.max(clauseStart, spanStart - 60), spanStart);
+  const after = fullText.slice(spanEnd, Math.min(clauseEnd, spanEnd + 60));
+  // The span itself may start with the negation ("no login").
+  const own = fullText.slice(spanStart, spanEnd);
+  // "We have no website yet" is context, not an exclusion of the project itself.
+  if (/^\s*(?:website|web\s*site|site|app|online\s+presence)\b/i.test(own)) return false;
+  return (
+    SPAN_NEGATION_BEFORE.test(before) ||
+    SPAN_NEGATION_AFTER.test(after) ||
+    /^\s*(?:no|without)\s+/i.test(own)
+  );
+}
 
 const TENTATIVE_PATTERNS: readonly RegExp[] = [
   /\b(?:maybe|might|possibly|perhaps|eventually|in\s+the\s+future|phase\s*2|later\s+on|we['’]?ll\s+see|not\s+sure\s+(?:if|about|yet)|uncertain|undecided|tentative)\b/i,
@@ -138,7 +160,8 @@ export function inspectClauseContext(
   const reasons: VerificationReasonCode[] = [];
   const checks: VerificationCheck[] = [];
 
-  const isNegative = NEGATION_PATTERNS.some((p) => p.test(clauseText));
+  const isNegative =
+    NEGATION_PATTERNS.some((p) => p.test(clauseText)) || isSpanNegated(fullText, spanStart, spanEnd);
   const isTentative = TENTATIVE_PATTERNS.some((p) => p.test(clauseText));
   const isConditional =
     CONDITIONAL_PATTERNS.some((p) => p.test(clauseText)) ||

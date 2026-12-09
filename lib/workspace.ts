@@ -1,5 +1,9 @@
 import { simulateAmbiguities } from './ambiguity';
-import { detectFeasibilityTensions, resolveRequirementConflict } from './conflicts';
+import {
+  detectFeasibilityTensions,
+  detectInMessageContradictions,
+  resolveRequirementConflict,
+} from './conflicts';
 import { deriveDecisionsFromRequirements } from './merge';
 import { evaluateReadiness } from './readiness';
 import { analyzeScopeRisks } from './risks';
@@ -184,6 +188,12 @@ export function applyClientReplyToWorkspace(params: {
         ),
     ),
   ];
+  // The reply can contradict itself too ("budget 20k ... max 15k" in one reply).
+  for (const tension of detectInMessageContradictions(replyRequirements, replyText)) {
+    if (!mergedConflicts.some((c) => c.id === tension.id)) {
+      mergedConflicts.push(tension);
+    }
+  }
 
   const replyVague = findVague(replyText);
   const combinedVague = [...state.vague, ...replyVague];

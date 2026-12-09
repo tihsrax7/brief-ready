@@ -35,6 +35,9 @@ const RELATIVE_DEADLINE_PATTERNS: readonly RegExp[] = [
   /\b(?:in|within)\s+(?:\d+|a|an|one|two|three|four|few|couple(?:\s+of)?)\s+(?:days?|weeks?|months?)\b/i,
   /\b(?:end\s+of\s+(?:the\s+|this\s+|next\s+)?(?:week|month|quarter))\b/i,
   /\bby\s+next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i,
+  // Durations: "in like 2 weeks", "2-3 weeks", "within 10 days", "3 weeks"
+  /\b(?:(?:in|within|like|about|around|approx(?:imately)?)\s+)*(?:like\s+)?\d+\s*(?:-|–|to)\s*\d+\s*(?:days?|weeks?|months?)\b/i,
+  /\b(?:(?:in|within|like|about|around|approx(?:imately)?)\s+)*\d+\s*(?:days?|weeks?|months?)\b(?!\s+(?:of\s+)?(?:support|maintenance|warranty|free|trial|ago|old|experience))/i,
 ];
 
 const NON_DATE_PATTERNS: readonly RegExp[] = [
@@ -75,4 +78,19 @@ export function extractDeadlineMatch(request: string): DeadlineMatch {
 
 export function classifyDeadline(request: string): DeadlineKind {
   return extractDeadlineMatch(request).kind;
+}
+
+/** Every concrete calendar date in the text, in order, without overlaps. */
+export function extractAllConcreteDates(request: string): Array<{ quote: string; start: number }> {
+  const hits: Array<{ quote: string; start: number; end: number }> = [];
+  for (const pattern of CONCRETE_DATE_PATTERNS) {
+    const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
+    for (const m of request.matchAll(global)) {
+      const start = m.index ?? 0;
+      const end = start + m[0].length;
+      if (hits.some((h) => start < h.end && end > h.start)) continue;
+      hits.push({ quote: m[0], start, end });
+    }
+  }
+  return hits.sort((a, b) => a.start - b.start).map(({ quote, start }) => ({ quote, start }));
 }

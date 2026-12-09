@@ -1,6 +1,6 @@
 # BriefReady Evaluation Results
 
-Run date: 2026-12-08T18:13:46.932Z
+Run date: 2026-12-09T18:55:57.557Z
 Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/semantic cases, 0 real anonymized cases (awaiting independent collection).
 
 ## Summary Metrics — Mode B (Rules-Only) on 16 Core Fixtures
@@ -8,11 +8,11 @@ Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/sem
 | Metric | Result | Target |
 | --- | --- | --- |
 | CONFIRMED items with verified quote | 100.0% (67/67) | 100% |
-| Missing-decision recall | 98.1% (51/52) | >= 80% |
-| Exact-match accuracy vs hand labels | 96.1% (123/128) | reported |
+| Missing-decision recall | 100.0% (52/52) | >= 80% |
+| Exact-match accuracy vs hand labels | 96.9% (124/128) | reported |
 | Vague words flagged (rules-only) | 7/7 fixtures | 100% |
 | Missing decisions flagged (rules-only) | 15/15 fixtures | 100% |
-| Median / P95 rules-only latency | 0.65 ms / 9.52 ms | low latency |
+| Median / P95 rules-only latency | 0.94 ms / 12.42 ms | low latency |
 
 ## Mode A (Unchecked AI Candidates) vs Mode C (BriefReady Evidence Firewall) — 10 Synthetic Cases
 
@@ -23,7 +23,7 @@ Dataset composition: 16 self-written core fixtures, 10 synthetic adversarial/sem
 | --- | --- | --- |
 | Unsupported confirmed assertion rate | 100.0% (10/10) | 0.0% (0/11) |
 | Adversarial candidates caught / downgraded | 0/10 | 10/10 (100.0%) |
-| Evidence span offset validity | N/A | 100.0% (24/24) |
+| Evidence span offset validity | N/A | 100.0% (25/25) |
 | Negation accuracy (rules + context) | 0/3 | 3/3 (100.0%) |
 | Conflict precision / recall (4 pairs) | N/A | Precision 100.0% (3/3) · Recall 100.0% (3/3) |
 
@@ -66,7 +66,7 @@ Open fields resolved correctly: **8/8** (100.0%)
 | 02-dental-clinic | self-written | 6/8 | 8/8 | 0 | skipped (no API key) |
 | 03-portfolio-vague | self-written | 2/8 | 8/8 | 4 | skipped (no API key) |
 | 04-ecommerce-boutique | self-written | 1/8 | 7/8 | 0 | skipped (no API key) |
-| 05-fitness-app | self-written | 3/8 | 7/8 | 0 | skipped (no API key) |
+| 05-fitness-app | self-written | 3/8 | 8/8 | 0 | skipped (no API key) |
 | 06-tutoring-app | self-written | 2/8 | 8/8 | 1 | skipped (no API key) |
 | 07-saas-dashboard | self-written | 4/8 | 8/8 | 0 | skipped (no API key) |
 | 08-coffee-logo | self-written | 3/8 | 8/8 | 2 | skipped (no API key) |
