@@ -344,6 +344,8 @@ export function detectFeasibilityTensions(
     });
   }
 
+  tensions.push(...detectInMessageContradictions(requirements, fullText));
+
   return tensions;
 }
 
@@ -394,4 +396,163 @@ export function resolveRequirementConflict(
   );
 
   return { requirements: nextReqs, conflicts: nextConflicts };
+}
+
+function budgetInterval(c: NumericConstraint): [number, number] | null {
+  if (c.min !== undefined && c.max !== undefined) return [c.min, c.max];
+  if (c.max !== undefined) return [0, c.max];
+  if (c.min !== undefined) return [c.min, Number.POSITIVE_INFINITY];
+  if (c.exact !== undefined) {
+    // "around 20k" leaves some room either side.
+    return c.approximate ? [c.exact * 0.8, c.exact * 1.2] : [c.exact, c.exact];
+  }
+  return null;
+}
+
+function spansOverlap(a: Requirement, b: Requirement): boolean {
+  return a.evidence.some((sa) =>
+    b.evidence.some(
+      (sb) => sa.messageId === sb.messageId && sa.start < sb.end && sb.start < sa.end,
+    ),
+  );
+}
+
+function firstQuote(r: Requirement): string {
+  return r.evidence[0]?.quote ?? r.statement;
+}
+
+function sentenceAround(text: string, idx: number): string {
+  let a = idx;
+  while (a > 0 && !/[.!?\n]/.test(text[a - 1]!)) a -= 1;
+  let b = idx;
+  while (b < text.length && !/[.!?\n]/.test(text[b]!)) b += 1;
+  return text.slice(a, b);
+}
+
+/**
+ * Contradictions inside one message (or one set of requirements): the client says
+ * two different things about the same decision. Examples: "Budget is 20k. Actually
+ * we can't go above 15k", "must log in ... no login", "single-page site. Pages: Home,
+ * About, Services", "by 10 December ... launch 5 January".
+ */
+export function detectInMessageContradictions(
+  requirements: Requirement[],
+  fullText = '',
+): RequirementConflict[] {
+  const out: RequirementConflict[] = [];
+  const live = requirements.filter((r) => r.status !== 'MISSING' && !r.deferred && r.evidence.length > 0);
+  const push = (type: ConflictType, prev: Requirement, inc: Requirement, explanation: string) => {
+    const id = `tension-${type.toLowerCase()}-${prev.id}-${inc.id}`;
+    if (out.some((c) => c.id === id)) return;
+    out.push({
+      id,
+      type,
+      decisionKey: inc.decisionKey,
+      normalizedKey: inc.normalizedKey,
+      explanation,
+      previousRequirement: prev,
+      incomingRequirement: inc,
+    });
+  };
+
+  // 1. Wanted and not wanted: same feature or page included and excluded.
+  for (let i = 0; i < live.length; i += 1) {
+    for (let j = i + 1; j < live.length; j += 1) {
+      const a = live[i]!;
+      const b = live[j]!;
+      if (a.normalizedKey !== b.normalizedKey) continue;
+      if (!/^(?:feature|deliverable)\./.test(a.normalizedKey)) continue;
+      const polar = (a.intent === 'INCLUDE' && b.intent === 'EXCLUDE') || (a.intent === 'EXCLUDE' && b.intent === 'INCLUDE');
+      if (!polar || spansOverlap(a, b)) continue;
+      push(
+        'INCLUSION_VS_EXCLUSION',
+        a,
+        b,
+        `The client both asks for and rules out the same thing: "${firstQuote(a)}" vs "${firstQuote(b)}". Confirm whether it is in scope.`,
+      );
+    }
+  }
+
+  // 2. Budget amounts that cannot both be true.
+  const budgets = live.filter((r) => r.decisionKey === 'budget' && r.numericConstraint && r.intent !== 'EXCLUDE');
+  for (let i = 0; i < budgets.length; i += 1) {
+    for (let j = i + 1; j < budgets.length; j += 1) {
+      const a = budgets[i]!;
+      const b = budgets[j]!;
+      if (spansOverlap(a, b)) continue;
+      const ia = budgetInterval(a.numericConstraint!);
+      const ib = budgetInterval(b.numericConstraint!);
+      if (!ia || !ib) continue;
+      const disjoint = ia[0] > ib[1] || ib[0] > ia[1];
+      if (!disjoint) continue;
+      push(
+        'BUDGET_CONTRADICTION',
+        a,
+        b,
+        `Two budgets that do not match: "${firstQuote(a)}" and "${firstQuote(b)}". Confirm the real budget before quoting.`,
+      );
+    }
+  }
+
+  // 3. Two different target dates.
+  const dates = live.filter(
+    (r) =>
+      r.decisionKey === 'deadline' &&
+      r.status === 'CONFIRMED' &&
+      // A kickoff or meeting date is not a second deadline.
+      !/\b(?:start|kick\s*off|kickoff|meeting|call|demo|review)\b/i.test(
+        sentenceAround(fullText, r.evidence[0]?.start ?? 0),
+      ),
+  );
+  for (let i = 0; i < dates.length; i += 1) {
+    for (let j = i + 1; j < dates.length; j += 1) {
+      const a = dates[i]!;
+      const b = dates[j]!;
+      if (spansOverlap(a, b)) continue;
+      const qa = norm(firstQuote(a)).replace(/^(?:by|before|on)\s+/, '');
+      const qb = norm(firstQuote(b)).replace(/^(?:by|before|on)\s+/, '');
+      if (!qa || !qb || qa.includes(qb) || qb.includes(qa)) continue;
+      push(
+        'DATE_CONTRADICTION',
+        a,
+        b,
+        `Two different dates are given: "${firstQuote(a)}" and "${firstQuote(b)}". Confirm which one is the real deadline.`,
+      );
+    }
+  }
+
+  // 4. Page counts that disagree, or "single page" next to a list of several pages.
+  const counts = live.filter(
+    (r) => r.decisionKey === 'pages' && r.numericConstraint && r.normalizedKey === 'deliverable.pages.count',
+  );
+  for (let i = 0; i < counts.length; i += 1) {
+    for (let j = i + 1; j < counts.length; j += 1) {
+      const a = counts[i]!;
+      const b = counts[j]!;
+      if (spansOverlap(a, b)) continue;
+      const ia = budgetInterval(a.numericConstraint!);
+      const ib = budgetInterval(b.numericConstraint!);
+      if (!ia || !ib || !(ia[0] > ib[1] || ib[0] > ia[1])) continue;
+      push(
+        'NUMERIC_CONTRADICTION',
+        a,
+        b,
+        `Page counts do not match: "${firstQuote(a)}" and "${firstQuote(b)}". Confirm how many pages are needed.`,
+      );
+    }
+  }
+  const single = counts.find((r) => r.numericConstraint?.exact === 1);
+  const named = live.filter((r) => r.normalizedKey.startsWith('deliverable.page.') && r.intent === 'INCLUDE');
+  if (single && named.length >= 2) {
+    push(
+      'NUMERIC_CONTRADICTION',
+      single,
+      named[0]!,
+      `"${firstQuote(single)}" was asked for, but ${named.length} pages are named (${named
+        .map((n) => firstQuote(n))
+        .join(', ')}). Confirm if these are sections on one page or separate pages.`,
+    );
+  }
+
+  return out;
 }

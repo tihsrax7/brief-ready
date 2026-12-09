@@ -2,6 +2,7 @@ import { deduplicateRequirements, detectFeasibilityTensions } from './conflicts'
 import { requirementToItem, verifyCandidateToRequirement } from './evidence/verify';
 import { detectRequirements } from './rules/decisions';
 import { markDeferredFeatures } from './rules/deferred';
+import { messageNotes, typoCorrections } from './rules/input-notes';
 import { buildQuestions } from './rules/questions';
 import { findVague } from './rules/vague';
 import { DECISION_KEYS } from './schema';
@@ -81,6 +82,8 @@ export type VerifiedBuildOutput = {
   unsupportedCount: number;
   downgradedCount: number;
   rulesMatchedCount: number;
+  /** Typos and shorthand the rules read past ("bugdet" -> "budget"). Quotes stay as typed. */
+  corrections: Array<{ from: string; to: string }>;
 };
 
 export function buildVerifiedRequirementsReview(
@@ -124,10 +127,12 @@ export function buildVerifiedRequirementsReview(
   const dedupedReqs = markDeferredFeatures(deduplicateRequirements(combined), request);
   const tensions = detectFeasibilityTensions(dedupedReqs, request);
   const items = dedupedReqs.map(requirementToItem);
-  const review = recomputeReviewFromItems(items, vague, effectiveMode, warnings);
+  const allWarnings = Array.from(new Set([...warnings, ...messageNotes(request)]));
+  const review = recomputeReviewFromItems(items, vague, effectiveMode, allWarnings);
 
   return {
     review,
+    corrections: typoCorrections(request),
     requirements: dedupedReqs,
     tensions,
     candidateCount: hasAi ? aiItems.length : 0,

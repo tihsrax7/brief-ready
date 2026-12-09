@@ -26,6 +26,12 @@ export type VerifyCandidateOptions = {
   numericConstraint?: NumericConstraint;
   dependencies?: string[];
   normalizedKeyHint?: string;
+  /**
+   * Where the rule matched. When the same words appear more than once
+   * ("Payment gateway chahiye. ... payment gateway ki zarurat nahi"), this keeps
+   * the evidence (and its negation context) on the occurrence the rule found.
+   */
+  spanStart?: number;
 };
 
 /**
@@ -102,7 +108,21 @@ export function verifyCandidateToRequirement(
   }
 
   // Locate exact original-text spans
-  const spans = locateAllEvidenceSpans(messageId, messageText, item.quote);
+  const allSpans = locateAllEvidenceSpans(messageId, messageText, item.quote);
+  const pinned =
+    options.spanStart !== undefined
+      ? allSpans.filter((sp) => sp.start === options.spanStart)
+      : [];
+  let spans = pinned.length > 0 ? pinned : allSpans;
+  // An AI "Excluded: X" item should be judged on the occurrence that is actually negated.
+  if (origin === 'AI' && spans.length > 1 && /\b(?:excluded|not\s+needed|no\s+)/i.test(item.label)) {
+    const negatedIdx = spans.findIndex(
+      (sp) => inspectClauseContext(messageText, sp.start, sp.end).isNegative,
+    );
+    if (negatedIdx > 0) {
+      spans = [spans[negatedIdx]!, ...spans.filter((_, i) => i !== negatedIdx)];
+    }
+  }
   if (spans.length === 0) {
     return {
       id: item.id,

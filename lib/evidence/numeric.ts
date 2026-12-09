@@ -25,6 +25,18 @@ function parseNumToken(token: string): number | null {
   if (cleaned in WORD_NUMBERS) {
     return WORD_NUMBERS[cleaned]!;
   }
+  const lakhMatch = /^(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|l)$/i.exec(cleaned);
+  if (lakhMatch) {
+    return Math.round(Number(lakhMatch[1]) * 100_000);
+  }
+  const croreMatch = /^(\d+(?:\.\d+)?)\s*(?:cr|crores?)$/i.exec(cleaned);
+  if (croreMatch) {
+    return Math.round(Number(croreMatch[1]) * 10_000_000);
+  }
+  const thousandMatch = /^(\d+(?:\.\d+)?)\s*(?:hazar|thousand)$/i.exec(cleaned);
+  if (thousandMatch) {
+    return Math.round(Number(thousandMatch[1]) * 1000);
+  }
   const kMatch = /^(\d+(?:\.\d+)?)\s*k$/i.exec(cleaned);
   if (kMatch) {
     return Math.round(Number(kMatch[1]) * 1000);
@@ -38,7 +50,7 @@ function parseNumToken(token: string): number | null {
 }
 
 export function detectCurrencySymbol(text: string): string | undefined {
-  if (/₹|\brs\.?\b|\binr\b|\brupees?\b/i.test(text)) return 'INR';
+  if (/₹|\brs\.?(?=\s|\d|$)|\binr\b|\brupees?\b|\d\s*(?:lakhs?|lacs?|crores?|hazar)\b|\/-/i.test(text)) return 'INR';
   if (/\$|\busd\b|\bdollars?\b/i.test(text)) return 'USD';
   if (/€|\beur\b|\beuros?\b/i.test(text)) return 'EUR';
   if (/£|\bgbp\b|\bpounds?\b/i.test(text)) return 'GBP';
@@ -53,22 +65,29 @@ export function parseBudgetConstraint(text: string): {
   const reasons: VerificationReasonCode[] = [];
   const checks: VerificationCheck[] = [];
   const currency = detectCurrencySymbol(text);
-  const approximate = /\b(?:around|about|roughly|approx(?:imately)?|somewhere\s+around|maybe|lagbhag)\b|~/i.test(
+  const approximate = /\b(?:around|about|roughly|approx(?:imately)?|somewhere\s+around|maybe|lagbhag|aas\s*paas|or\s+so)\b|~/i.test(
     text,
   );
-  const isMaxBound = /\b(?:max(?:imum)?|up\s+to|at\s+most|under|below|tak|ke\s+andar|not\s+more\s+than)\b/i.test(
+  const isMaxBound = /\b(?:max(?:imum)?|up\s+to|at\s+most|under|below|within|tak|ke\s+andar|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|not)\s+(?:go\s+|spend\s+|pay\s+)?(?:above|beyond|over|more\s+than)|zyada\s+nahi|jyada\s+nahi)\b/i.test(
     text,
   );
-  const isMinBound = /\b(?:min(?:imum)?|at\s+least|starting\s+from|above)\b/i.test(text);
+  const isMinBound =
+    !isMaxBound && /\b(?:min(?:imum)?|at\s+least|starting\s+from|above)\b/i.test(text);
 
   // Range: ₹10,000–₹15,000 or $500 to $1,000 or 10k-15k
   const rangeMatch =
-    /(?:[$₹€£]|rs\.?|inr|usd|eur|gbp)?\s*(\d[\d,]*(?:\.\d+)?\s*[kKmM]?)\s*(?:-|–|—|to)\s*(?:[$₹€£]|rs\.?|inr|usd|eur|gbp)?\s*(\d[\d,]*(?:\.\d+)?\s*[kKmM]?)/i.exec(
+    /(?:[$₹€£]|rs\.?|inr|usd|eur|gbp)?\s*(\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|crores?|hazar|thousand|[kKmMlL]\b))?)\s*(?:-|–|—|to)\s*(?:[$₹€£]|rs\.?|inr|usd|eur|gbp)?\s*(\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|crores?|hazar|thousand|[kKmMlL]\b))?)/i.exec(
       text,
     );
   if (rangeMatch) {
-    const min = parseNumToken(rangeMatch[1]!);
+    let min = parseNumToken(rangeMatch[1]!);
     const max = parseNumToken(rangeMatch[2]!);
+    // "25-30k": the unit on the upper bound applies to both numbers.
+    const minHasUnit = /[a-z]\s*$/i.test(rangeMatch[1]!.trim());
+    if (min !== null && max !== null && !minHasUnit && min < max / 100) {
+      const unitMultiplier = max / (parseNumToken(rangeMatch[2]!.replace(/[^\d.,]/g, '')) ?? max);
+      min = Math.round(min * unitMultiplier);
+    }
     if (min !== null && max !== null) {
       if (!currency) {
         reasons.push('CURRENCY_AMBIGUOUS');
@@ -101,12 +120,13 @@ export function parseBudgetConstraint(text: string): {
 
   // Single budget value: ₹15,000, $2,500, 10k, 20k
   const singleMatch =
-    /(?:[$₹€£]\s*\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b(?:rs\.?|inr|usd|eur|gbp)\s*\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b\d[\d,]*(?:\.\d+)?\s*[kKmM]\b|\b\d[\d,]*(?:\.\d+)?\s*(?:USD|INR|EUR|GBP|CAD|AUD|dollars?|rupees?|rs\.?|bucks)\b)/i.exec(
+    /(?:[$₹€£]\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|[kKmM]))?|\b(?:rs\.?|inr|usd|eur|gbp)\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|[kKmM]))?|\b\d[\d,]*(?:\.\d+)?\s*(?:lakhs?|lacs?|crores?|cr|hazar|thousand|[kKmMlL])\b|\b\d[\d,]*(?:\.\d+)?\s*(?:USD|INR|EUR|GBP|CAD|AUD|dollars?|rupees?|rs\.?|bucks)\b|\b\d[\d,]*(?:\.\d+)?)/i.exec(
       text,
     );
 
   if (singleMatch) {
-    const numTokenMatch = /\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?/.exec(singleMatch[0]);
+    const numTokenMatch =
+      /\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|crores?|cr|hazar|thousand|[kKmMlL])\b)?/i.exec(singleMatch[0]);
     const val = numTokenMatch ? parseNumToken(numTokenMatch[0]) : null;
     if (val !== null) {
       if (!currency) {

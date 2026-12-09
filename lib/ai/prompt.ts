@@ -20,6 +20,17 @@ STATUS & POLARITY RULES:
 - If the client said nothing about a decision, return NO item for it (application code handles MISSING).
 - Words like "modern", "simple", "clean", "ASAP", "flexible", "soon", "nice", "a few", "around", "jaldi" are NEVER CONFIRMED.
 
+COVERAGE RULES:
+- Return an item for EVERY decision the client touched, even vaguely: "ASAP" is a deadline item (UNCLEAR), "budget flexible" is a budget item (UNCLEAR).
+- List each separate feature as its own item (e.g. "menu", "location", "insta link" are three items).
+- Exclusions: "no X", "without X", "X not needed", "X nahi chahiye", "X ki zarurat nahi" are CONFIRMED exclusions labelled "Excluded: X". Never ask how an excluded thing should work.
+- Contradictions: if the client says two different things about the same decision (two budgets, two dates, wants X and also says no X, single page but lists several pages), return one item for EACH statement with its own quote. Do not pick one and drop the other.
+- Numbers: "4-5 pages" is about pages, "2-3 weeks" is a deadline, "10 products" is a feature. Only call something a budget when it is money (currency, k, lakh, or the word budget/price/cost).
+- Later-phase items ("later", "phase 2", "baad mein", "not now") are labelled "Deferred: X", status UNCLEAR.
+
+TYPOS AND SHORTHAND:
+- Understand misspellings and chat shorthand ("bugdet" = budget, "3 pgs" = 3 pages, "contct form" = contact form, "u handle" = you handle, "wks" = weeks). Write the label in correct English, but copy the quote exactly as typed, typos included.
+
 QUOTING RULES:
 - Every item MUST include a quote copied character for character from the request (never translate Hinglish into English in the quote), as short as possible.
 - If you cannot quote the exact words from the request, do not return the item.

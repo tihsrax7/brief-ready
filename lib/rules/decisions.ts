@@ -1,8 +1,9 @@
-import { parseBudgetConstraint, parsePageCountConstraint } from '../evidence/numeric';
+import { detectCurrencySymbol, parseBudgetConstraint, parsePageCountConstraint } from '../evidence/numeric';
 import { requirementToItem, verifyCandidateToRequirement } from '../evidence/verify';
 import { DECISION_KEYS } from '../schema';
 import type { DecisionKey, Item, Requirement } from '../types';
-import { extractDeadlineMatch } from './dates';
+import { extractAllConcreteDates, extractDeadlineMatch } from './dates';
+import { correctTypos } from './typos';
 import { detectHinglishRequirements } from './hinglish';
 
 function buildVerifiedRuleReq(
@@ -37,6 +38,8 @@ function detectPurpose(request: string, messageId: string): Requirement[] {
     /\b(?:website|web\s+app|mobile\s+app|app|site|e-commerce\s+store|online\s+store|store|shop|platform|portal|landing\s+page|portfolio|blog|logo|brand\s+identity|video|event\s+page)\s+(?:for|about)\s+[^.!?\n,;]+/i;
   const forMatch = concreteForPattern.exec(request);
   if (forMatch) {
+    // Stop before details that belong to other decisions ("... with 6 pages: Home").
+    forMatch[0] = forMatch[0].replace(/\s+(?:with|having|of)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*$/i, '').replace(/\s*:.*$/, '');
     return [
       buildVerifiedRuleReq(
         'rules-purpose-1',
@@ -160,11 +163,11 @@ function detectPages(request: string, messageId: string): Requirement[] {
 
   // Also detect list of page names right after "pages:" (e.g. "four pages: Home, Menu, About and Contact")
   const pageListAfterColon =
-    /\bpages?\s*:\s*([A-Za-z0-9,\s]+?)(?=[.!?\n]|$)/gi;
+    /\bpages?\s*(?::|-|–|for|like|including|such\s+as)\s*([A-Za-z0-9,&\s]+?)(?=[.!?\n]|$)/gi;
   for (const listMatch of request.matchAll(pageListAfterColon)) {
     const listText = listMatch[1] ?? '';
     const pageWordRegex =
-      /\b(home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|checkout|adopt|volunteer)\b/gi;
+      /\b(home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|checkout|adopt|volunteer|products|gallery|careers|testimonials|certifications|events|courses)\b/gi;
     for (const pm of listText.matchAll(pageWordRegex)) {
       const pageToken = pm[0];
       const alreadyCaptured = reqs.some(
@@ -227,7 +230,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
     },
     {
       pattern:
-        /\b(?:online\s+ordering|order\s+cakes|cake\s+ordering|booking\s+system|online\s+booking|appointment\s+booking|payment\s+integration|online\s+payments?|payment\s+gateway|payments?|checkout|user\s+accounts?|login\s+system|login|sign\s*up|authentication|admin\s+panel|admin\s+dashboard|dashboard|integrations?)\b/gi,
+        /\b(?:online\s+ordering|order\s+cakes|cake\s+ordering|booking\s+system|online\s+booking|appointment\s+booking|payment\s+integration|online\s+payments?|payment\s+gateway|payments?|checkout|user\s+accounts?|login\s+system|login|log\s+in|sign\s*in|sign\s*up|authentication|admin\s+panel|admin\s+dashboard|dashboard|integrations?)\b/gi,
       label: (q) => `Feature (details needed): ${q}`,
     },
   ];
@@ -249,6 +252,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
           match[0],
           request,
           messageId,
+          { spanStart: start },
         );
         if (req.intent === 'EXCLUDE') {
           reqs.push({
@@ -266,7 +270,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
   const concreteFeaturePatterns: Array<{ pattern: RegExp; label: (q: string) => string }> = [
     {
       pattern:
-        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|rsvp\s+form|ticket\s+booking|live\s+chat)\b/gi,
+        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi)\b/gi,
       label: (q) => `Feature: ${q}`,
     },
   ];
@@ -289,6 +293,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
           match[0],
           request,
           messageId,
+          { spanStart: start },
         );
         if (req.intent === 'EXCLUDE') {
           reqs.push({
@@ -422,17 +427,33 @@ function detectDeadline(request: string, messageId: string): Requirement[] {
   const match = extractDeadlineMatch(request);
 
   if (match.kind === 'date' && match.quote) {
-    return [
+    // Every distinct date, so "by 10 December ... launch 5 January" can be flagged as a conflict.
+    const dates = extractAllConcreteDates(request);
+    const reqs = dates.map((d, i) =>
       buildVerifiedRuleReq(
-        'rules-deadline-1',
+        `rules-deadline-${i + 1}`,
         'deadline',
         'CONFIRMED',
-        `Target date: ${match.quote}`,
-        match.quote,
+        `Target date: ${d.quote}`,
+        d.quote,
         request,
         messageId,
+        { spanStart: d.start },
       ),
-    ];
+    );
+    return reqs.length > 0
+      ? reqs
+      : [
+          buildVerifiedRuleReq(
+            'rules-deadline-1',
+            'deadline',
+            'CONFIRMED',
+            `Target date: ${match.quote}`,
+            match.quote,
+            request,
+            messageId,
+          ),
+        ];
   }
 
   if (match.kind === 'relative' && match.quote) {
@@ -483,90 +504,135 @@ function detectDeadline(request: string, messageId: string): Requirement[] {
   return [];
 }
 
+// Money amounts: ₹15,000 · Rs 40,000 · $2,500 · 20k · 1.5 lakh · 25-30k · 50 hazar
+const MONEY_NUM = String.raw`\d[\d,]*(?:\.\d+)?`;
+const MONEY_SUFFIX = String.raw`(?:\s*(?:k|K|lakhs?|lacs?|L|cr(?:ores?)?|hazar|thousand))`;
+const CURRENCY_BEFORE = String.raw`(?:[$₹€£]\s*|\b(?:rs\.?|inr|usd|eur|gbp)\s*)`;
+const CURRENCY_AFTER = String.raw`(?:\s*(?:USD|INR|EUR|GBP|CAD|AUD|dollars?|rupees?|rs\.?|bucks|\/-))`;
+const MONEY_AMOUNT = `${CURRENCY_BEFORE}?${MONEY_NUM}${MONEY_SUFFIX}?(?:${CURRENCY_AFTER})?`;
+// A number followed by one of these is a count, a duration or a date, never money.
+const NOT_MONEY_AFTER =
+  /^\s*(?:-|–|to)?\s*\d*\s*(?:pages?|pgs?|screens?|sections?|weeks?|wks?|days?|months?|mnths?|years?|yrs?|hours?|hrs?|products?|prods?|items?|people|users?|members?|students?|photos?|images?|languages?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|am|pm|%|x\b)/i;
+const BUDGET_WORD = /\b(?:budget|bajat|price|cost|pay|paisa|paise|amount|spend|quote|rate|charges?|fees?)\b/i;
+
+function hasMoneySignal(amount: string): boolean {
+  return (
+    new RegExp(CURRENCY_BEFORE, 'i').test(amount) ||
+    new RegExp(`${MONEY_NUM}${MONEY_SUFFIX}`, 'i').test(amount) ||
+    new RegExp(`${CURRENCY_AFTER}`, 'i').test(amount)
+  );
+}
+
+type BudgetHit = { start: number; end: number; quote: string; kind: 'range' | 'approx' | 'max' | 'exact' | 'nocurrency' };
+
+/** Finds every budget statement in the text (not just the first), so conflicts can be flagged. */
+export function findBudgetMentions(request: string): BudgetHit[] {
+  const hits: BudgetHit[] = [];
+  const taken = (s: number, e: number) => hits.some((h) => s < h.end && e > h.start);
+  const add = (s: number, e: number, kind: BudgetHit['kind']) => {
+    let start = s;
+    let end = e;
+    while (start < end && /\s/.test(request[start]!)) start += 1;
+    while (end > start && /[\s,]/.test(request[end - 1]!)) end -= 1;
+    if (end <= start || taken(start, end)) return;
+    hits.push({ start, end, quote: request.slice(start, end), kind });
+  };
+  const clauseOf = (idx: number) => {
+    let a = idx;
+    while (a > 0 && !/[.!?\n;]/.test(request[a - 1]!)) a -= 1;
+    return request.slice(a, idx);
+  };
+
+  const patterns: Array<{ re: RegExp; kind: BudgetHit['kind']; needsBudgetWord?: boolean }> = [
+    // Max bound: "max 15k", "budget max 15k", "can't go above 15k", "not more than ₹10,000", "15k tak", "under $500"
+    {
+      re: new RegExp(
+        String.raw`\b(?:(?:max(?:imum)?\s+budget|budget\s+(?:is\s+)?(?:max(?:imum)?|up\s+to|under|at\s+most|within|below))(?:\s+is)?|max(?:imum)?|up\s+to|under|below|within|at\s+most|not\s+more\s+than|no\s+more\s+than|(?:can\s*not|cannot|can['’]?t|won['’]?t|don['’]?t\s+want\s+to)\s+(?:go|spend|pay)\s+(?:above|beyond|over|more\s+than))\s+${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:max(?:imum)?|tak|ke\s+andar|se\s+(?:zyada|jyada)\s+nahi)\b`,
+        'gi',
+      ),
+      kind: 'max',
+    },
+    // Range: "25-30k", "₹10,000 to ₹15,000", "Budget 25 - 30 thousand"
+    {
+      re: new RegExp(`${MONEY_AMOUNT}\\s*(?:-|–|—|to)\\s*${MONEY_AMOUNT}`, 'gi'),
+      kind: 'range',
+    },
+    // Approximate: "around 15k", "20k ke aas paas", "lagbhag 1 lakh"
+    {
+      re: new RegExp(
+        String.raw`\b(?:somewhere\s+around|around|about|roughly|approx(?:imately)?|approximately|maybe|lagbhag|~)\s*${MONEY_AMOUNT}|${MONEY_AMOUNT}\s+(?:ke\s+aas\s*paas|ke\s+around|approx(?:imately)?|or\s+so)\b`,
+        'gi',
+      ),
+      kind: 'approx',
+    },
+    // Exact with a currency or lakh/k unit
+    { re: new RegExp(MONEY_AMOUNT, 'gi'), kind: 'exact' },
+  ];
+
+  for (const { re, kind } of patterns) {
+    for (const m of request.matchAll(re)) {
+      const start = m.index ?? 0;
+      const end = start + m[0].length;
+      const text = m[0];
+      const numbers = text.match(/\d/g);
+      if (!numbers) continue;
+      if (NOT_MONEY_AFTER.test(request.slice(end))) continue;
+      // A bare number ("6", "2027") is only money with a currency/unit or a budget word nearby.
+      const signal = hasMoneySignal(text);
+      const budgetWordNear = BUDGET_WORD.test(clauseOf(start).slice(-20));
+      if (kind === 'approx' && !signal && !budgetWordNear) continue;
+      if (kind === 'exact' || kind === 'range') {
+        if (!signal && !budgetWordNear) continue;
+        if (kind === 'exact' && !detectCurrencySymbol(text)) {
+          // "Budget is 5000" with no currency: still a budget, currency unclear.
+          add(start, end, 'nocurrency');
+          continue;
+        }
+      }
+      add(start, end, kind);
+    }
+  }
+
+  return hits.sort((a, b) => a.start - b.start);
+}
+
 function detectBudget(request: string, messageId: string): Requirement[] {
-  // Range or approximate budget
-  const approxOrRangePattern =
-    /\b(?:somewhere\s+around|around|about|roughly|approx(?:imately)?|maybe)\s+(?:[$₹€£]\s*\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\d[\d,]*(?:\.\d+)?\s*(?:[kKmM]|USD|INR|EUR|GBP|dollars?|rupees?|rs\.?))\b|(?:[$₹€£]\s*)?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?\s*(?:-|–|—|to)\s*(?:[$₹€£]\s*)?\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?/i;
-  const approxMatch = approxOrRangePattern.exec(request);
-  if (approxMatch) {
-    const parsed = parseBudgetConstraint(approxMatch[0]);
-    return [
-      buildVerifiedRuleReq(
-        'rules-budget-1',
-        'budget',
-        'UNCLEAR',
-        `Approximate or ranged budget: ${approxMatch[0]}`,
-        approxMatch[0],
-        request,
-        messageId,
-        { numericConstraint: parsed.constraint ?? undefined },
-      ),
-    ];
-  }
+  const reqs: Requirement[] = [];
+  const hits = findBudgetMentions(request);
 
-  // Max-bound or exact concrete budget with currency
-  const maxConcretePattern =
-    /\b(?:max(?:imum)?\s+budget(?:\s+is)?|budget\s+(?:is\s+)?(?:up\s+to|under|at\s+most)|up\s+to|under)\s+(?:[$₹€£]\s*\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?|\b(?:rs\.?|inr|usd|eur|gbp)\s*\d[\d,]*(?:\.\d+)?(?:\s*[kKmM])?)/i;
-  const maxMatch = maxConcretePattern.exec(request);
-  if (maxMatch) {
-    const parsed = parseBudgetConstraint(maxMatch[0]);
-    return [
-      buildVerifiedRuleReq(
-        'rules-budget-1',
-        'budget',
-        'CONFIRMED',
-        `Maximum budget ceiling: ${maxMatch[0]}`,
-        maxMatch[0],
-        request,
-        messageId,
-        {
-          numericConstraint: parsed.constraint ?? undefined,
+  for (const hit of hits) {
+    // Quote the budget word too when it sits right before the amount ("Budget is 20k").
+    const lead = /\bbudget\s+(?:is\s+|hai\s+|of\s+|:\s*)?$/i.exec(request.slice(Math.max(0, hit.start - 15), hit.start));
+    const start = lead ? hit.start - lead[0].length : hit.start;
+    const quote = request.slice(start, hit.end);
+    const parsed = parseBudgetConstraint(quote);
+    const id = `rules-budget-${reqs.length + 1}`;
+    const extra = { numericConstraint: parsed.constraint ?? undefined, spanStart: start };
+
+    if (hit.kind === 'range' || hit.kind === 'approx') {
+      reqs.push(
+        buildVerifiedRuleReq(id, 'budget', 'UNCLEAR', `Approximate or ranged budget: ${quote}`, quote, request, messageId, extra),
+      );
+    } else if (hit.kind === 'max') {
+      reqs.push(
+        buildVerifiedRuleReq(id, 'budget', 'CONFIRMED', `Maximum budget ceiling: ${quote}`, quote, request, messageId, {
+          ...extra,
           normalizedKeyHint: 'constraint.budget.maximum',
-        },
-      ),
-    ];
+        }),
+      );
+    } else if (hit.kind === 'nocurrency') {
+      reqs.push(
+        buildVerifiedRuleReq(id, 'budget', 'UNCLEAR', `Budget amount without currency: ${quote}`, quote, request, messageId, extra),
+      );
+    } else {
+      reqs.push(buildVerifiedRuleReq(id, 'budget', 'CONFIRMED', `Stated budget: ${quote}`, quote, request, messageId, extra));
+    }
   }
 
-  const concreteBudgetPattern =
-    /(?:[$₹€£]\s?\d[\d,]*(?:\.\d+)?(?:\s?[kKmM])?|\b(?:rs\.?|inr|usd|eur|gbp)\s?\d[\d,]*(?:\.\d+)?(?:\s?[kKmM])?\b|\b\d[\d,]*(?:\.\d+)?(?:\s?[kKmM])?\s?(?:USD|INR|EUR|GBP|CAD|AUD|dollars|rupees|rs\.?|bucks)\b)/i;
-  const concreteMatch = concreteBudgetPattern.exec(request);
-  if (concreteMatch) {
-    const parsed = parseBudgetConstraint(concreteMatch[0]);
-    return [
-      buildVerifiedRuleReq(
-        'rules-budget-1',
-        'budget',
-        'CONFIRMED',
-        `Stated budget: ${concreteMatch[0]}`,
-        concreteMatch[0],
-        request,
-        messageId,
-        { numericConstraint: parsed.constraint ?? undefined },
-      ),
-    ];
-  }
-
-  // Ambiguous numeric without currency: "budget is 10k"
-  const currencyMissingPattern = /\bbudget\s+(?:is\s+)?\d[\d,]*(?:\.\d+)?\s*[kKmM]\b/i;
-  const missingCurrMatch = currencyMissingPattern.exec(request);
-  if (missingCurrMatch) {
-    const parsed = parseBudgetConstraint(missingCurrMatch[0]);
-    return [
-      buildVerifiedRuleReq(
-        'rules-budget-1',
-        'budget',
-        'UNCLEAR',
-        `Budget amount without currency: ${missingCurrMatch[0]}`,
-        missingCurrMatch[0],
-        request,
-        messageId,
-        { numericConstraint: parsed.constraint ?? undefined },
-      ),
-    ];
-  }
+  if (reqs.length > 0) return reqs;
 
   const vagueBudgetPattern =
-    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget)\b/i;
+    /\b(?:budget\s+(?:is\s+)?(?:flexible|tight|small|low|limited|open|tbd|negotiable|not\s+sure)|flexible\s+budget|tight\s+budget|low\s+budget|no\s+fixed\s+budget|paisa\s+jitna\s+lagega|jitna\s+lagega|budget\s+(?:ki\s+)?(?:chinta|tension)\s+(?:mat|nahi))\b/i;
   const vagueMatch = vagueBudgetPattern.exec(request);
   if (vagueMatch) {
     return [
@@ -627,6 +693,11 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
   }
 
   const confirmedPatterns: readonly RegExp[] = [
+    // "Hosting and domain we already have with GoDaddy", "host it on our existing domain sharmaca.in"
+    /\b(?:hosting|domain)(?:\s+(?:and|&|aur|\+)\s+(?:hosting|domain))?\s+(?:we|i|hum)\s+(?:already\s+)?(?:have|own|hai)\b(?:[^.!?\n,;]|\.(?=[a-z]))*/i,
+    /\b(?:our|my)\s+(?:existing|current|own)\s+(?:domain|hosting|server)\b(?:\s+[a-z0-9-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)?/i,
+    // Freelancer takes care of it: "hosting you handle please", "domain + hosting your side"
+    /\b(?:hosting|domain)(?:\s*(?:and|&|aur|\+)\s*(?:hosting|host|domain))?\s+(?:(?:you|aap|tum)\s+(?:handle|manage|arrange|set\s*up|take\s+care\s+of|kar\s+dena|dekh\s+lena)|(?:your|aapki|aapke)\s+(?:side|taraf|end))\b[^.!?\n,;]*/i,
     /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting)\b[^.!?\n,;]*/i,
     /\b(?:hosted?\s+on|using|on)\s+(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|hostinger|bluehost|siteground|shopify|wix|squarespace)\b/i,
     /\bdomain\s+(?:is|at)\s+[a-z0-9.-]+\.[a-z]{2,}\b/i,
@@ -650,7 +721,7 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
   }
 
   const unclearPatterns: readonly RegExp[] = [
-    /\b(?:domain|hosting|godaddy|namecheap|website\s+address|server|cpanel|dns)\b[^.!?\n,;]*/i,
+    /\b(?:domain|hosting|godaddy|namecheap|website\s+address|server|cpanel|dns)\b(?:[^.!?\n,;]|\.(?=[a-z]))*/i,
   ];
 
   for (const pattern of unclearPatterns) {
@@ -676,6 +747,8 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
 function detectDoneCriteria(request: string, messageId: string): Requirement[] {
   const confirmedPatterns: readonly RegExp[] = [
     /\b(?:project\s+is\s+)?complete\s+when\s+[^.!?\n]+/i,
+    /\b(?:(?:the\s+)?(?:site|website|app|project)\s+is\s+)?(?:done|finished|ready|complete)\s+(?:when|once)\s+[^.!?\n]+/i,
+    /\b(?:we\s+will\s+|we['’]ll\s+)?(?:sign\s+off|accept|approve)\s+(?:it\s+)?(?:when|once|after)\s+[^.!?\n]+/i,
     /\b(?:should\s+)?works?\s+on\s+(?:mobile|phones?|desktop|tablet)(?:\s+and\s+(?:mobile|desktop|tablet))?\b/i,
     /\bmobile[-\s]responsive\b/i,
     /\bonce\s+we\s+approve[^.!?\n,;]*/i,
@@ -746,7 +819,25 @@ const MISSING_LABELS: Record<DecisionKey, string> = {
   done_criteria: 'Done criteria not specified',
 };
 
+/**
+ * Rules read a typo-corrected copy of the message ("bugdet" -> "budget", "3 pgs" -> "3 pages"),
+ * then every evidence quote is mapped back to the client's exact original words.
+ */
 export function detectRequirements(request: string, messageId = 'msg-1'): Requirement[] {
+  const corrected = correctTypos(request);
+  const reqs = detectRequirementsOnText(corrected.text, messageId);
+  if (corrected.corrections.length === 0) return reqs;
+  return reqs.map((req) => {
+    if (req.evidence.length === 0) return req;
+    const evidence = req.evidence.map((span) => {
+      const mapped = corrected.toOriginal(span.start, span.end);
+      return { ...span, start: mapped.start, end: mapped.end, quote: request.slice(mapped.start, mapped.end) };
+    });
+    return { ...req, evidence };
+  });
+}
+
+function detectRequirementsOnText(request: string, messageId: string): Requirement[] {
   const reqs: Requirement[] = [];
   const hinglish = request.trim() ? detectHinglishRequirements(request, messageId) : [];
 
