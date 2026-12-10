@@ -132,6 +132,8 @@ export type Requirement = {
   deferred?: boolean;
   /** Describes the client's current setup ("we currently take orders on WhatsApp"), not a request yet. */
   currentSetup?: boolean;
+  /** Seen on someone else's site ("Our competitor has customer accounts"), not asked for. */
+  referenceOnly?: boolean;
 };
 
 /** A statement the client took back later in the same message ("Initially I said no checkout. Actually..."). */

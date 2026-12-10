@@ -122,7 +122,16 @@ export function describesCurrentSetup(sentence: string): boolean {
  * the freelancer still has to ask whether the new site keeps it or replaces it.
  */
 export function markCurrentSetup(requirements: Requirement[], messageText: string): Requirement[] {
-  return requirements.map((req) => {
+  return requirements.map((raw) => {
+    // The AI sometimes files "Current setup: WhatsApp orders" under hosting or purpose;
+    // what a client does today is a feature question.
+    const req: Requirement =
+      raw.decisionKey !== 'features' &&
+      raw.origin === 'AI' &&
+      raw.status !== 'MISSING' &&
+      /^current\s+setup\b/i.test(raw.statement)
+        ? { ...raw, decisionKey: 'features' }
+        : raw;
     if (
       req.decisionKey !== 'features' ||
       req.status === 'MISSING' ||
@@ -230,4 +239,39 @@ export function markPhaseScopedBudget(requirements: Requirement[], messageText: 
 /** Phase wording next to a budget ("₹30k max for phase 1"), if any. */
 export function phaseScopeOf(sentence: string): string | null {
   return PHASE_SCOPE.exec(sentence)?.[0]?.replace(/^for\s+/i, '').trim() ?? null;
+}
+
+// "Our competitor has customer accounts", "their site has a blog".
+const OTHER_SITE =
+  /\b(?:competitors?|competition|rivals?|their\s+(?:site|website|app|store)|other\s+(?:sites?|websites?|apps?)|(?:dusr[ie]|doosr[ie])\s+(?:site|website|shop))\b/i;
+
+/**
+ * Features named only as something another business has are a reference, not a request.
+ * They stay visible (Unclear, with the quote) so the freelancer can ask "now, later or never?".
+ */
+export function markReferenceFeatures(requirements: Requirement[], messageText: string): Requirement[] {
+  return requirements.map((req) => {
+    if (
+      req.decisionKey !== 'features' ||
+      req.status === 'MISSING' ||
+      req.intent === 'EXCLUDE' ||
+      req.deferred ||
+      req.currentSetup ||
+      req.origin === 'USER'
+    ) {
+      return req;
+    }
+    const span = req.evidence[0];
+    if (!span) return req;
+    const sentence = sentenceAround(messageText, span.start, span.end);
+    if (!OTHER_SITE.test(sentence) || WISH.test(sentence)) return req;
+    return {
+      ...req,
+      status: 'UNCLEAR',
+      intent: 'UNDECIDED',
+      modality: 'TENTATIVE',
+      referenceOnly: true,
+      statement: `Seen on another site, not requested: ${span.quote}`,
+    };
+  });
 }

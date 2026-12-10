@@ -9,6 +9,7 @@ From five trust cases run on the live app. Quotes were always exact, but in thre
 - **Smarter questions:** "Friday tak possible hai kya?" asks which Friday and whether it is fixed. A date that depends on something ("depends on whether the photos are ready") asks what happens if it is late. "₹30k max for phase 1" keeps "phase 1 only" on the budget and asks what phase 1 includes. Checkout now with payments later asks how customers pay at launch. "I like the look of their site" asks for the link.
 - **Content readiness:** "whether the photos are ready" makes Content owner Unclear (who and when), not Missing.
 - **Overview:** shows the first 3 questions, the rest behind "Show more". Copy follows what is shown.
+- **Live re-test follow-ups:** a "Current setup" item the AI files under another decision moves to Features. Features seen only on a competitor's site ("Our competitor has customer accounts") stay visible as "Seen on another site, not requested", and the client is asked "now, later, or not at all?" instead of "how should it work?".
 - **AI prompt:** told about corrections, current setup, phase scope and label-quote match. Code enforces all of these either way.
 
 ## 2.3.0 — Hindi typed in English letters (2026-12-09)
