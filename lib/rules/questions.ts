@@ -403,7 +403,7 @@ export function buildSmartQuestions(params: {
         priorityReason: 'Checkout without online payment changes the build and the price.',
         linkedRequirementIds: [checkoutNow.id, paymentsLater.id],
         resolvesRiskIds: matchingRiskIds,
-        options: ['Cash or UPI on delivery', 'Order request only', 'Online payment at launch'],
+        options: ['Cash on delivery', 'Order request form only', 'Online payment at launch'],
         language,
       });
       priority += 1;
@@ -426,7 +426,11 @@ export function buildSmartQuestions(params: {
         priorityReason: 'Keeping today’s setup or replacing it is the biggest scope and price swing.',
         linkedRequirementIds: [current.id],
         resolvesRiskIds: matchingRiskIds,
-        options: ['Keep it as it is', 'Order form on the site', 'Online payment on the site'],
+        options: [
+          /whatsapp/i.test(cq) ? 'Keep WhatsApp ordering' : 'Keep the current setup as it is',
+          'Order form on the site',
+          'Online payment on the site',
+        ],
         language,
       });
       priority += 1;
@@ -449,7 +453,10 @@ export function buildSmartQuestions(params: {
         priorityReason: 'Stops features seen elsewhere from creeping into the quote unasked.',
         linkedRequirementIds: seen.map((r) => r.id),
         resolvesRiskIds: matchingRiskIds,
-        options: ['Now', 'Later', 'Not needed'],
+        options: (() => {
+          const list = seen.map((r) => r.evidence[0]?.quote ?? r.statement).join(' and ');
+          return [`Add ${list} now`, `${list.charAt(0).toUpperCase()}${list.slice(1)} later`, `No ${list}`];
+        })(),
         language,
       });
       priority += 1;

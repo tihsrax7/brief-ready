@@ -354,3 +354,28 @@ body {
   color: var(--g);
   border-bottom: 1.5px dashed var(--g2);
 }
+
+/* Plain inputs for the proposal and the client answer page. */
+.br-input {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 6px 10px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.br-input:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 1px;
+}
+@media print {
+  .br-proposal .br-input {
+    border: 0;
+    padding: 0;
+    resize: none;
+  }
+  .br-proposal {
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+}

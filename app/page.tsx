@@ -11,6 +11,9 @@ import { RequestPane } from '@/components/RequestPane';
 import { ReviewList } from '@/components/ReviewList';
 import { RiskPanel } from '@/components/RiskPanel';
 import { TrustInspector } from '@/components/TrustInspector';
+import { ProposalView } from '@/components/ProposalView';
+import { AnswerLinkPanel } from '@/components/AnswerLinkPanel';
+import { cleanTitle } from '@/lib/proposal';
 import {
   ClarityGauge,
   DECISION_ORDER,
@@ -49,6 +52,7 @@ import {
   resolveConflictInWorkspace,
   selectAmbiguityProposalInWorkspace,
   setProjectCategoryInWorkspace,
+  setProposalInputsInWorkspace,
   setQuestionLanguageInWorkspace,
   setWorkspaceBaseline,
   updateRequirementStatusInWorkspace,
@@ -60,20 +64,28 @@ type WorkspaceTab =
   | 'risks'
   | 'ambiguity'
   | 'questions'
+  | 'proposal'
   | 'brief'
   | 'history'
   | 'inspector';
 
-const WORKSPACE_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
-  { id: 'overview', label: 'Overview' },
+// Main steps first. The deeper checks sit behind "More checks" so the first view stays simple.
+const MAIN_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
+  { id: 'overview', label: '1 Overview' },
+  { id: 'questions', label: '2 Ask client' },
+  { id: 'proposal', label: '3 Proposal' },
+  { id: 'history', label: 'History' },
+];
+
+const MORE_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
   { id: 'review', label: 'Evidence' },
   { id: 'risks', label: 'Risks' },
   { id: 'ambiguity', label: 'Ambiguity' },
-  { id: 'questions', label: 'Questions' },
   { id: 'brief', label: 'Brief' },
-  { id: 'history', label: 'History' },
   { id: 'inspector', label: 'Inspector' },
 ];
+
+const WORKSPACE_TABS = [...MAIN_TABS, ...MORE_TABS];
 
 export default function HomePage() {
   const [requestInput, setRequestInput] = useState('');
@@ -92,6 +104,7 @@ export default function HomePage() {
   const [selectedSpan, setSelectedSpan] = useState<EvidenceSpan | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [restoredNote, setRestoredNote] = useState<string | null>(null);
+  const [showMoreTabs, setShowMoreTabs] = useState(false);
   const loadedFromStorage = useRef(false);
 
   // Bring back the last brief after a refresh or a closed tab (kept in this browser only).
@@ -104,6 +117,7 @@ export default function HomePage() {
     setIsSavedExample(saved.isSavedExample);
     if (WORKSPACE_TABS.some((t) => t.id === saved.activeTab)) {
       setActiveTab(saved.activeTab as WorkspaceTab);
+      if (MORE_TABS.some((t) => t.id === saved.activeTab)) setShowMoreTabs(true);
     }
     setRestoredNote('Welcome back. Your last brief was restored from this browser.');
   }, []);
@@ -346,6 +360,9 @@ export default function HomePage() {
   const messageNoteList = workspace && !isSavedExample ? messageNotes(firstMessageText) : [];
   const readTypos = workspace && !isSavedExample ? typoCorrections(firstMessageText) : [];
   const isOverview = activeTab === 'overview';
+  const purposeReq = workspace?.requirements.find((r) => r.decisionKey === 'purpose' && r.status !== 'MISSING');
+  const moreVisible = showMoreTabs || MORE_TABS.some((t) => t.id === activeTab);
+  const projectTitle = purposeReq ? cleanTitle(purposeReq.statement) : 'Your project';
 
   function startNewRequest() {
     setWorkspace(null);
@@ -385,7 +402,7 @@ export default function HomePage() {
                 aria-label="Workspace views"
                 className="ml-auto flex flex-wrap items-center gap-x-7 gap-y-2 text-[13px] tracking-[0.03em]"
               >
-                {WORKSPACE_TABS.map((tab) => {
+                {[...MAIN_TABS, ...(moreVisible ? MORE_TABS : [])].map((tab) => {
                   const count = getTabCount(tab.id);
                   return (
                     <button
@@ -400,6 +417,17 @@ export default function HomePage() {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (moreVisible && MORE_TABS.some((t) => t.id === activeTab)) setActiveTab('overview');
+                    setShowMoreTabs(!moreVisible);
+                  }}
+                  aria-expanded={moreVisible}
+                  className="br-nav-link opacity-80"
+                >
+                  {moreVisible ? 'Fewer checks' : 'More checks'}
+                </button>
                 <button
                   type="button"
                   onClick={startNewRequest}
@@ -716,6 +744,15 @@ export default function HomePage() {
                     }
                   />
 
+                  <AnswerLinkPanel
+                    questions={workspace.questions}
+                    language={workspace.questionLanguage}
+                    projectTitle={projectTitle}
+                    {...(workspace.proposal?.freelancerName
+                      ? { freelancerName: workspace.proposal.freelancerName }
+                      : {})}
+                  />
+
                   <section className="br-sheet p-6">
                     <h2>Paste the client&apos;s reply</h2>
                     <p className="mt-1 text-[13px] text-[var(--mute)]">
@@ -737,7 +774,7 @@ export default function HomePage() {
                           setReplyInput(e.target.value);
                           if (replyErrorMsg) setReplyErrorMsg(null);
                         }}
-                        placeholder="Paste the client’s follow-up reply here..."
+                        placeholder="Paste the client’s reply here, or the answers they sent back from the link..."
                         className="serif w-full border-0 border-l-2 border-[var(--g)] bg-[var(--g4)]/50 p-4 text-[19px] leading-relaxed placeholder:text-[#8d9893] focus:bg-white"
                       />
 
@@ -764,6 +801,14 @@ export default function HomePage() {
                     )}
                   </section>
                 </div>
+              )}
+
+              {activeTab === 'proposal' && (
+                <ProposalView
+                  workspace={workspace}
+                  projectTitle={projectTitle}
+                  onChange={(inputs) => setWorkspace(setProposalInputsInWorkspace(workspace, inputs))}
+                />
               )}
 
               {activeTab === 'brief' && proBrief && (

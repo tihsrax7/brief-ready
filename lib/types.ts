@@ -382,4 +382,18 @@ export type ProjectWorkspaceState = {
   review: Review;
   /** Statements the client corrected later ("Initially I said..."), shown struck through. */
   replaced?: ReplacedStatement[];
+  /** The freelancer's prices and wording for the quote-ready proposal. */
+  proposal?: ProposalInputs;
+};
+
+export type ProposalExtraLine = { id: string; title: string; amount: number | null };
+
+/** What the freelancer typed into the proposal. Saved with the workspace in this browser only. */
+export type ProposalInputs = {
+  currency: string;
+  prices: Record<string, number | null>;
+  notes: Record<string, string>;
+  extras: ProposalExtraLine[];
+  freelancerName?: string;
+  clientName?: string;
 };

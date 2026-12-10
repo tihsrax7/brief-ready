@@ -19,6 +19,7 @@ import type {
   AnalysisTrace,
   ProjectCategory,
   ProjectWorkspaceState,
+  ProposalInputs,
   QuestionLanguage,
   ReplacedStatement,
   Requirement,
@@ -245,6 +246,7 @@ export function applyClientReplyToWorkspace(params: {
     baseline: state.baseline,
     scopeChanges: combinedScopeChanges,
     trace: mergedTrace,
+    ...(state.proposal ? { proposal: state.proposal } : {}),
     ...((state.replaced?.length ?? 0) + (params.replyReplaced?.length ?? 0) > 0
       ? { replaced: [...(state.replaced ?? []), ...(params.replyReplaced ?? [])] }
       : {}),
@@ -357,4 +359,12 @@ export function setQuestionLanguageInWorkspace(
     ...state,
     questionLanguage: language,
   });
+}
+
+/** Saves the freelancer's proposal prices and wording on the workspace (no re-analysis needed). */
+export function setProposalInputsInWorkspace(
+  state: ProjectWorkspaceState,
+  proposal: ProposalInputs,
+): ProjectWorkspaceState {
+  return { ...state, proposal };
 }

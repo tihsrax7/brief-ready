@@ -1,0 +1,22 @@
+{
+  "id": "r001",
+  "source": "real",
+  "consent": true,
+  "collectedBy": "Harshita",
+  "channel": "whatsapp",
+  "language": "hinglish",
+  "text": "Paste the anonymised client message here.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "MISSING",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    },
+    "notes": "Optional: anything tricky in this message (correction, range, Hinglish, sarcasm)."
+  }
+}
