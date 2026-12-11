@@ -12,18 +12,23 @@ import {
 import type {
   ClarificationQuestion,
   ClientAnswerValue,
+  CreativeKit,
   QuestionLanguage,
 } from '@/lib/types';
+import { CreativeSection, type PendingImage } from '@/components/answer/CreativeSection';
+import { EMPTY_KIT, isKitEmpty } from '@/lib/creative';
 
 const TEXT = {
   en: {
     intro: (who: string, project?: string) =>
       `${who} has a few quick questions${project ? ` about your ${project.charAt(0).toLowerCase()}${project.slice(1)}` : ''} before sending you a quote.`,
+    progress: (done: number, total: number) => `${done} of ${total} answered`,
+    sending: 'Sending pictures…',
     someone: 'Your freelancer',
     orWrite: 'Or write your own answer',
     write: 'Your answer',
     preview: 'What will be sent',
-    nothing: 'Answer at least one question to send.',
+    nothing: 'Answer at least one question, or tell us about your brand, to send.',
     whatsapp: 'Send on WhatsApp',
     copy: 'Copy answers',
     copied: 'Copied. Paste it in your chat with the freelancer.',
@@ -31,20 +36,22 @@ const TEXT = {
     connectedPrivacy:
       'Your answers sync directly to the freelancer’s project workspace so you do not need to copy-paste.',
     broken: 'This link looks incomplete. Please ask your freelancer to send it again.',
-    skip: 'You can skip any question or mark it “Not decided yet”.',
+    skip: 'Takes about 2 minutes. Skip anything you are not sure about.',
     saveProgress: 'Save progress',
-    submitAnswers: 'Submit answers to freelancer',
+    submitAnswers: 'Send my answers',
     submitting: 'Submitting…',
     notDecided: 'Not decided yet',
   },
   hinglish: {
     intro: (who: string, project?: string) =>
       `${who} ke kuch chhote sawaal hain, quote bhejne se pehle${project ? ` (${project})` : ''}.`,
+    progress: (done: number, total: number) => `${total} mein se ${done} ho gaye`,
+    sending: 'Photos bhej rahe hain…',
     someone: 'Aapke freelancer',
     orWrite: 'Ya apna jawab likhiye',
     write: 'Aapka jawab',
     preview: 'Ye bheja jayega',
-    nothing: 'Bhejne ke liye kam se kam ek sawaal ka jawab dijiye.',
+    nothing: 'Bhejne ke liye kam se kam ek jawab dijiye, ya brand ke baare mein bataiye.',
     whatsapp: 'WhatsApp pe bhejiye',
     copy: 'Jawab copy kariye',
     copied: 'Copy ho gaya. Freelancer ki chat mein paste kar dijiye.',
@@ -52,7 +59,7 @@ const TEXT = {
     connectedPrivacy:
       'Aapke jawab seedhe freelancer ke workspace mein sync ho jayenge—copy-paste ki zarurat nahi.',
     broken: 'Ye link poora nahi lag raha. Freelancer se dobara bhejne ko kahiye.',
-    skip: 'Koi bhi sawaal chhod sakte hain ya “Abhi decide nahi hua” chun sakte hain.',
+    skip: 'Bas 2 minute. Jo pata nahi, chhod dijiye.',
     saveProgress: 'Progress save karein',
     submitAnswers: 'Jawab submit karein',
     submitting: 'Bhej rahe hain…',
@@ -66,6 +73,7 @@ type ConnectedPortalData = {
   language: QuestionLanguage;
   freelancerName?: string;
   questions: ClarificationQuestion[];
+  pastWork?: string[];
   priorResponses: Array<{
     questionId: string;
     value: string | string[] | number | boolean;
@@ -138,6 +146,9 @@ export default function AnswerPage() {
   const [payload, setPayload] = useState<AnswerLinkPayload | null>(null);
   const [answers, setAnswers] = useState<ClientAnswer[]>([]);
   const [status, setStatus] = useState('');
+  const [kit, setKit] = useState<CreativeKit>(EMPTY_KIT);
+  const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const [uploadedIds, setUploadedIds] = useState<string[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -192,7 +203,16 @@ export default function AnswerPage() {
 
   const lang = connectedData?.language === 'hinglish' || payload?.l === 'hinglish' ? 'hinglish' : 'en';
   const t = TEXT[lang];
-  const reply = useMemo(() => (payload ? formatClientAnswers(payload, answers) : ''), [payload, answers]);
+  const reply = useMemo(
+    () => (payload ? formatClientAnswers(payload, answers, isKitEmpty(kit) ? undefined : kit) : ''),
+    [payload, answers, kit],
+  );
+  const hashAnswered = payload
+    ? payload.q.filter((_, i) => answers[i]?.choice || answers[i]?.text?.trim()).length +
+      (kit.brand?.trim() ? 1 : 0) +
+      (isKitEmpty({ ...kit, brand: undefined }) ? 0 : 1)
+    : 0;
+  const hashTotal = payload ? payload.q.length + 2 : 0;
 
   const visibleConnectedQuestions = useMemo(() => {
     if (!connectedData) return [];
@@ -233,7 +253,8 @@ export default function AnswerPage() {
         };
       });
 
-    if (readyAnswers.length === 0) {
+    const toUpload = pendingImages.filter((img) => !uploadedIds.includes(img.id));
+    if (readyAnswers.length === 0 && isKitEmpty(kit) && toUpload.length === 0) {
       setSubmitBanner({ kind: 'err', text: t.nothing });
       return;
     }
@@ -241,6 +262,29 @@ export default function AnswerPage() {
     setSubmitting(true);
     setSubmitBanner(null);
     try {
+      // Pictures go first, one at a time, so a slow phone network can retry just the failed one.
+      for (const img of toUpload) {
+        setSubmitBanner({ kind: 'ok', text: t.sending });
+        const up = await fetch(`/api/share/${encodeURIComponent(token)}/image`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: img.kind, dataUrl: img.dataUrl }),
+        });
+        if (!up.ok) {
+          const err = await up.json().catch(() => ({}));
+          setSubmitBanner({ kind: 'err', text: err.error ?? 'Could not send a picture. Please try again.' });
+          return;
+        }
+        setUploadedIds((ids) => [...ids, img.id]);
+      }
+      setSubmitBanner(null);
+      if (readyAnswers.length === 0 && isKitEmpty(kit)) {
+        setSubmitBanner({
+          kind: 'ok',
+          text: lang === 'hinglish' ? 'Shukriya! Photos freelancer tak pahunch gayi.' : 'Thank you! Your pictures reached your freelancer.',
+        });
+        return;
+      }
       const res = await fetch(`/api/share/${encodeURIComponent(token)}/respond`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -248,6 +292,7 @@ export default function AnswerPage() {
           submissionId,
           answers: readyAnswers,
           markComplete,
+          ...(isKitEmpty(kit) ? {} : { creative: kit }),
         }),
       });
       const data = await res.json();
@@ -259,8 +304,8 @@ export default function AnswerPage() {
         kind: 'ok',
         text:
           lang === 'hinglish'
-            ? `Shukriya! ${readyAnswers.length} jawab freelancer ke workspace mein sync ho gaye hain.`
-            : `Thank you! ${readyAnswers.length} response(s) synced directly to your freelancer's workspace.`,
+            ? 'Shukriya! Aapke jawab freelancer tak pahunch gaye.'
+            : 'Thank you! Your answers reached your freelancer.',
       });
     } catch {
       setSubmitBanner({
@@ -344,7 +389,7 @@ export default function AnswerPage() {
                   <li key={q.id} className="border-b border-[var(--line)] pb-6 last:border-b-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[12px] tracking-[0.1em] text-[var(--mute)] uppercase">
-                        {i + 1} · {ANSWER_LABELS[primaryKey]} · {q.priority}
+                        {i + 1} · {ANSWER_LABELS[primaryKey]}
                       </p>
                       <button
                         type="button"
@@ -569,6 +614,20 @@ export default function AnswerPage() {
                   </li>
                 );
               })}
+              <CreativeSection
+                language={lang}
+                kit={kit}
+                onChange={(next) => {
+                  setKit(next);
+                  setSubmitBanner(null);
+                  setSubmissionId(makeSubmissionId());
+                }}
+                pastWork={connectedData.pastWork ?? []}
+                cloud
+                images={pendingImages}
+                onImagesChange={setPendingImages}
+                startNumber={visibleConnectedQuestions.length + 1}
+              />
             </ol>
 
             {submitBanner && (
@@ -608,6 +667,17 @@ export default function AnswerPage() {
 
         {mode === 'hash' && payload && (
           <div className="br-sheet p-5 sm:p-7">
+            <div className="mb-6 border-b border-[var(--line)] pb-4">
+              <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">
+                {t.progress(hashAnswered, hashTotal)}
+              </p>
+              <div className="mt-2 h-2 w-full max-w-64 bg-[var(--g4)]" aria-hidden="true">
+                <div
+                  className="h-2 bg-[var(--g)] transition-all"
+                  style={{ width: `${hashTotal > 0 ? Math.round((hashAnswered / hashTotal) * 100) : 0}%` }}
+                />
+              </div>
+            </div>
             <ol className="space-y-7">
               {payload.q.map((q, i) => {
                 const a = answers[i] ?? {};
@@ -659,6 +729,16 @@ export default function AnswerPage() {
                   </li>
                 );
               })}
+              <CreativeSection
+                language={lang}
+                kit={kit}
+                onChange={setKit}
+                pastWork={payload.w ?? []}
+                cloud={false}
+                images={[]}
+                onImagesChange={() => undefined}
+                startNumber={payload.q.length + 1}
+              />
             </ol>
 
             <div className="mt-8 border-t border-[var(--ink)] pt-4">
