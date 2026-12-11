@@ -1,0 +1,25 @@
+{
+  "id": "p024",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/product-updates-page-design",
+  "title": "Product Updates Page Design",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Product Updates Page Design\nBudget: $10-30 USD, Paid on delivery\n\nI need a page where visitors can read product updates and new features.\n\nThe page should present updates in a simple list, with the newest update displayed first. Each entry should be easy to scan and clearly communicate the update or feature release.\n\nPlease deliver a clean, responsive page design and implementation that makes it easy for visitors to stay informed about the latest product changes.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

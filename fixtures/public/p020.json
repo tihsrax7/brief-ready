@@ -1,0 +1,25 @@
+{
+  "id": "p020",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/build-physical-product-store-40860066",
+  "title": "Build a Physical Product Store",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build a Physical Product Store\nBudget: €250-750 EUR, Paid on delivery\n\nI need a website developed for selling physical products online. The store should provide a smooth shopping experience, allowing customers to browse products, add items to their cart, and complete secure online payments.\n\nPlease build a professional, responsive e-commerce website that works well on desktop and mobile devices, with a clear product catalog and checkout flow.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

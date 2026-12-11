@@ -1,0 +1,25 @@
+{
+  "id": "p001",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/css/low-budget-business-website-build",
+  "title": "Low Budget Business Website Build",
+  "posted": "about 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Low Budget Business Website Build\nBudget: $10-100 USD, Paid on delivery\n\nI need a straightforward informational site created for my business. The scope is intentionally lean because I’m working with a tight, sub-$100 budget, so every hour and plugin has to count.\n\nThe site’s purpose is purely informational—no e-commerce, booking engines, or complex integrations—just a clean digital presence that introduces what I do and makes it easy for visitors to reach me.\n\nPages I must have online:\n• Home\n• About Us\n• Contact Us\n\nI’m comfortable if you build on a lightweight WordPress theme or hand-code with HTML/CSS—whichever delivers a responsive, fast-loading result without recurring license costs. Please include basic on-page SEO structure (title tags, meta descriptions) and be sure the Contact page routes messages to my email.\n\nDeliver the finished site ready to deploy on standard shared hosting, along with a brief hand-off note explaining how I can update text and images myself.\n\nBecause of the limited budget, clarity around scope is important: three pages, no premium add-ons, and completion ideally within a week. If that fits your wheelhouse, I’m ready to get started right away.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "UNCLEAR",
+      "deadline": "UNCLEAR",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

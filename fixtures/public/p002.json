@@ -1,0 +1,25 @@
+{
+  "id": "p002",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/revenue-focused-business-website",
+  "title": "Revenue-Focused Business Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Revenue-Focused Business Website\nBudget: ₹750-1250 INR / hour\n\nI need a business website that presents my services or products clearly and is designed to help me earn money. The site should look professional, be easy to navigate, and give visitors a clear path toward becoming customers.\n\nPlease create a responsive website that works well on desktop and mobile, with pages and content sections structured to support my business goals.",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

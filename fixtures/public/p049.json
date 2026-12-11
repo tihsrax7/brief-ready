@@ -1,0 +1,25 @@
+{
+  "id": "p049",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/startup-appointment-booking-website",
+  "title": "Startup Appointment Booking Website",
+  "posted": "about 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Startup Appointment Booking Website\nBudget: ₹12500-37500 INR, Paid on delivery\n\nI need a complete, production-ready website that lets new visitors create an account and then schedule appointments with my team. After signing up, a user should land in a simple dashboard where they can pick an available time slot, confirm the booking, and receive an automated email or SMS reminder. On my side I want an admin area that shows daily, weekly, and monthly calendars so I can approve, reschedule, or cancel any appointment.\n\nYou are free to build with the stack you know best—WordPress + plugin, Laravel, Django, Node/React, or another proven framework—as long as it is secure, mobile-friendly, and easy for me to maintain without touching code. Payment processing is not required right now; the emphasis is on smooth signup, clear availability display, and reliable appointment confirmation.\n\nDeliverables\n• Fully functional responsive website deployed on my domain\n• User authentication, password reset, and profile basics\n• Appointment booking flow (select service provider, date, time, confirmation email/SMS)\n• Admin dashboard to view and manage all bookings\n• Brief hand-off guide or recorded walkthrough so I can update hours, add staff, and pull reports\n\nI will provide logo, color palette, and copy once we start. Please include links to two or three similar booking sites you have built so I can assess fit.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

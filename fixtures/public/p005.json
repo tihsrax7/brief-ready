@@ -1,0 +1,25 @@
+{
+  "id": "p005",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/refresh-website-design-colors",
+  "title": "Refresh Website Design and Colors",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Refresh Website Design and Colors\nBudget: $10-30 USD, Paid on delivery\n\nI need December 2026 website changes focused on refreshing the overall look and colors. The work should update the site’s design and layout while maintaining a cohesive, professional appearance across the website.\n\nPlease deliver the updated design/layout changes ready to be implemented on the existing site.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

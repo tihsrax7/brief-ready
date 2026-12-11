@@ -1,0 +1,25 @@
+{
+  "id": "p022",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/not-for-profit-website-setup",
+  "title": "Not-for-Profit Website Setup",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Not-for-Profit Website Setup\nBudget: €750-1500 EUR, Paid on delivery\n\nI'm seeking an experienced web developer to create a not-for-profit website. The primary purpose of the site is to share information about our organization and its work.\n\nThe website should include:\n- Information about a voluntary charter for maritime shipping\n- Sign-up option to become a signatory to our charter\n\nIdeal Skills and Experience:\n- Experience with not-for-profit websites\n- Strong design skills\n- User-friendly navigation\n- Ability to integrate sign-up forms\n\nPlease provide examples of similar work done.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

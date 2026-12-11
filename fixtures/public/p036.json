@@ -1,0 +1,25 @@
+{
+  "id": "p036",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/simple-commerce-website-development",
+  "title": "Simple E-commerce Website Development",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Simple E-commerce Website Development\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI'm looking for a skilled web developer to create a straightforward e-commerce website for me. I already have the domain name and need an easy-to-navigate platform where I can receive orders for physical products (specifically radios) that require delivery.\n\nKey Requirements:\n- User-friendly interface for customers to place orders\n- Secure payment gateway integration for:\n- Online card payments\n- Cash on delivery\n- Bank transfer or mobile wallet\n- Delivery charge setup with one fixed fee for every order\n\nIdeal Skills and Experience:\n- Proven experience in developing e-commerce websites\n- Strong knowledge of payment gateway integration\n- Familiarity with delivery charge configurations\n- Ability to create a secure and user-friendly customer experience\n\nPlease provide samples of previous work. Looking forward to your bids!",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "MISSING"
+    }
+  }
+}

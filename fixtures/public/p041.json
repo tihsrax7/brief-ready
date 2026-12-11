@@ -1,0 +1,25 @@
+{
+  "id": "p041",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/project-management/custom-hotel-management-software",
+  "title": "Custom Hotel Management Software",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Custom Hotel Management Software\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI need hotel management software customised for complete hotel operations. The system should support end-to-end management rather than focusing only on bookings, guest billing, or housekeeping.\n\nI want a tailored solution that can be adapted to my property’s workflow, covering the core processes needed to run the hotel efficiently. Please outline how you would customise the software, the modules you recommend, and the final deliverables, including setup and any necessary documentation.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

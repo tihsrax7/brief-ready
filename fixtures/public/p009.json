@@ -1,0 +1,25 @@
+{
+  "id": "p009",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/event-registration-survey-website",
+  "title": "Event Registration Survey Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Event Registration Survey Website\nBudget: $10-30 USD, Paid on delivery\n\nI need a simple, user-friendly sign-up survey website to register people for an event or service. US ONLY\n\nThe form should collect each participant’s name, email address, and phone number. After submission, the website must display a clear confirmation message to let the user know their registration was received.\n\nPlease deliver a responsive, polished website with a working sign-up form and confirmation flow.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

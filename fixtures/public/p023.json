@@ -1,0 +1,25 @@
+{
+  "id": "p023",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/shopify-store-for-rare-coins",
+  "title": "Shopify Store for US Currency",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Shopify Store for US Currency\nBudget: $30-250 USD, Paid on delivery\n\nI need a Shopify website built to sell collectible old currency and coins online. The store should feel clean and modern, with subtle North Louisiana touches that add local character without overwhelming the products.\n\nCustomers should be able to easily browse the collection using search and filters by country, year, and price. Each item page needs clear, high-quality photos and detailed condition notes so buyers can confidently understand what they are purchasing.\n\nPlease create a polished, easy-to-manage Shopify store with an organized product catalog, intuitive navigation, and a design that presents collectible currency and coins professionally.\n\nMainly need the template created for the site. I can add inventory, Pics and etc.. for products",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

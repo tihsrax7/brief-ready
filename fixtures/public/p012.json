@@ -1,0 +1,25 @@
+{
+  "id": "p012",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/shopify-site/build-our-handmade-shop-partnership",
+  "title": "Build Our Handmade Shop Partnership",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "city replaced with [CITY]",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build Our Handmade Shop Partnership\nBudget: $2-8 USD / hour\n\nWe have nearly 3,000 unique handmade novelty items ready to sell and want to build a fun, creative shop with a committed partner. We are based in [CITY], are easy to work with, and need someone who can guide the technology and sales side of the business on a commission basis.\n\nMost items already have photos and prices. You would set up and manage an online shop such as Etsy or Shopify, create and maintain product listings, respond to customers, and coordinate shipping orders. We also want support promoting products through Facebook, Instagram, or TikTok and arranging local markets, craft fairs, and pop-up events.\n\nThis is more than a one-time setup. We want someone who is interested in becoming a long-term partner and helping turn our large collection of one-of-a-kind items into a successful retail brand.",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "UNCLEAR",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "MISSING"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p019",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/secure-booking-website-with-full",
+  "title": "Secure Booking Website With Full Ownership",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Secure Booking Website With Full Ownership\nBudget: ₹12500-37500 INR, Paid on delivery\n\nI need a new, secure website to replace our previous site, which faced security issues and where we could not obtain complete access or login credentials from the existing developer.\n\nThe website should have a custom design, be fully mobile responsive, and support reservations for rooms, rentals, or venues. Customers should be able to make a deposit payment during booking, with the remaining amount paid later. The availability calendar will be updated by our staff after each booking inquiry.\n\nKey functionality includes online bookings, payment gateway integration, automated emails, WhatsApp integration, a photo and video gallery, SEO setup, and Google Ads conversion tracking.\n\nThe website must be hosted independently with strong security measures, regular backups, and full admin access. I must retain full ownership of the domain and source code, with all credentials provided upon completion.\n\nPlease include maintenance and technical support options in your detailed quotation, along with the development timeline and recurring annual charges.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

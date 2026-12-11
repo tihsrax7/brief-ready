@@ -1,0 +1,25 @@
+{
+  "id": "p030",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/professional-consulting-website-40859744",
+  "title": "Professional IT Consulting Website Development",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Professional IT Consulting Website Development\nBudget: ₹600-1500 INR, Paid on delivery\n\nI'm seeking an experienced web developer to create a professional and corporate-style website for my IT consulting service, similar to [login to view URL] The primary goal of the website is to showcase our services and expertise.\n\nKey Services to Highlight:\n- Cloud, Data, and AI Solutions\n- Software Development and System Integration\n- Data Governance, Data Quality, Master Data Management\n- Data Engineering, Data Analytics\n- Business Intelligence\n- Managed Data Services\n- Application Development\n\nRequirements:\n- Professional and corporate design\n- Service and expertise showcase\n- Responsive and user-friendly interface\n- SEO optimized\n\nIdeal Skills and Experience:\n- Proven web development experience\n- Strong portfolio with similar projects\n- Expertise in SEO and UI/UX design\n- Familiarity with IT consulting industry trends",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

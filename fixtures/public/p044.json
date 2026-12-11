@@ -1,0 +1,25 @@
+{
+  "id": "p044",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/css/elegant-caf-website-design",
+  "title": "Elegant Café Website Design",
+  "posted": "about 1 month before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "cafe name replaced with [BUSINESS]",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Elegant Café Website Design\nBudget: ₹600-1500 INR, Paid on delivery\n\nI need a visually captivating site for [BUSINESS] that balances modern minimalism with classic warmth. The first thing visitors should do is dive straight into a full-screen menu where every drink or dish is paired with a large, enticing photo and its price. Smooth scroll, gentle hover reveals, and subtle parallax effects should evoke the premium café atmosphere I offer in-store.\n\nThe colour palette should echo espresso tones and creamy highlights, complemented by high-resolution coffee imagery. Every element must remain fully responsive, gliding seamlessly from mobile to large desktop without losing quality or performance.\n\nBesides the menu, the site must feature:\n• About Us – a short brand story and team snapshot\n• Photo Gallery – fast-loading, visually rich, mobile-friendly\n• Contact & Location – Google Map embed, hours, phone, and a simple enquiry form\n\nTechnical expectations: clean HTML5, CSS3 (Flexbox/Grid), and JavaScript for animations. Please optimise images, lazy-load where possible, and keep performance high on both Lighthouse and PageSpeed. I’m open to your preferred CMS—WordPress, Webflow, or another—provided I can easily update text and images later.\n\nDeliverables include the live, hosted site or full project files, well-commented code, and brief hand-off documentation. Let’s craft an online experience as memorable as the aroma of fresh coffee.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}
