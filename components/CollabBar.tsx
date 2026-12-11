@@ -117,7 +117,7 @@ export function CollabBar({
       await refreshProjects();
       setMsg('Connected project created. Client answers can now sync automatically.');
     } catch {
-      setMsg('Network error while enabling cloud collaboration.');
+      setMsg('Could not turn on cloud sync. Check your internet and try again.');
     } finally {
       setBusy(false);
     }
@@ -167,7 +167,7 @@ export function CollabBar({
       await refreshProjects();
       setMsg('Cloud project deleted. Local browser copy remains intact.');
     } catch {
-      setMsg('Network error while deleting project.');
+      setMsg('Could not delete the cloud copy. Check your internet and try again.');
     } finally {
       setBusy(false);
     }

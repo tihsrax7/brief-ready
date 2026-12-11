@@ -265,7 +265,7 @@ export default function AnswerPage() {
     } catch {
       setSubmitBanner({
         kind: 'err',
-        text: 'Network error while sending responses. Your answers are preserved—please retry.',
+        text: 'Could not send your answers. Check your internet and try again. Your answers are still here.',
       });
     } finally {
       setSubmitting(false);

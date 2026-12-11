@@ -325,7 +325,7 @@ export default function HomePage() {
       if (requestInput.trim() === BAKERY_SAMPLE_TEXT) {
         loadSavedDemo();
       } else {
-        setErrorMsg('Network error while checking the request. Please try again.');
+        setErrorMsg('Could not reach BriefReady. Check your internet and try again. Your text is still here.');
       }
     } finally {
       clearTimeout(timer);
@@ -406,7 +406,7 @@ export default function HomePage() {
         `Reply reconciled into v${nextWorkspace.revisions.length}. Clarity is ${nextWorkspace.readiness.clarityScore.confirmed} of 8. Readiness: ${nextWorkspace.readiness.state}.`,
       );
     } catch {
-      setReplyErrorMsg('Network error while checking client reply.');
+      setReplyErrorMsg('Could not reach BriefReady. Check your internet and try again. The reply is still here.');
     } finally {
       setIsCheckingReply(false);
     }

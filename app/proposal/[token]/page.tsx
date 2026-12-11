@@ -52,7 +52,7 @@ export default function ClientProposalPage({
         setLoading(false);
       } catch {
         if (!active) return;
-        setError('Network error while loading proposal.');
+        setError('Could not load the proposal. Check your internet and refresh the page.');
         setLoading(false);
       }
     });
@@ -85,7 +85,7 @@ export default function ClientProposalPage({
       }
       setAckResult(body.acknowledgment as ScopeAcknowledgment);
     } catch {
-      setAckError('Network error while recording acknowledgment. Please try again.');
+      setAckError('Could not save your confirmation. Check your internet and try again.');
     } finally {
       setSubmitting(false);
     }

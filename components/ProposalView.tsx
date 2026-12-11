@@ -44,7 +44,8 @@ function parseAmount(raw: string): number | null {
   const cleaned = raw.replace(/[^\d.]/g, '');
   if (!cleaned) return null;
   const n = Number(cleaned);
-  return Number.isFinite(n) && n >= 0 ? n : null;
+  // Cap at 1,000 crore so a stray paste can't produce a nonsense total.
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 10_000_000_000) : null;
 }
 
 export function ProposalView({
@@ -161,7 +162,7 @@ export function ProposalView({
         `Proposal v${data.proposal.version} (${data.proposal.status}) saved with SHA-256 hash ${data.proposal.integrityHash.slice(0, 12)}.`,
       );
     } catch {
-      setStatus('Network error creating proposal snapshot.');
+      setStatus('Could not create the client proposal link. Check your internet and try again.');
     } finally {
       setIssuing(false);
     }

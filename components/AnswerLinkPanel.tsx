@@ -112,7 +112,7 @@ export function AnswerLinkPanel({
       if (onRefreshSync) await onRefreshSync();
       setStatus('Secure clarification link created. Client answers will sync automatically.');
     } catch {
-      setStatus('Network error creating share link.');
+      setStatus('Could not create the link. Check your internet and try again.');
     } finally {
       setBusy(false);
     }
