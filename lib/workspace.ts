@@ -247,6 +247,7 @@ export function applyClientReplyToWorkspace(params: {
     scopeChanges: combinedScopeChanges,
     trace: mergedTrace,
     ...(state.proposal ? { proposal: state.proposal } : {}),
+    ...(state.scopeDecisions ? { scopeDecisions: state.scopeDecisions } : {}),
     ...((state.replaced?.length ?? 0) + (params.replyReplaced?.length ?? 0) > 0
       ? { replaced: [...(state.replaced ?? []), ...(params.replyReplaced ?? [])] }
       : {}),

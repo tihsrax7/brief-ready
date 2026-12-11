@@ -804,6 +804,12 @@ export async function handleScopeChangeActionForProject(
     nextWorkspace = updateRequirementStatusInWorkspace(nextWorkspace, requirementId, 'CONFIRMED');
   }
 
+  const choice = parsed.data.action === 'ACCEPT' ? 'ACCEPTED' : parsed.data.action === 'DEFER' ? 'DEFERRED' : 'REJECTED';
+  nextWorkspace = {
+    ...nextWorkspace,
+    scopeDecisions: { ...(nextWorkspace.scopeDecisions ?? {}), [requirementId]: choice },
+  };
+
   const ts = now().toISOString();
   const questions = buildClarificationQuestions({
     projectId: bundle.project.id,

@@ -182,6 +182,15 @@ export function HistoryPanel({
                     </div>
                   )}
                 </div>
+                {diff.decisionStatus !== 'PENDING' && diff.kind !== 'CLARIFIED_REQUIREMENT' && (
+                  <p className="mt-1 font-semibold text-emerald-900">
+                    {diff.decisionStatus === 'ACCEPTED'
+                      ? 'Accepted into scope'
+                      : diff.decisionStatus === 'DEFERRED'
+                        ? 'Moved to a later phase'
+                        : 'Rejected, not in scope'}
+                  </p>
+                )}
                 {diff.previousSummary && (
                   <p className="mt-1 text-slate-700">Previous: {diff.previousSummary}</p>
                 )}
