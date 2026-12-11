@@ -1,3 +1,6 @@
+import { cleanLinks, MAX_PAST_WORK, mergeCreativeKits } from './creative';
+import type { CreativeKit } from './types';
+
 import { looksHinglish } from './rules/typos';
 import { simulateAmbiguities } from './ambiguity';
 import {
@@ -247,6 +250,8 @@ export function applyClientReplyToWorkspace(params: {
     scopeChanges: combinedScopeChanges,
     trace: mergedTrace,
     ...(state.proposal ? { proposal: state.proposal } : {}),
+    ...(state.creative ? { creative: state.creative } : {}),
+    ...(state.pastWork ? { pastWork: state.pastWork } : {}),
     ...((state.replaced?.length ?? 0) + (params.replyReplaced?.length ?? 0) > 0
       ? { replaced: [...(state.replaced ?? []), ...(params.replyReplaced ?? [])] }
       : {}),
@@ -367,4 +372,24 @@ export function setProposalInputsInWorkspace(
   proposal: ProposalInputs,
 ): ProjectWorkspaceState {
   return { ...state, proposal };
+}
+
+/** Adds the brand and inspiration the client shared (newer answers win, field by field). */
+export function setCreativeInWorkspace(
+  state: ProjectWorkspaceState,
+  kit: CreativeKit | null,
+): ProjectWorkspaceState {
+  const merged = mergeCreativeKits(state.creative, kit);
+  return merged ? { ...state, creative: merged } : state;
+}
+
+/** Saves the freelancer's past website links offered on the client page. */
+export function setPastWorkInWorkspace(
+  state: ProjectWorkspaceState,
+  links: string[],
+): ProjectWorkspaceState {
+  const clean = cleanLinks(links, MAX_PAST_WORK);
+  const { pastWork: _old, ...rest } = state;
+  void _old;
+  return clean.length > 0 ? { ...rest, pastWork: clean } : rest;
 }

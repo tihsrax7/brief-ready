@@ -3,6 +3,8 @@ import { checkGlobalRateLimit, checkRateLimit } from '../rate-limit';
 import type { ServiceResponse } from './service';
 
 const MAX_COLLAB_BODY_BYTES = 256 * 1024;
+/** One shrunk picture (at most 300 KB, about 410 KB as text) plus a little JSON. */
+export const MAX_IMAGE_BODY_BYTES = 450 * 1024;
 
 export const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, max-age=0',
@@ -48,9 +50,10 @@ export function enforceApiRateLimits(req: NextRequest): NextResponse | null {
 
 export async function readCollabJsonBody(
   req: NextRequest,
+  maxBytes: number = MAX_COLLAB_BODY_BYTES,
 ): Promise<{ ok: true; data: unknown } | { ok: false; response: NextResponse }> {
   const declared = Number(req.headers.get('content-length') ?? '0');
-  if (Number.isFinite(declared) && declared > MAX_COLLAB_BODY_BYTES) {
+  if (Number.isFinite(declared) && declared > maxBytes) {
     return {
       ok: false,
       response: NextResponse.json(
@@ -76,7 +79,7 @@ export async function readCollabJsonBody(
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_COLLAB_BODY_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
       return {
         ok: false,

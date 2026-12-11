@@ -183,19 +183,19 @@ export function CollabBar({
           <p className="font-semibold text-[var(--ink)]">
             {connectedProjectId ? (
               <>
-                Mode: <span className="text-[var(--g)]">Connected Collaboration</span> (
-                {connectedStatus ?? 'ACTIVE'})
+                <span className="text-[var(--g)]">Cloud sync is on</span>
+                <span className="sr-only"> ({connectedStatus ?? 'ACTIVE'})</span>
               </>
             ) : (
               <>
-                Mode: <span>Local Browser Only</span>
+                <span>Saved in this browser only</span>
               </>
             )}
           </p>
           <p className="text-[12px] text-[var(--mute)]">
             {connectedProjectId
               ? `Synced under ${userEmail ?? 'signed-in account'}${lastSyncedAt ? ` · last checked ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}`
-              : 'Nothing is stored on a server unless you explicitly sign in and enable Connected Mode.'}
+              : 'Optional: sign in to keep briefs across devices and let clients send pictures.'}
           </p>
           {clientConfigured && !uid && (
             <p className="text-[12px] text-[var(--g)]">

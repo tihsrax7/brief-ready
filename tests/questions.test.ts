@@ -37,7 +37,7 @@ describe('Phase 9: Smart Clarification Engine', () => {
     expect(orderingQ?.resolvesRiskIds.length).toBeGreaterThan(0);
 
     const msg = questionsToClientMessage(smart, { mode: 'concise', language: 'en' });
-    expect(msg).toContain('Before I finalize the scope');
+    expect(msg).toContain('Before I send the quote');
     expect(msg).toContain('1. ');
   });
 
@@ -56,6 +56,6 @@ describe('Phase 9: Smart Clarification Engine', () => {
     });
 
     expect(smart.some((q) => q.decision === 'hosting_domain')).toBe(false);
-    expect(smart.some((q) => /calendar date/i.test(q.text))).toBe(true);
+    expect(smart.some((q) => /Kis date tak chahiye/i.test(q.text))).toBe(true);
   });
 });

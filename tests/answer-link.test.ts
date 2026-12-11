@@ -55,7 +55,9 @@ describe('client answer link', () => {
 
   it('rejects broken or tampered links', () => {
     expect(decodeAnswerPayload('#a=not-base64!!')).toBeNull();
-    expect(decodeAnswerPayload('#a=' + encodeAnswerPayload({ v: 1, l: 'en', q: [] } as never))).toBeNull();
+    expect(decodeAnswerPayload('#a=' + encodeAnswerPayload({ v: 2, l: 'en', q: [] } as never))).toBeNull();
+    // A link with no open questions still works: the client can share brand and inspos.
+    expect(decodeAnswerPayload('#a=' + encodeAnswerPayload({ v: 1, l: 'en', q: [] }))).not.toBeNull();
     expect(decodeAnswerPayload('')).toBeNull();
   });
 
