@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 — Smit's BriefReady 3.0 combined with the Round 3 work (2026-12-11)
+- Merged Smit's `v3` branch (cloud collaboration with Firebase sign-in, token share links, `/proposal/[token]` client portal with proposal snapshots and acknowledgment, scope change management, dependencies, feasibility and acceptance checks, eval panel, CI) on top of the 2.5.0 work, keeping the 11 Dec fixes (budget ranges like "15-20k tk", "photos hm dedenge", short project names).
+- **Email and password sign-in screen** in the collaboration bar (Sign in / Create account), with plain-word error messages.
+- **Works without Firebase:** with no Firebase keys the app stays in "Local Browser Only" mode, the stateless WhatsApp answer link still works, and cloud routes answer with a clear "not configured" message. A broken client link now says so in plain words.
+- Tests: 216.
+
 ## 2.5.0 — Round 3 promises: proposal, client answer link, real-message testing kit (2026-12-10)
 - **Quote-ready proposal (new "3 Proposal" tab, `lib/proposal.ts`):** the checked brief becomes three groups: Quote now (client said it clearly), Priced on an assumption (still unclear, assumption written out and editable), Not in this quote (ruled out, later phase, seen on another site, corrected statements). Every line shows the client's exact words. BriefReady never fills a price: the freelancer types each one, and their own lines are tagged "Added by you". Totals, a check against the client's own budget ("Over the client's budget 'Budget 20k max' by ₹4,000"), terms, a still-to-confirm list, copy for WhatsApp or email, and print or save as PDF. Saved in the browser with the brief.
 - **Client answer link (`/answer`, `lib/answer-link.ts`):** the Ask client tab makes a link with up to 5 questions (English or Hinglish). The client taps an option or types, then sends the answers back on WhatsApp or copies them. The questions live inside the link itself (after `#`, never sent to the server); no login, no database, nothing stored. A broken or edited link shows a clear message.

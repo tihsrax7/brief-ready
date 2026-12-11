@@ -1,11 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { clearSession, loadSession, saveSession } from '@/lib/storage';
+import { getCurrentIdToken } from '@/lib/firebase/client';
 import { AmbiguityPanel } from '@/components/AmbiguityPanel';
 import { BriefEditor } from '@/components/BriefEditor';
 import { ClarityScore } from '@/components/ClarityScore';
+import { CollabBar } from '@/components/CollabBar';
+import { EvaluationPanel } from '@/components/EvaluationPanel';
 import { HistoryPanel } from '@/components/HistoryPanel';
+import { IntelligenceExtras } from '@/components/IntelligenceExtras';
 import { QuestionList } from '@/components/QuestionList';
 import { RequestPane } from '@/components/RequestPane';
 import { ReviewList } from '@/components/ReviewList';
@@ -36,13 +40,20 @@ import {
 import { PROJECT_TEMPLATES } from '@/lib/templates';
 import type {
   AnalysisTrace,
+  ClarificationQuestion,
+  ClientResponse,
+  CollaborationProjectStatus,
   EvidenceSpan,
   Item,
   ProjectCategory,
   ProjectWorkspaceState,
+  ProposalSnapshot,
   QuestionLanguage,
   ReplacedStatement,
   Requirement,
+  ScopeAcknowledgment,
+  ScopeChangeDiffItem,
+  ShareSession,
   Status,
 } from '@/lib/types';
 import { messageNotes, typoCorrections } from '@/lib/rules/input-notes';
@@ -105,7 +116,17 @@ export default function HomePage() {
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [restoredNote, setRestoredNote] = useState<string | null>(null);
   const [showMoreTabs, setShowMoreTabs] = useState(false);
+  const [connectedProjectId, setConnectedProjectId] = useState<string | null>(null);
+  const [connectedStatus, setConnectedStatus] = useState<CollaborationProjectStatus | null>(null);
+  const [connectedQuestions, setConnectedQuestions] = useState<ClarificationQuestion[]>([]);
+  const [shareSessions, setShareSessions] = useState<ShareSession[]>([]);
+  const [clientResponses, setClientResponses] = useState<ClientResponse[]>([]);
+  const [proposals, setProposals] = useState<ProposalSnapshot[]>([]);
+  const [acknowledgments, setAcknowledgments] = useState<ScopeAcknowledgment[]>([]);
+  const [scopeDiffs, setScopeDiffs] = useState<ScopeChangeDiffItem[]>([]);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const loadedFromStorage = useRef(false);
+  const prevResponseCountRef = useRef(0);
 
   // Bring back the last brief after a refresh or a closed tab (kept in this browser only).
   useEffect(() => {
@@ -120,7 +141,98 @@ export default function HomePage() {
       if (MORE_TABS.some((t) => t.id === saved.activeTab)) setShowMoreTabs(true);
     }
     setRestoredNote('Welcome back. Your last brief was restored from this browser.');
+    try {
+      const savedCloudId = window.localStorage.getItem('briefready:connectedProjectId');
+      if (savedCloudId) setConnectedProjectId(savedCloudId);
+    } catch {
+      // Ignore storage errors.
+    }
   }, []);
+
+  const refreshConnectedProject = useCallback(async (projectId: string) => {
+    const token = await getCurrentIdToken();
+    if (!token) return;
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const bundle = await res.json();
+      if (!bundle.project) return;
+      const incomingWorkspace = bundle.project.workspace as ProjectWorkspaceState;
+      const nextResponses = (bundle.responses ?? []) as ClientResponse[];
+      if (nextResponses.length > prevResponseCountRef.current && prevResponseCountRef.current > 0) {
+        setLiveAnnouncement(
+          `Received ${nextResponses.length - prevResponseCountRef.current} new client response(s) from clarification portal.`,
+        );
+      }
+      prevResponseCountRef.current = nextResponses.length;
+      setWorkspace(incomingWorkspace);
+      setRequestInput(incomingWorkspace.messages[0]?.text ?? '');
+      setConnectedStatus(bundle.project.status as CollaborationProjectStatus);
+      setConnectedQuestions((bundle.questions ?? []) as ClarificationQuestion[]);
+      setShareSessions((bundle.sessions ?? []) as ShareSession[]);
+      setClientResponses(nextResponses);
+      setProposals((bundle.proposals ?? []) as ProposalSnapshot[]);
+      setAcknowledgments((bundle.acknowledgments ?? []) as ScopeAcknowledgment[]);
+      setScopeDiffs((bundle.scopeDiffs ?? []) as ScopeChangeDiffItem[]);
+      setLastSyncedAt(new Date().toISOString());
+    } catch {
+      // Preserve current workspace on transient network failure.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!connectedProjectId) {
+      try {
+        window.localStorage.removeItem('briefready:connectedProjectId');
+      } catch {
+        // Ignore.
+      }
+      return;
+    }
+    try {
+      window.localStorage.setItem('briefready:connectedProjectId', connectedProjectId);
+    } catch {
+      // Ignore.
+    }
+    refreshConnectedProject(connectedProjectId);
+    const timer = setInterval(() => {
+      refreshConnectedProject(connectedProjectId);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, [connectedProjectId, refreshConnectedProject]);
+
+  async function persistWorkspaceChange(
+    next: ProjectWorkspaceState,
+    expectedRevisionId?: string,
+  ) {
+    setWorkspace(next);
+    if (!connectedProjectId) return;
+    const token = await getCurrentIdToken();
+    if (!token) return;
+    try {
+      const res = await fetch(`/api/projects/${encodeURIComponent(connectedProjectId)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          expectedRevisionId,
+          workspace: next,
+        }),
+      });
+      if (res.status === 409) {
+        await refreshConnectedProject(connectedProjectId);
+      } else if (res.ok) {
+        await refreshConnectedProject(connectedProjectId);
+      }
+    } catch {
+      // Keep local workspace intact when offline.
+    }
+  }
 
   useEffect(() => {
     if (!loadedFromStorage.current) return;
@@ -278,6 +390,7 @@ export default function HomePage() {
         return;
       }
 
+      const prevRevId = workspace.revisions[workspace.revisions.length - 1]?.id;
       const nextWorkspace = applyClientReplyToWorkspace({
         state: workspace,
         replyText: replyInput,
@@ -287,7 +400,7 @@ export default function HomePage() {
         replyReplaced: (data.replaced ?? []) as ReplacedStatement[],
       });
 
-      setWorkspace(nextWorkspace);
+      await persistWorkspaceChange(nextWorkspace, prevRevId);
       setReplyInput('');
       setLiveAnnouncement(
         `Reply reconciled into v${nextWorkspace.revisions.length}. Clarity is ${nextWorkspace.readiness.clarityScore.confirmed} of 8. Readiness: ${nextWorkspace.readiness.state}.`,
@@ -315,7 +428,7 @@ export default function HomePage() {
   function handleStatusChange(itemId: string, nextStatus: Status) {
     if (!workspace) return;
     const next = updateRequirementStatusInWorkspace(workspace, itemId, nextStatus);
-    setWorkspace(next);
+    persistWorkspaceChange(next);
     setLiveAnnouncement(
       `Updated status to ${nextStatus}. Clarity is ${next.readiness.clarityScore.confirmed} of 8.`,
     );
@@ -327,7 +440,7 @@ export default function HomePage() {
   ) {
     if (!workspace) return;
     const next = resolveConflictInWorkspace(workspace, conflictId, choice);
-    setWorkspace(next);
+    persistWorkspaceChange(next);
     setLiveAnnouncement(`Conflict updated (${choice}).`);
   }
 
@@ -366,6 +479,15 @@ export default function HomePage() {
 
   function startNewRequest() {
     setWorkspace(null);
+    setConnectedProjectId(null);
+    setConnectedStatus(null);
+    setConnectedQuestions([]);
+    setShareSessions([]);
+    setClientResponses([]);
+    setProposals([]);
+    setAcknowledgments([]);
+    setScopeDiffs([]);
+    prevResponseCountRef.current = 0;
     setRestoredNote(null);
     setIsSavedExample(false);
     setErrorMsg(null);
@@ -616,6 +738,22 @@ export default function HomePage() {
               </section>
 
               <section className="br-rise-3" aria-labelledby="examples-heading">
+                <CollabBar
+                  workspace={null}
+                  projectTitle="Client project"
+                  connectedProjectId={connectedProjectId}
+                  connectedStatus={connectedStatus}
+                  lastSyncedAt={lastSyncedAt}
+                  onEnableConnected={(id) => setConnectedProjectId(id)}
+                  onLoadConnectedProject={(id) => {
+                    setConnectedProjectId(id);
+                    setActiveTab('overview');
+                  }}
+                  onDisconnectOrDeleted={() => setConnectedProjectId(null)}
+                />
+              </section>
+
+              <section className="br-rise-3" aria-labelledby="examples-heading">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ink)] pb-2.5">
                   <h2 id="examples-heading" className="serif text-[27px] font-semibold">
                     Try an example
@@ -673,7 +811,32 @@ export default function HomePage() {
                 <RisksColumn risks={workspace.risks} />
               </div>
 
-              <div className="mt-8 grid grid-cols-1 items-center gap-4 border-t border-[var(--line)] pt-6 lg:grid-cols-[1fr_260px_300px]">
+              <div className="mt-6">
+                <CollabBar
+                  workspace={workspace}
+                  projectTitle={projectTitle}
+                  connectedProjectId={connectedProjectId}
+                  connectedStatus={connectedStatus}
+                  lastSyncedAt={lastSyncedAt}
+                  onEnableConnected={(id) => setConnectedProjectId(id)}
+                  onLoadConnectedProject={(id) => {
+                    setConnectedProjectId(id);
+                    setActiveTab('overview');
+                  }}
+                  onDisconnectOrDeleted={() => {
+                    setConnectedProjectId(null);
+                    setConnectedStatus(null);
+                    setConnectedQuestions([]);
+                    setShareSessions([]);
+                    setClientResponses([]);
+                    setProposals([]);
+                    setAcknowledgments([]);
+                    setScopeDiffs([]);
+                  }}
+                />
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 items-center gap-4 border-t border-[var(--line)] pt-6 lg:grid-cols-[1fr_260px_300px]">
                 <div>
                   <p className="serif text-xl text-[var(--g)] italic">In short</p>
                   <p className="mt-0.5 text-[13.5px] text-[#4d5a55]">
@@ -751,6 +914,15 @@ export default function HomePage() {
                     {...(workspace.proposal?.freelancerName
                       ? { freelancerName: workspace.proposal.freelancerName }
                       : {})}
+                    connectedProjectId={connectedProjectId}
+                    connectedQuestions={connectedQuestions}
+                    shareSessions={shareSessions}
+                    clientResponses={clientResponses}
+                    onRefreshSync={
+                      connectedProjectId
+                        ? () => refreshConnectedProject(connectedProjectId)
+                        : undefined
+                    }
                   />
 
                   <section className="br-sheet p-6">
@@ -808,6 +980,14 @@ export default function HomePage() {
                   workspace={workspace}
                   projectTitle={projectTitle}
                   onChange={(inputs) => setWorkspace(setProposalInputsInWorkspace(workspace, inputs))}
+                  connectedProjectId={connectedProjectId}
+                  proposals={proposals}
+                  acknowledgments={acknowledgments}
+                  onRefreshSync={
+                    connectedProjectId
+                      ? () => refreshConnectedProject(connectedProjectId)
+                      : undefined
+                  }
                 />
               )}
 
@@ -823,18 +1003,32 @@ export default function HomePage() {
                   scopeChanges={workspace.scopeChanges}
                   onSetBaseline={() => {
                     const updated = setWorkspaceBaseline(workspace);
-                    setWorkspace(updated);
+                    persistWorkspaceChange(updated);
                     setLiveAnnouncement('Working scope baseline set on current revision.');
                   }}
+                  connectedProjectId={connectedProjectId}
+                  responses={clientResponses}
+                  proposals={proposals}
+                  acknowledgments={acknowledgments}
+                  scopeDiffs={scopeDiffs}
+                  onRefreshSync={
+                    connectedProjectId
+                      ? () => refreshConnectedProject(connectedProjectId)
+                      : undefined
+                  }
                 />
               )}
 
               {activeTab === 'inspector' && (
-                <TrustInspector
-                  trace={workspace.trace}
-                  requirements={workspace.requirements}
-                  sourceText={workspace.messages[0]?.text ?? ''}
-                />
+                <div className="space-y-5">
+                  <TrustInspector
+                    trace={workspace.trace}
+                    requirements={workspace.requirements}
+                    sourceText={workspace.messages[0]?.text ?? ''}
+                  />
+                  <IntelligenceExtras workspace={workspace} />
+                  <EvaluationPanel />
+                </div>
               )}
 
               <section className="no-print border-l-2 border-[var(--g)] bg-[var(--g4)] p-3 text-sm">

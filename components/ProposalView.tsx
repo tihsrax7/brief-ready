@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { analyzeAcceptanceCriteria } from '@/lib/acceptance';
+import { getCurrentIdToken } from '@/lib/firebase/client';
 import {
   EMPTY_PROPOSAL_INPUTS,
   buildProposal,
@@ -9,12 +11,21 @@ import {
   type ProposalGroup,
   type ProposalLine,
 } from '@/lib/proposal';
-import type { ProjectWorkspaceState, ProposalInputs } from '@/lib/types';
+import type {
+  ProjectWorkspaceState,
+  ProposalInputs,
+  ProposalSnapshot,
+  ScopeAcknowledgment,
+} from '@/lib/types';
 
 type ProposalViewProps = {
   workspace: ProjectWorkspaceState;
   projectTitle: string;
   onChange: (inputs: ProposalInputs) => void;
+  connectedProjectId?: string | null;
+  proposals?: ProposalSnapshot[];
+  acknowledgments?: ScopeAcknowledgment[];
+  onRefreshSync?: () => Promise<void>;
 };
 
 const GROUPS: Array<{ id: ProposalGroup; title: string; hint: string }> = [
@@ -36,12 +47,28 @@ function parseAmount(raw: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-export function ProposalView({ workspace, projectTitle, onChange }: ProposalViewProps) {
+export function ProposalView({
+  workspace,
+  projectTitle,
+  onChange,
+  connectedProjectId,
+  proposals = [],
+  acknowledgments = [],
+  onRefreshSync,
+}: ProposalViewProps) {
   const inputs = workspace.proposal ?? EMPTY_PROPOSAL_INPUTS;
   const proposal = useMemo(() => buildProposal(workspace, inputs), [workspace, inputs]);
+  const acceptanceItems = useMemo(
+    () => analyzeAcceptanceCriteria(workspace.requirements, workspace.vague),
+    [workspace.requirements, workspace.vague],
+  );
+
+  const [adoptedCriteria, setAdoptedCriteria] = useState<Record<string, boolean>>({});
   const [status, setStatus] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newAmount, setNewAmount] = useState('');
+  const [issuing, setIssuing] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const cur = inputs.currency;
 
   const update = (patch: Partial<ProposalInputs>) => onChange({ ...inputs, ...patch });
@@ -90,13 +117,104 @@ export function ProposalView({ workspace, projectTitle, onChange }: ProposalView
     }
   }
 
+  async function issueSnapshot(issueImmediately: boolean) {
+    if (!connectedProjectId) return;
+    const token = await getCurrentIdToken();
+    if (!token) {
+      setStatus('Sign in first to issue a versioned proposal.');
+      return;
+    }
+    setIssuing(true);
+    setStatus('');
+    try {
+      const selectedCriteria = acceptanceItems
+        .filter((item) => item.adopted || adoptedCriteria[item.id])
+        .map((item) => item.statement);
+
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(connectedProjectId)}/proposals`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            currency: inputs.currency,
+            prices: inputs.prices,
+            notes: inputs.notes,
+            extras: inputs.extras,
+            acceptanceCriteria: selectedCriteria,
+            ...(inputs.clientName ? { clientName: inputs.clientName } : {}),
+            ...(inputs.freelancerName ? { freelancerName: inputs.freelancerName } : {}),
+            issueImmediately,
+          }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error ?? 'Could not create proposal snapshot.');
+        return;
+      }
+      if (onRefreshSync) await onRefreshSync();
+      setStatus(
+        `Proposal v${data.proposal.version} (${data.proposal.status}) saved with SHA-256 hash ${data.proposal.integrityHash.slice(0, 12)}.`,
+      );
+    } catch {
+      setStatus('Network error creating proposal snapshot.');
+    } finally {
+      setIssuing(false);
+    }
+  }
+
+  async function createApprovalLink(proposalId: string) {
+    if (!connectedProjectId) return;
+    const token = await getCurrentIdToken();
+    if (!token) return;
+    setIssuing(true);
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(connectedProjectId)}/share`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            scope: 'PROPOSAL',
+            proposalId,
+            expiresInHours: 168,
+          }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error ?? 'Could not create proposal link.');
+        return;
+      }
+      const url =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}${data.sharePath}`
+          : data.sharePath;
+      setShareUrl(url);
+      if (onRefreshSync) await onRefreshSync();
+      setStatus('Client proposal review link ready.');
+    } finally {
+      setIssuing(false);
+    }
+  }
+
   const budget = proposal.budget;
 
   return (
     <section className="br-sheet br-proposal p-6 lg:p-8" aria-labelledby="proposal-heading">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--ink)] pb-4">
         <div>
-          <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">Quote-ready proposal</p>
+          <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">
+            Quote-ready proposal
+            {proposal.stillToConfirm.length > 0 ? ' · Preliminary (open items remain)' : ''}
+          </p>
           <h2 id="proposal-heading" className="serif text-[30px] leading-tight font-semibold">
             {projectTitle}
           </h2>
@@ -315,6 +433,137 @@ export function ProposalView({ workspace, projectTitle, onChange }: ProposalView
           )}
         </div>
       </div>
+
+      {acceptanceItems.length > 0 && (
+        <div className="mt-7 border-t border-[var(--line)] pt-5">
+          <h3 className="serif text-[22px] font-semibold">Acceptance Criteria</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">
+            Client-confirmed checks are marked automatically; proposed tests require your adoption and client confirmation.
+          </p>
+          <ul className="mt-3 space-y-2 text-[13.5px]">
+            {acceptanceItems.map((item) => {
+              const checked = item.adopted || Boolean(adoptedCriteria[item.id]);
+              return (
+                <li key={item.id} className="flex items-start gap-2">
+                  <input
+                    id={`prop-ac-${item.id}`}
+                    type="checkbox"
+                    checked={checked}
+                    disabled={item.adopted}
+                    onChange={(e) =>
+                      setAdoptedCriteria((prev) => ({ ...prev, [item.id]: e.target.checked }))
+                    }
+                    className="mt-1 h-4 w-4 accent-[var(--g)]"
+                  />
+                  <label htmlFor={`prop-ac-${item.id}`}>
+                    <span className="mr-1.5 border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10.5px]">
+                      {item.kind}
+                    </span>
+                    {item.statement}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {connectedProjectId && (
+        <div className="no-print mt-8 space-y-4 border-t-2 border-[var(--ink)] pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="serif text-[22px] font-semibold">
+                Proposal Versions & Client Scope Acknowledgment
+              </h3>
+              <p className="text-[12.5px] text-[var(--mute)]">
+                Issuing a proposal creates an immutable SHA-256 verified snapshot linked to the current revision.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={issuing}
+                onClick={() => issueSnapshot(false)}
+                className="br-btn-ghost px-3 py-1.5 text-[12.5px]"
+              >
+                Save draft snapshot
+              </button>
+              <button
+                type="button"
+                disabled={issuing}
+                onClick={() => issueSnapshot(true)}
+                className="br-btn px-4 py-1.5 text-[12.5px]"
+              >
+                {issuing ? 'Saving…' : 'Issue proposal for client review'}
+              </button>
+            </div>
+          </div>
+
+          {shareUrl && (
+            <div className="border border-[var(--g)] bg-[var(--g4)] p-3 text-[13px]">
+              <p className="font-semibold text-[var(--g)]">Client proposal review link:</p>
+              <p className="mt-1 break-all font-mono text-[12px]">{shareUrl}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(shareUrl);
+                    setStatus('Proposal approval link copied.');
+                  }}
+                  className="br-btn-ghost px-3 py-1 text-[12px]"
+                >
+                  Copy link
+                </button>
+                <a
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="br-btn px-3 py-1 text-[12px]"
+                >
+                  Open client proposal view
+                </a>
+              </div>
+            </div>
+          )}
+
+          {proposals.length > 0 && (
+            <ul className="space-y-2 text-[13px]">
+              {proposals.map((snap) => {
+                const ack = acknowledgments.find((a) => a.proposalId === snap.id);
+                return (
+                  <li
+                    key={snap.id}
+                    className="flex flex-wrap items-center justify-between gap-2 border border-[var(--line)] bg-white p-3"
+                  >
+                    <div>
+                      <p className="font-semibold">
+                        Proposal v{snap.version} · {snap.status} ·{' '}
+                        {formatAmount(snap.totalMinorUnits / 100, snap.currency)}
+                      </p>
+                      <p className="font-mono text-[11px] text-[var(--mute)]">
+                        Rev {snap.revisionId} · Hash {snap.integrityHash.slice(0, 14)}
+                        {ack
+                          ? ` · Acknowledged ${new Date(ack.acknowledgedAt).toLocaleString()}`
+                          : ''}
+                      </p>
+                    </div>
+                    {(snap.status === 'ISSUED' || snap.status === 'DRAFT') && (
+                      <button
+                        type="button"
+                        disabled={issuing}
+                        onClick={() => createApprovalLink(snap.id)}
+                        className="br-btn-ghost px-3 py-1 text-[12px]"
+                      >
+                        Create client approval link
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
 
       <p role="status" aria-live="polite" className="no-print mt-4 min-h-5 text-[13px] text-[var(--g)]">
         {status}

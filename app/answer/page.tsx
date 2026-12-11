@@ -9,6 +9,11 @@ import {
   type AnswerLinkPayload,
   type ClientAnswer,
 } from '@/lib/answer-link';
+import type {
+  ClarificationQuestion,
+  ClientAnswerValue,
+  QuestionLanguage,
+} from '@/lib/types';
 
 const TEXT = {
   en: {
@@ -23,8 +28,14 @@ const TEXT = {
     copy: 'Copy answers',
     copied: 'Copied. Paste it in your chat with the freelancer.',
     privacy: 'Your answers are not saved anywhere. They only go where you send them.',
+    connectedPrivacy:
+      'Your answers sync directly to the freelancer’s project workspace so you do not need to copy-paste.',
     broken: 'This link looks incomplete. Please ask your freelancer to send it again.',
-    skip: 'You can skip any question.',
+    skip: 'You can skip any question or mark it “Not decided yet”.',
+    saveProgress: 'Save progress',
+    submitAnswers: 'Submit answers to freelancer',
+    submitting: 'Submitting…',
+    notDecided: 'Not decided yet',
   },
   hinglish: {
     intro: (who: string, project?: string) =>
@@ -38,34 +49,227 @@ const TEXT = {
     copy: 'Jawab copy kariye',
     copied: 'Copy ho gaya. Freelancer ki chat mein paste kar dijiye.',
     privacy: 'Aapke jawab kahin save nahi hote. Sirf wahi jaate hain jahan aap bhejte hain.',
+    connectedPrivacy:
+      'Aapke jawab seedhe freelancer ke workspace mein sync ho jayenge—copy-paste ki zarurat nahi.',
     broken: 'Ye link poora nahi lag raha. Freelancer se dobara bhejne ko kahiye.',
-    skip: 'Koi bhi sawaal chhod sakte hain.',
+    skip: 'Koi bhi sawaal chhod sakte hain ya “Abhi decide nahi hua” chun sakte hain.',
+    saveProgress: 'Progress save karein',
+    submitAnswers: 'Jawab submit karein',
+    submitting: 'Bhej rahe hain…',
+    notDecided: 'Abhi decide nahi hua',
   },
 } as const;
 
+type ConnectedPortalData = {
+  session: { id: string; status: string; expiresAt: string };
+  projectTitle: string;
+  language: QuestionLanguage;
+  freelancerName?: string;
+  questions: ClarificationQuestion[];
+  priorResponses: Array<{
+    questionId: string;
+    value: string | string[] | number | boolean;
+    structuredValue?: ClientAnswerValue;
+    status: string;
+  }>;
+};
+
+function makeSubmissionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `sub_${crypto.randomUUID()}`;
+  }
+  return `sub_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function isQuestionVisible(
+  q: ClarificationQuestion,
+  answersById: Record<string, ClientAnswerValue>,
+): boolean {
+  if (!q.dependsOn || q.dependsOn.length === 0) return true;
+  return q.dependsOn.every((dep) => {
+    const parentVal = answersById[dep.parentQuestionId];
+    if (!parentVal || parentVal.undecided) return false;
+    const raw = parentVal.choice ?? parentVal.yesNo ?? parentVal.text;
+    if (dep.equals !== undefined) return raw === dep.equals;
+    if (dep.inValues && dep.inValues.length > 0) {
+      return typeof raw === 'string' && dep.inValues.includes(raw);
+    }
+    return false;
+  });
+}
+
+function hasAnswerValue(val: ClientAnswerValue | undefined): boolean {
+  if (!val) return false;
+  if (val.undecided) return true;
+  if (val.choice?.trim()) return true;
+  if (val.choices && val.choices.length > 0) return true;
+  if (val.text?.trim()) return true;
+  if (val.date?.trim()) return true;
+  if (val.yesNo !== undefined) return true;
+  if (val.amount !== undefined && Number.isFinite(val.amount)) return true;
+  return false;
+}
+
+function toSubmissionValue(
+  q: ClarificationQuestion,
+  val: ClientAnswerValue,
+): string | string[] | number | boolean {
+  if (val.undecided || val.budgetMode === 'UNDECIDED') return 'Not decided';
+  if (q.type === 'MULTIPLE_CHOICE') return val.choices ?? (val.text ? [val.text] : []);
+  if (q.type === 'YES_NO' && val.yesNo !== undefined) return val.yesNo;
+  if (q.type === 'CURRENCY' && val.amount !== undefined) return val.amount;
+  if (q.type === 'DATE') return val.date ?? val.text ?? '';
+  return val.choice ?? val.text ?? '';
+}
+
 export default function AnswerPage() {
+  const [mode, setMode] = useState<'loading' | 'hash' | 'connected' | 'error'>('loading');
+  const [token, setToken] = useState<string | null>(null);
+  const [connectedData, setConnectedData] = useState<ConnectedPortalData | null>(null);
+  const [connectedError, setConnectedError] = useState<string>('');
+  const [portalAnswers, setPortalAnswers] = useState<Record<string, ClientAnswerValue>>({});
+  const [submissionId, setSubmissionId] = useState<string>(() => makeSubmissionId());
+  const [submitting, setSubmitting] = useState(false);
+  const [submitBanner, setSubmitBanner] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
+    null,
+  );
+
+  // Legacy stateless hash payload state
   const [payload, setPayload] = useState<AnswerLinkPayload | null>(null);
-  const [ready, setReady] = useState(false);
   const [answers, setAnswers] = useState<ClientAnswer[]>([]);
   const [status, setStatus] = useState('');
 
   useEffect(() => {
-    const read = () => {
+    const params = new URLSearchParams(window.location.search);
+    const tParam = params.get('t')?.trim() ?? '';
+    if (tParam) {
+      setToken(tParam);
+      fetch(`/api/share/${encodeURIComponent(tParam)}`, { cache: 'no-store' })
+        .then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) {
+            setConnectedError(data.error ?? TEXT.en.broken);
+            setMode('error');
+            return;
+          }
+          const loaded = data as ConnectedPortalData;
+          setConnectedData(loaded);
+          const initial: Record<string, ClientAnswerValue> = {};
+          for (const prior of loaded.priorResponses ?? []) {
+            if (prior.structuredValue) {
+              initial[prior.questionId] = prior.structuredValue;
+            } else if (Array.isArray(prior.value)) {
+              initial[prior.questionId] = { choices: prior.value };
+            } else if (typeof prior.value === 'boolean') {
+              initial[prior.questionId] = { yesNo: prior.value };
+            } else if (typeof prior.value === 'number') {
+              initial[prior.questionId] = { amount: prior.value };
+            } else {
+              initial[prior.questionId] = { text: String(prior.value) };
+            }
+          }
+          setPortalAnswers(initial);
+          setMode('connected');
+        })
+        .catch(() => {
+          setConnectedError('Could not load this clarification link. Please try again.');
+          setMode('error');
+        });
+      return;
+    }
+
+    const readHash = () => {
       const p = decodeAnswerPayload(window.location.hash);
       setPayload(p);
       setAnswers(p ? p.q.map(() => ({})) : []);
-      setReady(true);
+      setMode(p ? 'hash' : 'error');
+      if (!p) setConnectedError(TEXT.en.broken);
     };
-    read();
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    readHash();
+    window.addEventListener('hashchange', readHash);
+    return () => window.removeEventListener('hashchange', readHash);
   }, []);
 
-  const t = TEXT[payload?.l ?? 'en'];
+  const lang = connectedData?.language === 'hinglish' || payload?.l === 'hinglish' ? 'hinglish' : 'en';
+  const t = TEXT[lang];
   const reply = useMemo(() => (payload ? formatClientAnswers(payload, answers) : ''), [payload, answers]);
+
+  const visibleConnectedQuestions = useMemo(() => {
+    if (!connectedData) return [];
+    return connectedData.questions.filter((q) => isQuestionVisible(q, portalAnswers));
+  }, [connectedData, portalAnswers]);
+
+  const answeredCount = useMemo(
+    () => visibleConnectedQuestions.filter((q) => hasAnswerValue(portalAnswers[q.id])).length,
+    [visibleConnectedQuestions, portalAnswers],
+  );
 
   function setAnswer(i: number, patch: ClientAnswer) {
     setAnswers((prev) => prev.map((a, j) => (j === i ? { ...a, ...patch } : a)));
+  }
+
+  function updatePortalAnswer(questionId: string, patch: Partial<ClientAnswerValue>) {
+    setSubmitBanner(null);
+    setSubmissionId(makeSubmissionId());
+    setPortalAnswers((prev) => ({
+      ...prev,
+      [questionId]: {
+        ...(prev[questionId] ?? {}),
+        ...patch,
+      },
+    }));
+  }
+
+  async function submitConnected(markComplete: boolean) {
+    if (!token || !connectedData) return;
+    const readyAnswers = visibleConnectedQuestions
+      .filter((q) => hasAnswerValue(portalAnswers[q.id]))
+      .map((q) => {
+        const structured = portalAnswers[q.id]!;
+        return {
+          questionId: q.id,
+          value: toSubmissionValue(q, structured),
+          structuredValue: structured,
+        };
+      });
+
+    if (readyAnswers.length === 0) {
+      setSubmitBanner({ kind: 'err', text: t.nothing });
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitBanner(null);
+    try {
+      const res = await fetch(`/api/share/${encodeURIComponent(token)}/respond`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          submissionId,
+          answers: readyAnswers,
+          markComplete,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitBanner({ kind: 'err', text: data.error ?? 'Could not submit responses.' });
+        return;
+      }
+      setSubmitBanner({
+        kind: 'ok',
+        text:
+          lang === 'hinglish'
+            ? `Shukriya! ${readyAnswers.length} jawab freelancer ke workspace mein sync ho gaye hain.`
+            : `Thank you! ${readyAnswers.length} response(s) synced directly to your freelancer's workspace.`,
+      });
+    } catch {
+      setSubmitBanner({
+        kind: 'err',
+        text: 'Network error while sending responses. Your answers are preserved—please retry.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function copy() {
@@ -77,6 +281,9 @@ export default function AnswerPage() {
     }
   }
 
+  const headerWho = connectedData?.freelancerName || payload?.f || t.someone;
+  const headerProject = connectedData?.projectTitle || payload?.p;
+
   return (
     <>
       <header className="br-band px-5 pt-5 pb-10">
@@ -84,21 +291,322 @@ export default function AnswerPage() {
           <p className="serif text-[24px] font-semibold text-white">
             Brief<span className="font-medium italic opacity-75">Ready</span>
           </p>
-          {payload && (
-            <h1 className="serif mt-5 text-[30px] leading-tight font-semibold text-white">
-              {t.intro(payload.f || t.someone, payload.p)}
-            </h1>
+          {(mode === 'connected' || mode === 'hash') && (
+            <>
+              <h1 className="serif mt-5 text-[30px] leading-tight font-semibold text-white">
+                {t.intro(headerWho, headerProject)}
+              </h1>
+              <p className="mt-2 text-[14px] text-white/80">{t.skip}</p>
+            </>
           )}
-          {payload && <p className="mt-2 text-[14px] text-white/80">{t.skip}</p>}
         </div>
       </header>
 
       <main className="mx-auto -mt-6 max-w-[680px] px-5 pb-16">
-        {!ready ? null : !payload ? (
-          <p role="alert" className="br-sheet p-6 text-[16px]">
-            {TEXT.en.broken}
+        {mode === 'loading' && (
+          <p role="status" className="br-sheet p-6 text-[16px]">
+            Loading clarification questions…
           </p>
-        ) : (
+        )}
+
+        {mode === 'error' && (
+          <p role="alert" className="br-sheet p-6 text-[16px]">
+            {connectedError || TEXT.en.broken}
+          </p>
+        )}
+
+        {mode === 'connected' && connectedData && (
+          <div className="br-sheet space-y-6 p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
+              <div>
+                <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">
+                  Progress · {answeredCount} of {visibleConnectedQuestions.length} answered
+                </p>
+                <div className="mt-2 h-2 w-48 bg-[var(--g4)]">
+                  <div
+                    className="h-2 bg-[var(--g)] transition-all"
+                    style={{
+                      width: `${visibleConnectedQuestions.length > 0 ? Math.round((answeredCount / visibleConnectedQuestions.length) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <span className="border border-[var(--line)] px-2.5 py-1 text-[12px] text-[var(--mute)]">
+                {visibleConnectedQuestions.length - answeredCount} unanswered
+              </span>
+            </div>
+
+            <ol className="space-y-8">
+              {visibleConnectedQuestions.map((q, i) => {
+                const val = portalAnswers[q.id] ?? {};
+                const primaryKey = q.decisionKeys[0] ?? 'features';
+                return (
+                  <li key={q.id} className="border-b border-[var(--line)] pb-6 last:border-b-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[12px] tracking-[0.1em] text-[var(--mute)] uppercase">
+                        {i + 1} · {ANSWER_LABELS[primaryKey]} · {q.priority}
+                      </p>
+                      <button
+                        type="button"
+                        aria-pressed={Boolean(val.undecided)}
+                        onClick={() =>
+                          updatePortalAnswer(q.id, {
+                            undecided: !val.undecided,
+                            ...(val.undecided ? {} : { choice: undefined, choices: undefined, text: undefined, amount: undefined, date: undefined }),
+                          })
+                        }
+                        className={`border px-2.5 py-1 text-[12px] ${
+                          val.undecided
+                            ? 'border-[var(--ink)] bg-[var(--g4)] font-semibold'
+                            : 'border-[var(--line)] text-[var(--mute)]'
+                        }`}
+                      >
+                        {t.notDecided}
+                      </button>
+                    </div>
+
+                    <p className="mt-1.5 text-[17px] leading-snug font-semibold">{q.text}</p>
+                    {q.whyItMatters && (
+                      <p className="mt-1 text-[12.5px] text-[var(--mute)]">
+                        Why this matters: {q.whyItMatters}
+                      </p>
+                    )}
+
+                    {!val.undecided && (
+                      <div className="mt-3 space-y-3">
+                        {q.type === 'SINGLE_CHOICE' && q.options && (
+                          <div
+                            role="group"
+                            aria-label={`Choices for question ${i + 1}`}
+                            className="flex flex-col gap-2"
+                          >
+                            {q.options.map((opt) => {
+                              const on = val.choice === opt.value;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  aria-pressed={on}
+                                  onClick={() =>
+                                    updatePortalAnswer(q.id, {
+                                      choice: on ? undefined : opt.value,
+                                      undecided: false,
+                                    })
+                                  }
+                                  className={`min-h-12 border px-4 py-2 text-left text-[15px] ${
+                                    on
+                                      ? 'border-[var(--g)] bg-[var(--g4)] font-semibold text-[var(--g)]'
+                                      : 'border-[var(--line)] bg-white'
+                                  }`}
+                                >
+                                  <span aria-hidden="true" className="mr-2">
+                                    {on ? '●' : '○'}
+                                  </span>
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {q.type === 'MULTIPLE_CHOICE' && q.options && (
+                          <div
+                            role="group"
+                            aria-label={`Multiple choices for question ${i + 1}`}
+                            className="flex flex-col gap-2"
+                          >
+                            {q.options.map((opt) => {
+                              const current = val.choices ?? [];
+                              const on = current.includes(opt.value);
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  aria-pressed={on}
+                                  onClick={() =>
+                                    updatePortalAnswer(q.id, {
+                                      choices: on
+                                        ? current.filter((c) => c !== opt.value)
+                                        : [...current, opt.value],
+                                      undecided: false,
+                                    })
+                                  }
+                                  className={`min-h-12 border px-4 py-2 text-left text-[15px] ${
+                                    on
+                                      ? 'border-[var(--g)] bg-[var(--g4)] font-semibold text-[var(--g)]'
+                                      : 'border-[var(--line)] bg-white'
+                                  }`}
+                                >
+                                  <span aria-hidden="true" className="mr-2">
+                                    {on ? '☑' : '☐'}
+                                  </span>
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {q.type === 'CURRENCY' && (
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <select
+                              aria-label="Budget type"
+                              value={val.budgetMode ?? 'MAX'}
+                              onChange={(e) =>
+                                updatePortalAnswer(q.id, {
+                                  budgetMode: e.target.value as ClientAnswerValue['budgetMode'],
+                                  undecided: e.target.value === 'UNDECIDED',
+                                })
+                              }
+                              className="br-input"
+                            >
+                              <option value="FIXED">Fixed budget</option>
+                              <option value="MAX">Maximum ceiling</option>
+                              <option value="RANGE">Budget range</option>
+                              <option value="UNDECIDED">Not decided</option>
+                            </select>
+                            <div className="flex gap-2">
+                              <select
+                                aria-label="Currency"
+                                value={val.currency ?? '₹'}
+                                onChange={(e) =>
+                                  updatePortalAnswer(q.id, { currency: e.target.value })
+                                }
+                                className="br-input w-20"
+                              >
+                                <option value="₹">₹</option>
+                                <option value="$">$</option>
+                                <option value="€">€</option>
+                                <option value="£">£</option>
+                              </select>
+                              <input
+                                type="number"
+                                min={0}
+                                inputMode="numeric"
+                                placeholder={val.budgetMode === 'RANGE' ? 'Min' : 'Amount'}
+                                value={val.amount ?? ''}
+                                onChange={(e) =>
+                                  updatePortalAnswer(q.id, {
+                                    amount: e.target.value ? Number(e.target.value) : undefined,
+                                    currency: val.currency ?? '₹',
+                                    budgetMode: val.budgetMode ?? 'MAX',
+                                  })
+                                }
+                                className="br-input w-full"
+                              />
+                            </div>
+                            {val.budgetMode === 'RANGE' && (
+                              <input
+                                type="number"
+                                min={0}
+                                inputMode="numeric"
+                                placeholder="Max"
+                                value={val.rangeMax ?? ''}
+                                onChange={(e) =>
+                                  updatePortalAnswer(q.id, {
+                                    rangeMax: e.target.value ? Number(e.target.value) : undefined,
+                                  })
+                                }
+                                className="br-input w-full"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        {q.type === 'DATE' && (
+                          <input
+                            type="date"
+                            aria-label={`Target date for question ${i + 1}`}
+                            value={val.date ?? ''}
+                            onChange={(e) =>
+                              updatePortalAnswer(q.id, { date: e.target.value, undecided: false })
+                            }
+                            className="br-input w-full sm:w-64"
+                          />
+                        )}
+
+                        {q.type === 'TEXT' && q.options && (
+                          <div className="flex flex-wrap gap-2">
+                            {q.options.map((opt) => {
+                              const on = val.choice === opt.value;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  aria-pressed={on}
+                                  onClick={() =>
+                                    updatePortalAnswer(q.id, {
+                                      choice: on ? undefined : opt.value,
+                                    })
+                                  }
+                                  className={`border px-3 py-1.5 text-[14px] ${
+                                    on
+                                      ? 'border-[var(--g)] bg-[var(--g4)] font-semibold text-[var(--g)]'
+                                      : 'border-[var(--line)] bg-white'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        <label className="block text-[13px] text-[var(--mute)]">
+                          {q.options ? t.orWrite : t.write}
+                          <textarea
+                            rows={2}
+                            maxLength={800}
+                            value={val.text ?? ''}
+                            onChange={(e) =>
+                              updatePortalAnswer(q.id, { text: e.target.value, undecided: false })
+                            }
+                            className="br-input mt-1 w-full"
+                          />
+                        </label>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+
+            {submitBanner && (
+              <p
+                role={submitBanner.kind === 'err' ? 'alert' : 'status'}
+                className={`border-l-2 px-4 py-3 text-[14px] font-medium ${
+                  submitBanner.kind === 'ok'
+                    ? 'border-[var(--g)] bg-[var(--g4)] text-[var(--g)]'
+                    : 'border-[var(--ink)] bg-[var(--g4)] text-[var(--ink)]'
+                }`}
+              >
+                {submitBanner.text}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-2 border-t border-[var(--ink)] pt-4 sm:flex-row">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => submitConnected(false)}
+                className="br-btn-ghost justify-center"
+              >
+                {t.saveProgress}
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => submitConnected(true)}
+                className="br-btn flex-1 justify-center"
+              >
+                {submitting ? t.submitting : t.submitAnswers}
+              </button>
+            </div>
+            <p className="text-[12px] text-[var(--mute)]">{t.connectedPrivacy}</p>
+          </div>
+        )}
+
+        {mode === 'hash' && payload && (
           <div className="br-sheet p-5 sm:p-7">
             <ol className="space-y-7">
               {payload.q.map((q, i) => {
@@ -110,7 +618,11 @@ export default function AnswerPage() {
                     </p>
                     <p className="mt-1 text-[17px] leading-snug font-semibold">{q.t}</p>
                     {q.o && q.o.length > 0 && (
-                      <div role="group" aria-label={`Choices for question ${i + 1}`} className="mt-3 flex flex-col gap-2">
+                      <div
+                        role="group"
+                        aria-label={`Choices for question ${i + 1}`}
+                        className="mt-3 flex flex-col gap-2"
+                      >
                         {q.o.map((opt) => {
                           const on = a.choice === opt;
                           return (
@@ -152,13 +664,20 @@ export default function AnswerPage() {
             <div className="mt-8 border-t border-[var(--ink)] pt-4">
               <p className="text-[13px] font-semibold">{t.preview}</p>
               {reply ? (
-                <pre className="mt-2 bg-[var(--g4)] p-3 text-[14px] whitespace-pre-wrap">{reply}</pre>
+                <pre className="mt-2 bg-[var(--g4)] p-3 text-[14px] whitespace-pre-wrap">
+                  {reply}
+                </pre>
               ) : (
                 <p className="mt-2 text-[14px] text-[var(--mute)]">{t.nothing}</p>
               )}
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 {reply ? (
-                  <a href={whatsappShareUrl(reply)} target="_blank" rel="noopener noreferrer" className="br-btn justify-center">
+                  <a
+                    href={whatsappShareUrl(reply)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="br-btn justify-center"
+                  >
                     {t.whatsapp}
                   </a>
                 ) : (
@@ -166,11 +685,20 @@ export default function AnswerPage() {
                     {t.whatsapp}
                   </span>
                 )}
-                <button type="button" onClick={copy} disabled={!reply} className="br-btn-ghost justify-center">
+                <button
+                  type="button"
+                  onClick={copy}
+                  disabled={!reply}
+                  className="br-btn-ghost justify-center"
+                >
                   {t.copy}
                 </button>
               </div>
-              <p role="status" aria-live="polite" className="mt-2 min-h-5 text-[13px] text-[var(--g)]">
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2 min-h-5 text-[13px] text-[var(--g)]"
+              >
                 {status}
               </p>
               <p className="mt-2 text-[12px] text-[var(--mute)]">{t.privacy}</p>

@@ -397,3 +397,259 @@ export type ProposalInputs = {
   freelancerName?: string;
   clientName?: string;
 };
+
+// --- BriefReady 3.0 Collaboration, Proposal Lifecycle & Intelligence Contracts ---
+
+export type CollaborationProjectStatus =
+  | 'DRAFT'
+  | 'CLARIFYING'
+  | 'READY_FOR_REVIEW'
+  | 'PROPOSAL_SENT'
+  | 'ACKNOWLEDGED'
+  | 'ARCHIVED';
+
+export type CollaborationProject = {
+  id: string;
+  ownerId: string;
+  title: string;
+  status: CollaborationProjectStatus;
+  currentRevisionId: string;
+  baselineRevisionId?: string;
+  acknowledgedProposalId?: string;
+  workspace: ProjectWorkspaceState;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type QuestionType =
+  | 'TEXT'
+  | 'SINGLE_CHOICE'
+  | 'MULTIPLE_CHOICE'
+  | 'NUMBER'
+  | 'CURRENCY'
+  | 'DATE'
+  | 'YES_NO';
+
+export type QuestionOption = {
+  id: string;
+  label: string;
+  value: string;
+};
+
+export type QuestionDependency = {
+  parentQuestionId: string;
+  equals?: string | boolean;
+  inValues?: string[];
+};
+
+export type ClarificationQuestion = {
+  id: string;
+  projectId: string;
+  revisionId: string;
+  text: string;
+  type: QuestionType;
+  required: boolean;
+  options?: QuestionOption[];
+  requirementIds: string[];
+  decisionKeys: DecisionKey[];
+  priority: 'CRITICAL' | 'HIGH' | 'NORMAL';
+  priorityRank: number;
+  dependsOn?: QuestionDependency[];
+  status: 'OPEN' | 'ANSWERED' | 'RESOLVED' | 'NEEDS_FOLLOW_UP';
+  whyItMatters?: string;
+  language: QuestionLanguage;
+  allowsUndecided?: boolean;
+};
+
+export type ShareSessionScope = 'CLARIFICATION' | 'PROPOSAL';
+
+export type ShareSession = {
+  id: string;
+  projectId: string;
+  revisionId: string;
+  scope: ShareSessionScope;
+  proposalId?: string;
+  questionIds: string[];
+  tokenHash: string;
+  status: 'ACTIVE' | 'PARTIAL' | 'COMPLETED' | 'EXPIRED' | 'REVOKED';
+  createdAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+  lastSubmittedAt?: string;
+};
+
+export type ClientAnswerValue = {
+  undecided?: boolean;
+  choice?: string;
+  choices?: string[];
+  text?: string;
+  amount?: number;
+  rangeMax?: number;
+  currency?: string;
+  budgetMode?: 'FIXED' | 'MAX' | 'RANGE' | 'UNDECIDED';
+  date?: string;
+  yesNo?: boolean;
+};
+
+export type ClientResponse = {
+  id: string;
+  submissionId: string;
+  projectId: string;
+  sessionId: string;
+  questionId: string;
+  value: string | string[] | number | boolean;
+  structuredValue?: ClientAnswerValue;
+  submittedAt: string;
+  status: 'RECEIVED' | 'PROCESSING' | 'RECONCILED' | 'NEEDS_REVIEW' | 'FAILED';
+  normalizedText?: string;
+  reconciliationNote?: string;
+};
+
+export type ProposalSnapshotItem = {
+  key: string;
+  group: 'now' | 'assumption' | 'excluded';
+  decisionKey: DecisionKey | 'other';
+  title: string;
+  quote: string | null;
+  note?: string;
+  addedByYou?: boolean;
+  amountMinorUnits: number | null;
+};
+
+export type ProposalSnapshotStatus =
+  | 'DRAFT'
+  | 'ISSUED'
+  | 'ACKNOWLEDGED'
+  | 'SUPERSEDED'
+  | 'WITHDRAWN';
+
+export type ProposalSnapshotTerm = {
+  decisionKey: DecisionKey;
+  label: string;
+  value: string;
+  quote: string | null;
+  settled: boolean;
+};
+
+export type ProposalSnapshot = {
+  id: string;
+  projectId: string;
+  revisionId: string;
+  version: number;
+  currency: string;
+  items: ProposalSnapshotItem[];
+  nowMinorUnits: number;
+  assumptionMinorUnits: number;
+  totalMinorUnits: number;
+  exclusions: string[];
+  deferredItems: string[];
+  pendingClarifications: string[];
+  acceptanceCriteria: string[];
+  terms: ProposalSnapshotTerm[];
+  budgetWarning?: string;
+  clientName?: string;
+  freelancerName?: string;
+  integrityHash: string;
+  status: ProposalSnapshotStatus;
+  createdAt: string;
+  issuedAt?: string;
+};
+
+export type ScopeAcknowledgment = {
+  id: string;
+  projectId: string;
+  proposalId: string;
+  proposalVersion: number;
+  proposalHash: string;
+  sessionId: string;
+  acknowledgedAt: string;
+  acknowledgmentText: string;
+  clientNote?: string;
+  status: 'ACKNOWLEDGED';
+};
+
+export type ScopeChangeTaxonomy =
+  | 'NEW_REQUIREMENT'
+  | 'REMOVED_REQUIREMENT'
+  | 'MODIFIED_REQUIREMENT'
+  | 'CLARIFIED_REQUIREMENT'
+  | 'CHANGED_CONSTRAINT'
+  | 'CONFLICTING_REQUIREMENT'
+  | 'DEFERRED_REQUIREMENT'
+  | 'REACTIVATED_REQUIREMENT'
+  | 'UNCHANGED';
+
+export type ScopeChangeDecisionStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'DEFERRED';
+
+export type ScopeChangeDiffItem = {
+  id: string;
+  kind: ScopeChangeTaxonomy;
+  decisionKey: DecisionKey | 'other';
+  normalizedKey: string;
+  previousSummary?: string;
+  currentSummary: string;
+  evidenceQuotes: string[];
+  affectedDecisions: DecisionKey[];
+  qualitativeImpact: string;
+  decisionStatus: ScopeChangeDecisionStatus;
+};
+
+export type RequirementDependencyRule = {
+  id: string;
+  triggerKeys: string[];
+  relatedDecisionKeys: string[];
+  condition?: string;
+  explanation: string;
+  clarificationTemplates: string[];
+  priority: 'CRITICAL' | 'HIGH' | 'NORMAL';
+};
+
+export type DiscoveredDependency = {
+  ruleId: string;
+  triggerRequirementId: string;
+  triggerStatement: string;
+  triggerQuote?: string;
+  relatedDecisionKeys: string[];
+  explanation: string;
+  suggestedQuestions: string[];
+  priority: 'CRITICAL' | 'HIGH' | 'NORMAL';
+  suppressedReason?: string;
+};
+
+export type AcceptanceCriterionKind =
+  | 'FUNCTIONAL'
+  | 'NON_FUNCTIONAL'
+  | 'SUBJECTIVE_PREFERENCE'
+  | 'CLIENT_CONFIRMED'
+  | 'PROPOSED_TEST';
+
+export type AcceptanceCriterionItem = {
+  id: string;
+  kind: AcceptanceCriterionKind;
+  statement: string;
+  quote?: string;
+  measurable: boolean;
+  adopted: boolean;
+  requiresClientConfirmation: boolean;
+};
+
+export type FeasibilityWarningCategory =
+  | 'LOGICAL_CONTRADICTION'
+  | 'ARCHITECTURAL_DEPENDENCY'
+  | 'FEASIBILITY_CONCERN'
+  | 'MISSING_TECHNICAL_DECISION'
+  | 'SECURITY_CONCERN'
+  | 'OPERATIONAL_RESPONSIBILITY';
+
+export type FeasibilityWarning = {
+  id: string;
+  category: FeasibilityWarningCategory;
+  severity: RiskSeverity;
+  requirementIds: string[];
+  sourceEvidence: string[];
+  title: string;
+  explanation: string;
+  consequence: string;
+  suggestedClarification: string;
+  resolutionCondition: string;
+};
