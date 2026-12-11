@@ -1,6 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type {
   ClarificationQuestion,
+  ClientImage,
   ClientResponse,
   CollaborationProject,
   ProjectRevision,
@@ -155,6 +156,7 @@ export class FirestoreCollabStore implements CollabStore {
       'submissions',
       'proposals',
       'acknowledgments',
+      'clientImages',
     ];
     for (const sub of subcollections) {
       const subSnap = await pRef.collection(sub).get();
@@ -352,5 +354,16 @@ export class FirestoreCollabStore implements CollabStore {
       });
       return { alreadyAcknowledged: false };
     });
+  }
+
+  async saveClientImage(image: ClientImage): Promise<void> {
+    await this.projectRef(image.projectId).collection('clientImages').doc(image.id).set(stripUndefined(image));
+  }
+
+  async listClientImages(projectId: string): Promise<ClientImage[]> {
+    const snap = await this.projectRef(projectId).collection('clientImages').get();
+    return snap.docs
+      .map((d) => d.data() as ClientImage)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }
 }

@@ -344,6 +344,11 @@ function detectContentOwner(request: string, messageId: string): Requirement[] {
     /\b(?:we|i|client)\s+(?:will|['’]ll)?\s*(?:provide|send|supply|have)\s+(?:all\s+)?(?:the\s+)?(?:copy|text|content)\s+and\s+(?:photos|images|pictures|media|assets)\b/i,
     /\b(?:we|i|client)\s+(?:will|['’]ll)?\s*(?:provide|send|supply|have)\s+(?:all\s+)?(?:the\s+)?(?:photos|images|pictures)\s+and\s+(?:text|copy|content)\b/i,
     /\b(?:we|i)\s+(?:already\s+)?have\s+all\s+(?:the\s+)?(?:text|copy|content|photos|images|assets)\b/i,
+    // Tap-to-pick answers from the client link: "Please arrange the text and photos".
+    /\bplease\s+(?:arrange|handle)\s+(?:all\s+)?(?:the\s+)?(?:text|copy|content)\s+and\s+(?:photos|images|pictures)\b(?:\s+for\s+me)?/i,
+    // Hinglish: "Text aur photos main bhejunga", "Text aur photos aap arrange kar dijiye".
+    /\b(?:text|content)\s+(?:aur|and|&)\s+(?:photos|images|pics)\s+(?:main|mai|mein|hum)\s+(?:bhejunga|bhejungi|bhej\s+dunga|bhej\s+dungi|denge|dunga|dungi)\b/i,
+    /\b(?:text|content)\s+(?:aur|and|&)\s+(?:photos|images|pics)\s+(?:aap|tum)\s+(?:arrange|bana|likh)\s*(?:kar\s+)?(?:dijiye|do|dena|lijiye)\b/i,
   ];
 
   for (const pattern of confirmedPatterns) {
@@ -728,6 +733,12 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
     /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting)\b[^.!?\n,;]*/i,
     /\b(?:hosted?\s+on|hosting\s+(?:on|with|is\s+on|at)|using|on|with)\s+(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|hostinger|hostgator|bigrock|bluehost|siteground|shopify|wix|squarespace)\b/i,
     /\bdomain\s+(?:is|at)\s+[a-z0-9.-]+\.[a-z]{2,}\b/i,
+    // Hinglish ownership, as in the client answer link: "Domain aur hosting client ke paas hai",
+    // "Domain client ke paas hai, hosting freelancer arrange karega", "dono freelancer arrange karega".
+    /\b(?:domain|hosting)(?:\s+(?:aur|and|&)\s+(?:domain|hosting))?(?:\s+dono)?\s+(?:client|freelancer|hum|humare|aap|aapke|mere|mera)\s+(?:ke\s+paas\s+(?:hai|hain)|arrange\s+(?:karega|karenge|karegi|kar\s+dega|kar\s+denge)|setup\s+(?:karega|karenge)|(?:dega|denge|lega|lenge))\b(?:[^.!?\n;]|\.(?=[a-z]))*/i,
+    // Tap-to-pick answers from the client link.
+    /\bplease\s+set\s*up\s+(?:the\s+)?(?:domain|hosting)(?:\s+(?:and|&|aur)\s+(?:the\s+)?(?:domain|hosting))?\s+for\s+me\b/i,
+    /\b(?:domain|hosting)(?:\s+(?:aur|and|&)\s+(?:domain|hosting))?\s+(?:mere|hamare|apne)\s+paas\s+(?:pehle\s+se\s+)?(?:hai|hain)\b/i,
   ];
 
   for (const pattern of confirmedPatterns) {

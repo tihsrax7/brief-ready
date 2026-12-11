@@ -384,6 +384,35 @@ export type ProjectWorkspaceState = {
   replaced?: ReplacedStatement[];
   /** The freelancer's prices and wording for the quote-ready proposal. */
   proposal?: ProposalInputs;
+  /** Freelancer's Accept / Defer / Reject on changes since the client-acknowledged proposal, by requirement id. */
+  scopeDecisions?: Record<string, 'ACCEPTED' | 'DEFERRED' | 'REJECTED'>;
+  /** Brand and inspiration the client shared on the answer page (never guessed). */
+  creative?: CreativeKit;
+  /** Links to the freelancer's own past websites, offered to the client to pick from. */
+  pastWork?: string[];
+};
+
+export type ClientImageKind = 'brand' | 'inspo';
+
+/** A small picture the client uploaded through a signed-in (cloud) answer link. */
+export type ClientImage = {
+  id: string;
+  projectId: string;
+  sessionId: string;
+  kind: ClientImageKind;
+  dataUrl: string;
+  bytes: number;
+  createdAt: string;
+};
+
+export type CreativeKit = {
+  brand?: string;
+  brandPhotosLink?: string;
+  inspoLinks: string[];
+  styles: string[];
+  palette?: string;
+  customColour?: string;
+  pastWorkLiked: string[];
 };
 
 export type ProposalExtraLine = { id: string; title: string; amount: number | null };

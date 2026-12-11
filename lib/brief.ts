@@ -1,6 +1,8 @@
+import { formatCreativeLines, isKitEmpty } from './creative';
 import { PROJECT_TEMPLATES } from './templates';
 import type {
   AmbiguityScenario,
+  CreativeKit,
   DecisionKey,
   Item,
   ProjectCategory,
@@ -51,6 +53,8 @@ export type ProfessionalBrief = Brief & {
   risks: ScopeRisk[];
   ambiguities: AmbiguityScenario[];
   clarificationQuestions: SmartQuestion[];
+  /** What the client shared about their brand and the look they like, as they wrote it. */
+  brandAndInspiration: string[];
 };
 
 export const TO_BE_CONFIRMED = 'To be confirmed';
@@ -157,6 +161,7 @@ export function buildProfessionalBrief(params: {
   ambiguities: AmbiguityScenario[];
   scopeChanges: ScopeChangeNotice[];
   questions: SmartQuestion[];
+  creative?: CreativeKit | null;
 }): ProfessionalBrief {
   const {
     requirements,
@@ -254,7 +259,11 @@ export function buildProfessionalBrief(params: {
       confirmed: false,
     }));
 
+  const brandAndInspiration =
+    params.creative && !isKitEmpty(params.creative) ? formatCreativeLines(params.creative) : [];
+
   return {
+    brandAndInspiration,
     Project: summarizeConfirmedRequirements(requirements, 'purpose', decisions.purpose),
     Pages: summarizeConfirmedRequirements(requirements, 'pages', decisions.pages),
     Features: summarizeConfirmedRequirements(requirements, 'features', decisions.features),

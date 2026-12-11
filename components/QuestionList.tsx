@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { questionsToClientMessage, questionsToText } from '@/lib/export';
+import { withoutInspoQuestions } from '@/lib/creative';
 import type { Question, QuestionLanguage, SmartQuestion } from '@/lib/types';
 
 type QuestionListProps = {
@@ -19,12 +20,14 @@ export function QuestionList({
   language = 'en',
   onLanguageChange,
 }: QuestionListProps) {
-  const [editableQuestions, setEditableQuestions] = useState<Array<Question | SmartQuestion>>(questions);
+  const [editableQuestions, setEditableQuestions] = useState<Array<Question | SmartQuestion>>(() =>
+    withoutInspoQuestions(questions),
+  );
   const [messageMode, setMessageMode] = useState<'concise' | 'detailed'>('concise');
   const [copyStatus, setCopyStatus] = useState('');
 
   useEffect(() => {
-    setEditableQuestions(questions);
+    setEditableQuestions(withoutInspoQuestions(questions));
   }, [questions]);
 
   async function copyFormattedMessage() {
@@ -69,10 +72,10 @@ export function QuestionList({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Clarification Questions ({editableQuestions.length})
+            Questions for the client ({editableQuestions.length})
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Dependency-ranked, non-accusatory questions. Resolved questions vanish automatically.
+            Most important first. You can edit or remove any question. Answered ones disappear.
           </p>
         </div>
 
@@ -104,8 +107,8 @@ export function QuestionList({
               onChange={(e) => setMessageMode(e.target.value as 'concise' | 'detailed')}
               className="min-h-9 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900"
             >
-              <option value="concise">Concise WhatsApp / Email</option>
-              <option value="detailed">Detailed (with rationale)</option>
+              <option value="concise">Short message</option>
+              <option value="detailed">With reasons</option>
             </select>
           </div>
 
@@ -125,13 +128,12 @@ export function QuestionList({
 
       {editableQuestions.length === 0 ? (
         <p className="mt-2 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
-          All applicable key decisions are confirmed — no follow-up questions needed.
+          Every decision is clear. No questions needed, but you can still send the link to ask about their brand and inspos.
         </p>
       ) : (
         <ol className="mt-2 space-y-2.5">
           {editableQuestions.map((q, idx) => {
             const inputId = `question-input-${q.id}`;
-            const smart = isSmartQuestion(q) ? q : null;
             return (
               <li key={q.id} className="rounded border border-slate-200 bg-slate-50 p-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -165,14 +167,6 @@ export function QuestionList({
                   </div>
                 </div>
 
-                {smart && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 pl-0 text-[11px] text-slate-700 sm:pl-8">
-                    <span className="rounded bg-slate-200 px-1.5 py-0.5 font-mono font-semibold text-slate-900">
-                      {smart.questionType.replace(/_/g, ' ')}
-                    </span>
-                    <span>{smart.priorityReason}</span>
-                  </div>
-                )}
               </li>
             );
           })}

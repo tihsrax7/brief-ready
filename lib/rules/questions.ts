@@ -39,27 +39,39 @@ const STYLE_WORDS = new Set([
   'minimal',
 ]);
 
+// Plain, short words a small-business owner understands on a phone screen.
 const MISSING_QUESTIONS: Record<DecisionKey, string> = {
-  deadline: 'What target date do you need the project to be live by?',
-  features: 'Which specific features or actions should the site include?',
-  pages: 'Which pages or sections do you need (for example: Home, About, Contact)?',
-  content_owner: 'Who will provide the text copy, photos, and logo?',
-  purpose: 'What is the main goal of the project and who is it for?',
-  hosting_domain:
-    'Do you already have a domain name and hosting provider, or should we set those up?',
-  budget: 'Do you have a target budget or range in mind for this project?',
-  done_criteria: 'How will we know the project is ready to sign off and launch?',
+  deadline: 'By which date do you need the website ready?',
+  features: 'What should people be able to do on the site? (For example: order, book, call you, fill a form)',
+  pages: 'Which pages do you need? (For example: Home, About, Menu, Contact)',
+  content_owner: 'Who will send the text, photos and logo?',
+  purpose: 'What is the website for, and who will use it?',
+  hosting_domain: 'Do you already have a website name (domain) and hosting, or should I set them up?',
+  budget: 'What budget do you have in mind? A rough range is fine.',
+  done_criteria: 'What should be working for you to say the website is done?',
 };
 
 const MISSING_QUESTIONS_HINGLISH: Record<DecisionKey, string> = {
-  deadline: 'Aapko project kis exact date tak live chahiye?',
-  features: 'Site mein kaun-kaun se specific features chahiye?',
-  pages: 'Kaunse pages chahiye (jaise Home, About, Contact)?',
-  content_owner: 'Text content, photos aur logo kaun provide karega?',
-  purpose: 'Project ka main goal aur target audience kya hai?',
-  hosting_domain: 'Kya aapke paas domain aur hosting pehle se hai ya hume setup karna hoga?',
-  budget: 'Is project ke liye aapka target budget aur currency kya hai?',
-  done_criteria: 'Launch aur final sign-off ke liye kaunse checks zaroori honge?',
+  deadline: 'Website kis date tak ready chahiye?',
+  features: 'Site pe log kya kar paayenge? (Jaise order, booking, call, form)',
+  pages: 'Kaunse pages chahiye? (Jaise Home, About, Menu, Contact)',
+  content_owner: 'Text, photos aur logo kaun bhejega?',
+  purpose: 'Website kis kaam ke liye hai, aur kaun use karega?',
+  hosting_domain: 'Website ka naam (domain) aur hosting aapke paas hai, ya main setup karun?',
+  budget: 'Budget kitna socha hai? Rough range bhi chalega.',
+  done_criteria: 'Kya kya chalne pe aap bolenge ki website done hai?',
+};
+
+/** Tap-to-pick answers for the questions that have a few common answers. */
+const MISSING_OPTIONS: Partial<Record<DecisionKey, { en: string[]; hinglish: string[] }>> = {
+  hosting_domain: {
+    en: ['I already have a domain and hosting', 'Please set up the domain and hosting for me', 'Not sure'],
+    hinglish: ['Domain aur hosting mere paas hai', 'Domain aur hosting aap setup kar dijiye', 'Pata nahi'],
+  },
+  content_owner: {
+    en: ['I will send the text and photos', 'Please arrange the text and photos', 'Some of each'],
+    hinglish: ['Text aur photos main bhejunga', 'Text aur photos aap arrange kar dijiye', 'Thoda thoda dono'],
+  },
 };
 
 function buildUnclearQuestion(
@@ -71,41 +83,41 @@ function buildUnclearQuestion(
   if (language === 'hinglish') {
     switch (decision) {
       case 'deadline':
-        return `Aapne ${quoted} likha hai. Exact kis calendar date tak live chahiye?`;
+        return `Aapne ${quoted} likha. Kis date tak chahiye?`;
       case 'features':
-        return `Aapne ${quoted} likha hai. Kya aap bata sakte hain ye kaise kaam karna chahiye (WhatsApp, inquiry form, ya online payment)?`;
+        return `Aapne ${quoted} likha. Ye kaise chalega? (Jaise form, WhatsApp, ya online payment)`;
       case 'pages':
-        return `Aapne ${quoted} likha hai. Kaunse exact pages include karne hain?`;
+        return `Aapne ${quoted} likha. Site pe kaunse pages chahiye?`;
       case 'content_owner':
-        return `Aapne ${quoted} likha hai. Photos aur written text kab aur kaun bhejega?`;
+        return `Aapne ${quoted} likha. Text aur photos kaun bhejega, aur kab tak?`;
       case 'purpose':
-        return `Aapne ${quoted} likha hai. Main goal aur audience thoda clear kar sakte hain?`;
+        return `Aapne ${quoted} likha. Main goal kya hai, aur site kiske liye hai?`;
       case 'hosting_domain':
-        return `Aapne ${quoted} likha hai. Domain aur hosting aapke account mein rahegi ya hume arrange karni hai?`;
+        return `Aapne ${quoted} likha. Domain aur hosting aapke paas hai, ya main setup karun?`;
       case 'budget':
-        return `Aapne ${quoted} likha hai. Aapka comfortable budget range aur currency kya hai?`;
+        return `Aapne ${quoted} likha. Kitna budget range theek rahega?`;
       case 'done_criteria':
-        return `Aapne ${quoted} likha hai. Kaunse final checks ke baad project complete maana jayega?`;
+        return `Aapne ${quoted} likha. Kya kya chalne pe website done maanenge?`;
     }
   }
 
   switch (decision) {
     case 'deadline':
-      return `You mentioned ${quoted}. What exact date do you need the site live by?`;
+      return `You said ${quoted}. Which date do you need it by?`;
     case 'features':
-      return `You mentioned ${quoted}. Could you share how that should work (for example, form, checkout, or specific details)?`;
+      return `You said ${quoted}. How should that work? (For example: a form, WhatsApp, or online payment)`;
     case 'pages':
-      return `You mentioned ${quoted}. Which exact pages or sections should be included?`;
+      return `You said ${quoted}. Which pages should the site have?`;
     case 'content_owner':
-      return `You mentioned ${quoted}. When will those assets be ready, and who will provide the written copy?`;
+      return `You said ${quoted}. Who will send the text and photos, and by when?`;
     case 'purpose':
-      return `You mentioned ${quoted}. Could you share a bit more about the main goal and target audience?`;
+      return `You said ${quoted}. What is the main goal, and who is it for?`;
     case 'hosting_domain':
-      return `You mentioned ${quoted}. Do you already own the domain and hosting account, or do you need help setting them up?`;
+      return `You said ${quoted}. Do you already own the domain and hosting, or should I set them up?`;
     case 'budget':
-      return `You mentioned ${quoted}. Do you have an approximate budget range you are comfortable with?`;
+      return `You said ${quoted}. What budget range works for you?`;
     case 'done_criteria':
-      return `You mentioned ${quoted}. What specific checks or approvals will mark the project complete?`;
+      return `You said ${quoted}. What should be working for you to say it is done?`;
   }
 }
 
@@ -145,7 +157,7 @@ export function buildQuestions(
         questions.push({
           id: 'q-style-reference',
           decision: 'purpose',
-          text: `You mentioned “${styleWord}”. Can you share 1 or 2 example websites whose look and feel you like?`,
+          text: `You said “${styleWord}”. Can you share 1 or 2 websites you like the look of?`,
           priority,
         });
         priority += 1;
@@ -223,19 +235,19 @@ function conflictQuestion(conflict: RequirementConflict, decKey: DecisionKey): s
   const b = conflict.incomingRequirement.evidence[0]?.quote ?? conflict.incomingRequirement.statement;
   switch (conflict.type) {
     case 'SCOPE_REDUCTION':
-      return `Earlier you mentioned “${a}”, and now you said you don't need it. Should we take it out of the project?`;
+      return `Earlier you said “${a}”, and now you don't need it. Should I take it out?`;
     case 'INCLUSION_VS_EXCLUSION': {
       const wanted = conflict.previousRequirement.intent === 'EXCLUDE' ? b : a;
-      return `You mentioned “${wanted}” but also said you don't need it. Should it be part of this project?`;
+      return `You said “${wanted}”, but also that you don't need it. Do you want it or not?`;
     }
     case 'BUDGET_CONTRADICTION':
-      return `You mentioned two budgets: “${a}” and “${b}”. Which one should we plan the quote around?`;
+      return `You gave two budgets: “${a}” and “${b}”. Which one should I use?`;
     case 'DATE_CONTRADICTION':
-      return `You mentioned two dates: “${a}” and “${b}”. Which one is the final deadline?`;
+      return `You gave two dates: “${a}” and “${b}”. Which one is final?`;
     case 'NUMERIC_CONTRADICTION':
-      return `You mentioned “${a}” and “${b}”. How many pages or sections do you need in total?`;
+      return `You said “${a}” and “${b}”. How many pages do you need in total?`;
     default:
-      return `We saw two different notes on ${decKey.replace('_', ' ')}: “${a}” and “${b}”. Which one should we follow?`;
+      return `You said two different things about ${decKey.replace('_', ' ')}: “${a}” and “${b}”. Which one is right?`;
   }
 }
 
@@ -264,17 +276,17 @@ function deadlineQuestion(quote: string, sentence: string | null, language: Ques
   if (!day && !hasDate) return null;
   if (cond) {
     return language === 'hinglish'
-      ? `Aapne “${quote}” likha hai, lekin ye “${cond}” pe depend karta hai. Kya ye date fixed hai? Agar wo late hua, to launch aage karein ya jo ready hai usse live karein?`
-      : `You mentioned “${quote}”, but it depends on “${cond}”. Is that date fixed? If that is late, should we move the launch or go live with what is ready?`;
+      ? `Aapne “${quote}” likha, par ye “${cond}” pe depend karta hai. Date pakki hai? Agar late hua, to launch aage karein ya jo ready hai wo live karein?`
+      : `You said “${quote}”, but it depends on “${cond}”. Is the date fixed? If that is late, should we launch later or go live with what is ready?`;
   }
   if (day) {
     return language === 'hinglish'
-      ? `Aapne “${quote}” likha hai. Kaunsa ${day} (date bata dijiye), aur kya ye pakki deadline hai ya thoda aage ho sakta hai?`
-      : `You mentioned “${quote}”. Which ${day} do you mean (the date), and is it a hard deadline or a target that can move?`;
+      ? `Aapne “${quote}” likha. Kaunsa ${day} (date bata dijiye)? Pakka hai ya aage ho sakta hai?`
+      : `You said “${quote}”. Which ${day} (the date)? Is it fixed, or can it move?`;
   }
   return language === 'hinglish'
-    ? `Aapne “${quote}” likha hai. Kya ye pakki launch date hai, ya thoda aage ho sakti hai?`
-    : `You mentioned “${quote}”. Is that a fixed launch date, or a target that can move?`;
+    ? `Aapne “${quote}” likha. Ye date pakki hai, ya aage ho sakti hai?`
+    : `You said “${quote}”. Is that date fixed, or can it move?`;
 }
 
 const DESIGN_REFERENCE =
@@ -342,8 +354,8 @@ export function buildSmartQuestions(params: {
       decision: 'features',
       text:
         language === 'hinglish'
-          ? `Baseline set hone ke baad yeh naye items aaye hain (${scopeChanges.map((s) => s.quote).join(', ')}). Kya hum budget aur timeline update karein ya inhe Phase 2 mein rakhein?`
-          : `After our initial scope baseline, you asked to add ${scopeChanges.map((s) => `“${s.quote}”`).join(' and ')}. Should we include these with an updated timeline and budget, or keep them for Phase 2?`,
+          ? `Aapne naya kaam add kiya: ${scopeChanges.map((s) => s.quote).join(', ')}. Ise abhi add karein (price aur date badlegi), ya baad mein (Phase 2)?`
+          : `You added ${scopeChanges.map((s) => `“${s.quote}”`).join(' and ')}. Add it now (price and date will change), or keep it for later?`,
       priority,
       questionType: 'SCOPE_CHANGE_CONFIRMATION',
       priorityReason: 'Clarifies post-baseline scope expansion and downstream impact on budget/deadline.',
@@ -396,8 +408,8 @@ export function buildSmartQuestions(params: {
         decision: 'features',
         text:
           language === 'hinglish'
-            ? `Aapko launch pe checkout chahiye, lekin “${later}” bhi likha hai. Launch pe customers pay kaise karenge: cash ya UPI on delivery, ya sirf order request bhejenge?`
-            : `You need checkout at launch, but also said “${later}”. At launch, how should customers pay: cash or UPI on delivery, or just send an order request?`,
+            ? `Launch pe checkout chahiye, par aapne “${later}” bhi likha. Launch pe customers pay kaise karenge?`
+            : `You need checkout at launch, but also said “${later}”. At launch, how should customers pay?`,
         priority,
         questionType: 'MULTIPLE_CHOICE',
         priorityReason: 'Checkout without online payment changes the build and the price.',
@@ -419,8 +431,8 @@ export function buildSmartQuestions(params: {
         decision: 'features',
         text:
           language === 'hinglish'
-            ? `Aapne “${cq}” likha hai. Nayi site pe kya yahi chalega, ya customers site pe order form bhejenge ya online pay karenge?`
-            : `You mentioned “${cq}”. Should the new site keep this as it is, or should customers order through the site (order form or online payment)?`,
+            ? `Aapne “${cq}” likha. Nayi site pe yahi chalega, ya log site pe hi order karenge?`
+            : `You said “${cq}”. On the new site, should this stay the same, or should people order on the site?`,
         priority,
         questionType: 'MULTIPLE_CHOICE',
         priorityReason: 'Keeping today’s setup or replacing it is the biggest scope and price swing.',
@@ -446,8 +458,8 @@ export function buildSmartQuestions(params: {
         decision: 'features',
         text:
           language === 'hinglish'
-            ? `Aapne dusri site ke ${names} ka zikr kiya. Kya ye aapki site pe abhi chahiye, baad mein, ya nahi chahiye?`
-            : `You mentioned ${names} on another site. Do you want these on your site now, later, or not at all?`,
+            ? `Aapne dusri site ke ${names} ka zikr kiya. Ye aapki site pe abhi chahiye, baad mein, ya nahi?`
+            : `You mentioned ${names} on another site. Do you want this on your site now, later, or not at all?`,
         priority,
         questionType: 'MULTIPLE_CHOICE',
         priorityReason: 'Stops features seen elsewhere from creeping into the quote unasked.',
@@ -474,8 +486,8 @@ export function buildSmartQuestions(params: {
         decision: 'features',
         text:
           language === 'hinglish'
-            ? `Aapne “${qQuote}” likha hai. Kya customers website pe direct online pay karenge, order inquiry form bhejenge, ya WhatsApp pe order karenge?`
-            : `You mentioned “${qQuote}”. Should customers pay directly on the website, submit an order request form, or place orders via WhatsApp?`,
+            ? `Aapne “${qQuote}” likha. Customers order kaise karenge?`
+            : `You said “${qQuote}”. How should customers order?`,
         priority,
         questionType: 'MULTIPLE_CHOICE',
         priorityReason:
@@ -534,8 +546,8 @@ export function buildSmartQuestions(params: {
       decision,
       text: phaseQuote
         ? language === 'hinglish'
-          ? `Aapne “${phaseQuote}” likha hai. Phase 1 mein kaunse features chahiye, aur kya baad mein aa sakta hai?`
-          : `You mentioned “${phaseQuote}”. Which features should phase 1 include, and what can come later?`
+          ? `Aapne “${phaseQuote}” likha. Phase 1 mein kya chahiye, aur kya baad mein aa sakta hai?`
+          : `You said “${phaseQuote}”. What should phase 1 include, and what can wait?`
         : language === 'hinglish'
           ? MISSING_QUESTIONS_HINGLISH[decision]
           : MISSING_QUESTIONS[decision],
@@ -544,6 +556,9 @@ export function buildSmartQuestions(params: {
       priorityReason: `Collects missing ${decision.replace('_', ' ')} decision.`,
       linkedRequirementIds: decReqs.map((r) => r.id),
       resolvesRiskIds: matchingRiskIds,
+      ...(!phaseQuote && MISSING_OPTIONS[decision]
+        ? { options: MISSING_OPTIONS[decision]![language === 'hinglish' ? 'hinglish' : 'en'] }
+        : {}),
       language,
     });
     priority += 1;
@@ -557,8 +572,8 @@ export function buildSmartQuestions(params: {
       decision: 'purpose',
       text:
         language === 'hinglish'
-          ? `Aapne “${reference.trim()}” likha hai. Us site ka link share kar sakte hain, aur uska kaunsa part (colours, layout, photos) aapko pasand hai?`
-          : `You mentioned “${reference.trim()}”. Can you share the link, and say which parts of the look (colours, layout, photos) you like?`,
+          ? `Aapne “${reference.trim()}” likha. Us site ka link share karenge, aur usme kya pasand hai?`
+          : `You said “${reference.trim()}”. Can you share the link, and what you like about it?`,
       priority,
       questionType: 'OPEN_CLARIFICATION',
       priorityReason: 'Turns a design reference into something the freelancer can price and build.',
@@ -577,8 +592,8 @@ export function buildSmartQuestions(params: {
       decision: 'purpose',
       text:
         language === 'hinglish'
-          ? `Aapne “${styleHit.word}” likha hai. Kya aap 1-2 reference websites share kar sakte hain jinka look aapko pasand ho?`
-          : `You mentioned “${styleHit.word}”. Can you share 1 or 2 example websites whose look and feel you like?`,
+          ? `Aapne “${styleHit.word}” likha. 1-2 websites share karenge jinka look aapko pasand hai?`
+          : `You said “${styleHit.word}”. Can you share 1 or 2 websites you like the look of?`,
       priority,
       questionType: 'OPEN_CLARIFICATION',
       priorityReason: 'Translates subjective visual preference into concrete reference examples.',
@@ -604,8 +619,8 @@ export function questionsToClientMessage(
 
   const intro =
     language === 'hinglish'
-      ? `Project details share karne ke liye shukriya! Scope aur timeline final karne se pehle kya aap yeh ${questions.length} points clear kar sakte hain?`
-      : `Thanks for sharing the project details! Before I finalize the scope and timeline, could you clarify these ${questions.length} points?`;
+      ? `Details ke liye shukriya! Quote bhejne se pehle bas ${questions.length} chhote sawaal:`
+      : `Thanks for the details! Before I send the quote, just ${questions.length} quick questions:`;
 
   const body = questions
     .map((q, idx) => {

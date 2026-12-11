@@ -437,9 +437,9 @@ export function ProposalView({
 
       {acceptanceItems.length > 0 && (
         <div className="mt-7 border-t border-[var(--line)] pt-5">
-          <h3 className="serif text-[22px] font-semibold">Acceptance Criteria</h3>
+          <h3 className="serif text-[22px] font-semibold">When is it done?</h3>
           <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">
-            Client-confirmed checks are marked automatically; proposed tests require your adoption and client confirmation.
+            Checks the client already agreed to are ticked. Tick a suggested check to add it to the quote.
           </p>
           <ul className="mt-3 space-y-2 text-[13.5px]">
             {acceptanceItems.map((item) => {
@@ -457,8 +457,8 @@ export function ProposalView({
                     className="mt-1 h-4 w-4 accent-[var(--g)]"
                   />
                   <label htmlFor={`prop-ac-${item.id}`}>
-                    <span className="mr-1.5 border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10.5px]">
-                      {item.kind}
+                    <span className="mr-1.5 border border-[var(--line)] px-1.5 py-0.5 text-[10.5px] tracking-[0.06em] text-[var(--mute)] uppercase">
+                      {/CONFIRM/i.test(item.kind) ? 'Client said' : /PROPOSED/i.test(item.kind) ? 'Suggested' : 'Needs a clear check'}
                     </span>
                     {item.statement}
                   </label>
@@ -474,10 +474,10 @@ export function ProposalView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="serif text-[22px] font-semibold">
-                Proposal Versions & Client Scope Acknowledgment
+                Send the quote for the client to approve
               </h3>
               <p className="text-[12.5px] text-[var(--mute)]">
-                Issuing a proposal creates an immutable SHA-256 verified snapshot linked to the current revision.
+                Each quote you send is locked and dated, so you and the client always see the same version.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

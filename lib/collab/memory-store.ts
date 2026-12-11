@@ -1,5 +1,6 @@
 import type {
   ClarificationQuestion,
+  ClientImage,
   ClientResponse,
   CollaborationProject,
   ProjectRevision,
@@ -22,6 +23,7 @@ export class MemoryCollabStore implements CollabStore {
   private submissions = new Map<string, Set<string>>();
   private proposals = new Map<string, ProposalSnapshot[]>();
   private acknowledgments = new Map<string, ScopeAcknowledgment[]>();
+  private images = new Map<string, ClientImage[]>();
 
   async listProjectsByOwner(ownerId: string): Promise<CollaborationProject[]> {
     return [...this.projects.values()]
@@ -103,6 +105,7 @@ export class MemoryCollabStore implements CollabStore {
     this.submissions.delete(projectId);
     this.proposals.delete(projectId);
     this.acknowledgments.delete(projectId);
+    this.images.delete(projectId);
     for (const [sid, session] of this.sessions.entries()) {
       if (session.projectId === projectId) {
         this.sessions.delete(sid);
@@ -263,5 +266,14 @@ export class MemoryCollabStore implements CollabStore {
       });
     }
     return { alreadyAcknowledged: false };
+  }
+
+  async saveClientImage(image: ClientImage): Promise<void> {
+    const list = this.images.get(image.projectId) ?? [];
+    this.images.set(image.projectId, [...list, structuredClone(image)]);
+  }
+
+  async listClientImages(projectId: string): Promise<ClientImage[]> {
+    return structuredClone(this.images.get(projectId) ?? []);
   }
 }

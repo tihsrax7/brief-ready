@@ -108,9 +108,9 @@ export function CollabBar({
           workspace,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setMsg(data.error ?? 'Could not enable cloud collaboration.');
+      const data = await res.json().catch(() => ({}) as { error?: string; project?: { id: string } });
+      if (!res.ok || !data.project) {
+        setMsg(data.error ?? 'Cloud sync is not working right now. Your work is still saved in this browser.');
         return;
       }
       onEnableConnected(data.project.id);
@@ -183,20 +183,25 @@ export function CollabBar({
           <p className="font-semibold text-[var(--ink)]">
             {connectedProjectId ? (
               <>
-                Mode: <span className="text-[var(--g)]">Connected Collaboration</span> (
-                {connectedStatus ?? 'ACTIVE'})
+                <span className="text-[var(--g)]">Cloud sync is on</span>
+                <span className="sr-only"> ({connectedStatus ?? 'ACTIVE'})</span>
               </>
             ) : (
               <>
-                Mode: <span>Local Browser Only</span>
+                <span>Saved in this browser only</span>
               </>
             )}
           </p>
           <p className="text-[12px] text-[var(--mute)]">
             {connectedProjectId
               ? `Synced under ${userEmail ?? 'signed-in account'}${lastSyncedAt ? ` · last checked ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}`
-              : 'Nothing is stored on a server unless you explicitly sign in and enable Connected Mode.'}
+              : 'Optional: sign in to keep briefs across devices and let clients send pictures.'}
           </p>
+          {clientConfigured && !uid && (
+            <p className="text-[12px] text-[var(--g)]">
+              Demo: press <strong>Try as guest</strong> to sign in instantly. No email or password needed.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -240,7 +245,7 @@ export function CollabBar({
                 }}
                 className="br-btn-ghost px-3 py-1.5 text-[12px]"
               >
-                Quick owner session
+                Try as guest (no sign-up)
               </button>
               <button
                 type="button"
