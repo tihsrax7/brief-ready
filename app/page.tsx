@@ -512,6 +512,11 @@ export default function HomePage() {
   const projectTitle = purposeReq ? projectTitleFrom(purposeReq.statement) : 'Your project';
 
   function startNewRequest() {
+    // A new request starts from an empty message box, so old text can't mix into the next check.
+    setRequestInput('');
+    setReplyInput('');
+    setActiveTab('overview');
+    setShowMoreTabs(false);
     setWorkspace(null);
     setConnectedProjectId(null);
     setConnectedStatus(null);
