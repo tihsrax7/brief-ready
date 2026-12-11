@@ -13,7 +13,7 @@ import { RiskPanel } from '@/components/RiskPanel';
 import { TrustInspector } from '@/components/TrustInspector';
 import { ProposalView } from '@/components/ProposalView';
 import { AnswerLinkPanel } from '@/components/AnswerLinkPanel';
-import { cleanTitle } from '@/lib/proposal';
+import { projectTitleFrom } from '@/lib/proposal';
 import {
   ClarityGauge,
   DECISION_ORDER,
@@ -362,7 +362,7 @@ export default function HomePage() {
   const isOverview = activeTab === 'overview';
   const purposeReq = workspace?.requirements.find((r) => r.decisionKey === 'purpose' && r.status !== 'MISSING');
   const moreVisible = showMoreTabs || MORE_TABS.some((t) => t.id === activeTab);
-  const projectTitle = purposeReq ? cleanTitle(purposeReq.statement) : 'Your project';
+  const projectTitle = purposeReq ? projectTitleFrom(purposeReq.statement) : 'Your project';
 
   function startNewRequest() {
     setWorkspace(null);
@@ -747,7 +747,7 @@ export default function HomePage() {
                   <AnswerLinkPanel
                     questions={workspace.questions}
                     language={workspace.questionLanguage}
-                    projectTitle={projectTitle}
+                    projectTitle={projectTitle === 'Your project' ? '' : projectTitle}
                     {...(workspace.proposal?.freelancerName
                       ? { freelancerName: workspace.proposal.freelancerName }
                       : {})}

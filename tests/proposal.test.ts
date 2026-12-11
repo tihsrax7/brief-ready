@@ -107,3 +107,22 @@ describe('quote-ready proposal', () => {
     expect(cleanTitle('Deferred to a later phase: Payments')).toBe('Payments');
   });
 });
+
+describe('full-check fixes (11 Dec)', () => {
+  it('makes a short project name for the proposal and the client link', async () => {
+    const { projectTitleFrom } = await import('../lib/proposal');
+    expect(projectTitleFrom('Project purpose: need a cafe website')).toBe('Cafe website');
+    expect(projectTitleFrom('Project purpose: ek gym ki website chahiye')).toBe('Gym ki website');
+    expect(projectTitleFrom('Project purpose: Bakery ki site chahiye')).toBe('Bakery ki site');
+    expect(projectTitleFrom('Project purpose: We are looking for a portfolio site.')).toBe('Portfolio site');
+    expect(projectTitleFrom('Project purpose: Need a site')).toBe('Your project');
+  });
+
+  it('reads a messy Hinglish message: "15-20k tk" is one range, "photos hm dedenge" means the client sends photos', () => {
+    const ws = start('hii bhaiya mko ek gym ki websit chiye.. 4-5 page, budget 15-20k tk, kl tk ho jaygi kya?? photos hm dedenge');
+    const budgets = ws.requirements.filter((r) => r.decisionKey === 'budget');
+    expect(budgets).toHaveLength(1);
+    expect(budgets[0]!.statement).toMatch(/15-20k/);
+    expect(ws.decisions.content_owner).toBe('CONFIRMED');
+  });
+});

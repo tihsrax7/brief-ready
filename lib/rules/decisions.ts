@@ -570,6 +570,12 @@ export function findBudgetMentions(request: string): BudgetHit[] {
   };
 
   const patterns: Array<{ re: RegExp; kind: BudgetHit['kind']; needsBudgetWord?: boolean }> = [
+    // Range first, so "15-20k tak" stays one range instead of "20k tak" plus a stray "15".
+    // Range: "25-30k", "₹10,000 to ₹15,000", "Budget 25 - 30 thousand"
+    {
+      re: new RegExp(`${MONEY_AMOUNT}\\s*(?:-|–|—|to)\\s*${MONEY_AMOUNT}`, 'gi'),
+      kind: 'range',
+    },
     // Max bound: "max 15k", "budget max 15k", "can't go above 15k", "not more than ₹10,000", "15k tak", "under $500"
     {
       re: new RegExp(
@@ -577,11 +583,6 @@ export function findBudgetMentions(request: string): BudgetHit[] {
         'gi',
       ),
       kind: 'max',
-    },
-    // Range: "25-30k", "₹10,000 to ₹15,000", "Budget 25 - 30 thousand"
-    {
-      re: new RegExp(`${MONEY_AMOUNT}\\s*(?:-|–|—|to)\\s*${MONEY_AMOUNT}`, 'gi'),
-      kind: 'range',
     },
     // Approximate: "around 15k", "20k ke aas paas", "lagbhag 1 lakh"
     {

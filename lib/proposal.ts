@@ -315,3 +315,17 @@ export function proposalToText(proposal: Proposal, inputs: ProposalInputs, proje
   }
   return out.join('\n');
 }
+
+/** Short project name for headings: "need a cafe website" -> "Cafe website", "ek gym ki website chahiye" -> "Gym ki website". */
+export function projectTitleFrom(statement: string): string {
+  const base = cleanTitle(statement)
+    .replace(/^(?:hi+|hello|hey)[\s,.!]*/i, '')
+    .replace(/^(?:(?:we|i)\s+)?(?:(?:really\s+)?(?:need|want|require|would\s+like)|(?:are|am)\s+looking\s+for|looking\s+for)\s+/i, '')
+    .replace(/^(?:a|an|the|ek|mujhe|hume|humein)\s+/i, '')
+    .replace(/\s+(?:chahiye|chaiye|chahie|banani\s+hai|banwani\s+hai|banwana\s+hai|banana\s+hai|bana\s+do|bana\s+de)\s*$/i, '')
+    .replace(/[\s.!?,]+$/, '')
+    .trim();
+  // "Need a site like Zomato" leaves only "site": too generic to name the project.
+  if (!base || /^(?:a\s+)?(?:new\s+)?(?:web\s*site|site|app|page|landing\s+page|project)$/i.test(base)) return 'Your project';
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}

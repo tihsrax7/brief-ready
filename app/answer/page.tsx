@@ -13,7 +13,7 @@ import {
 const TEXT = {
   en: {
     intro: (who: string, project?: string) =>
-      `${who} has a few quick questions${project ? ` about ${project}` : ''} before sending you a quote.`,
+      `${who} has a few quick questions${project ? ` about your ${project.charAt(0).toLowerCase()}${project.slice(1)}` : ''} before sending you a quote.`,
     someone: 'Your freelancer',
     orWrite: 'Or write your own answer',
     write: 'Your answer',
