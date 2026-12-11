@@ -733,6 +733,9 @@ function detectHostingDomain(request: string, messageId: string): Requirement[] 
     /\b(?:already\s+have|we\s+own|bought|registered)\s+(?:a\s+|the\s+|our\s+)?(?:domain|hosting)\b[^.!?\n,;]*/i,
     /\b(?:hosted?\s+on|hosting\s+(?:on|with|is\s+on|at)|using|on|with)\s+(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|hostinger|hostgator|bigrock|bluehost|siteground|shopify|wix|squarespace)\b/i,
     /\bdomain\s+(?:is|at)\s+[a-z0-9.-]+\.[a-z]{2,}\b/i,
+    // Hinglish ownership, as in the client answer link: "Domain aur hosting client ke paas hai",
+    // "Domain client ke paas hai, hosting freelancer arrange karega", "dono freelancer arrange karega".
+    /\b(?:domain|hosting)(?:\s+(?:aur|and|&)\s+(?:domain|hosting))?(?:\s+dono)?\s+(?:client|freelancer|hum|humare|aap|aapke|mere|mera)\s+(?:ke\s+paas\s+(?:hai|hain)|arrange\s+(?:karega|karenge|karegi|kar\s+dega|kar\s+denge)|setup\s+(?:karega|karenge)|(?:dega|denge|lega|lenge))\b(?:[^.!?\n;]|\.(?=[a-z]))*/i,
     // Tap-to-pick answers from the client link.
     /\bplease\s+set\s*up\s+(?:the\s+)?(?:domain|hosting)(?:\s+(?:and|&|aur)\s+(?:the\s+)?(?:domain|hosting))?\s+for\s+me\b/i,
     /\b(?:domain|hosting)(?:\s+(?:aur|and|&)\s+(?:domain|hosting))?\s+(?:mere|hamare|apne)\s+paas\s+(?:pehle\s+se\s+)?(?:hai|hain)\b/i,

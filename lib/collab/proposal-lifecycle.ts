@@ -234,7 +234,11 @@ export function compareScopeAgainstProposal(
     if (!snapMatch) {
       if (req.decisionKey === 'budget' || req.decisionKey === 'deadline') {
         const prevTerm = proposal.terms.find((t) => t.decisionKey === req.decisionKey);
-        if (prevTerm && prevTerm.value !== title) {
+        // Same client words as in the proposal: only the wording of the label changed, not the constraint.
+        const sameWords =
+          prevTerm?.quote != null &&
+          quotes.some((q) => q.trim().toLowerCase() === prevTerm.quote!.trim().toLowerCase());
+        if (prevTerm && prevTerm.value !== title && !sameWords) {
           const impact = qualitativeImpactFor(req.decisionKey, 'CHANGED_CONSTRAINT');
           diffs.push({
             id: `diff-${req.id}`,
@@ -268,7 +272,8 @@ export function compareScopeAgainstProposal(
           evidenceQuotes: quotes,
           affectedDecisions: impact.affectedDecisions,
           qualitativeImpact: impact.impact,
-          decisionStatus: req.introducedAfterBaseline ? 'PENDING' : 'ACCEPTED',
+          // Anything new since the client acknowledged the proposal needs the freelancer's call.
+          decisionStatus: 'PENDING',
         });
       }
       continue;
@@ -327,5 +332,10 @@ export function compareScopeAgainstProposal(
     }
   }
 
-  return diffs;
+  // Apply the freelancer's saved Accept / Defer / Reject choices.
+  const decided = workspace.scopeDecisions ?? {};
+  return diffs.map((d) => {
+    const choice = decided[d.id.replace(/^diff-/, '')];
+    return choice ? { ...d, decisionStatus: choice } : d;
+  });
 }

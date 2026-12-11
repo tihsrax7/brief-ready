@@ -384,6 +384,8 @@ export type ProjectWorkspaceState = {
   replaced?: ReplacedStatement[];
   /** The freelancer's prices and wording for the quote-ready proposal. */
   proposal?: ProposalInputs;
+  /** Freelancer's Accept / Defer / Reject on changes since the client-acknowledged proposal, by requirement id. */
+  scopeDecisions?: Record<string, 'ACCEPTED' | 'DEFERRED' | 'REJECTED'>;
   /** Brand and inspiration the client shared on the answer page (never guessed). */
   creative?: CreativeKit;
   /** Links to the freelancer's own past websites, offered to the client to pick from. */

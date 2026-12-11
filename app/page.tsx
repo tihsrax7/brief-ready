@@ -135,6 +135,7 @@ export default function HomePage() {
   const [clientImages, setClientImages] = useState<ClientImage[]>([]);
   const loadedFromStorage = useRef(false);
   const prevResponseCountRef = useRef(0);
+  const lastSyncedVersionRef = useRef<string | null>(null);
 
   // Bring back the last brief after a refresh or a closed tab (kept in this browser only).
   useEffect(() => {
@@ -176,8 +177,21 @@ export default function HomePage() {
         );
       }
       prevResponseCountRef.current = nextResponses.length;
-      setWorkspace(incomingWorkspace);
-      setRequestInput(incomingWorkspace.messages[0]?.text ?? '');
+      // Only take the server copy when it actually changed, so the 8-second check does not
+      // wipe what the freelancer is typing (prices, notes). Proposal prices stay in this browser.
+      const version = `${bundle.project.id}:${bundle.project.currentRevisionId}:${bundle.project.updatedAt}`;
+      if (version !== lastSyncedVersionRef.current) {
+        const sameProject =
+          lastSyncedVersionRef.current === null ||
+          lastSyncedVersionRef.current.startsWith(`${bundle.project.id}:`);
+        lastSyncedVersionRef.current = version;
+        setWorkspace((prev) =>
+          sameProject && prev?.proposal && !incomingWorkspace.proposal
+            ? { ...incomingWorkspace, proposal: prev.proposal }
+            : incomingWorkspace,
+        );
+        setRequestInput(incomingWorkspace.messages[0]?.text ?? '');
+      }
       setConnectedStatus(bundle.project.status as CollaborationProjectStatus);
       setConnectedQuestions((bundle.questions ?? []) as ClarificationQuestion[]);
       setShareSessions((bundle.sessions ?? []) as ShareSession[]);
