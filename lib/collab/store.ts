@@ -1,5 +1,6 @@
 import type {
   ClarificationQuestion,
+  ClientImage,
   ClientResponse,
   CollaborationProject,
   ProjectRevision,
@@ -78,4 +79,8 @@ export interface CollabStore {
     sessionId: string;
     updatedAt: string;
   }): Promise<{ alreadyAcknowledged: boolean }>;
+
+  /** Small pictures the client shared (brand photos and inspos), one document each. */
+  saveClientImage(image: ClientImage): Promise<void>;
+  listClientImages(projectId: string): Promise<ClientImage[]>;
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { DecisionKey, QuestionLanguage, SmartQuestion } from './types';
+import { formatCreativeLines, MAX_PAST_WORK, cleanLinks } from './creative';
+import type { CreativeKit, DecisionKey, QuestionLanguage, SmartQuestion } from './types';
 
 /**
  * Client answer link. The questions travel inside the link itself (after "#", which
@@ -26,6 +27,8 @@ const PayloadSchema = z.object({
   l: z.enum(['en', 'hinglish']),
   p: z.string().max(120).optional(),
   f: z.string().max(80).optional(),
+  /** The freelancer's past websites the client can tap ("Your work I like"). */
+  w: z.array(z.string().max(300)).max(MAX_PAST_WORK).optional(),
   q: z
     .array(
       z.object({
@@ -34,7 +37,6 @@ const PayloadSchema = z.object({
         o: z.array(z.string().min(1).max(80)).max(4).optional(),
       }),
     )
-    .min(1)
     .max(MAX_LINK_QUESTIONS),
 });
 
@@ -71,14 +73,21 @@ function fromBase64Url(data: string): string {
 
 export function buildAnswerPayload(
   questions: SmartQuestion[],
-  options: { language?: QuestionLanguage; projectTitle?: string; freelancerName?: string } = {},
+  options: {
+    language?: QuestionLanguage;
+    projectTitle?: string;
+    freelancerName?: string;
+    pastWork?: string[];
+  } = {},
 ): AnswerLinkPayload {
+  const pastWork = cleanLinks(options.pastWork ?? [], MAX_PAST_WORK);
   const sorted = [...questions].sort((a, b) => a.priority - b.priority).slice(0, MAX_LINK_QUESTIONS);
   return {
     v: 1,
     l: options.language === 'hinglish' ? 'hinglish' : 'en',
     ...(options.projectTitle ? { p: options.projectTitle.slice(0, 120) } : {}),
     ...(options.freelancerName ? { f: options.freelancerName.slice(0, 80) } : {}),
+    ...(pastWork.length > 0 ? { w: pastWork } : {}),
     q: sorted.map((q) => ({
       d: q.decision,
       t: q.text.slice(0, 400),
@@ -97,7 +106,11 @@ export function decodeAnswerPayload(hash: string): AnswerLinkPayload | null {
   if (!m || m[1]!.length > 8000) return null;
   try {
     const parsed = PayloadSchema.safeParse(JSON.parse(fromBase64Url(m[1]!)));
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    // Only real web links reach the page ("javascript:" and the like are dropped).
+    const { w, ...rest } = parsed.data;
+    const pastWork = cleanLinks(w ?? [], MAX_PAST_WORK);
+    return pastWork.length > 0 ? { ...rest, w: pastWork } : rest;
   } catch {
     return null;
   }
@@ -112,7 +125,11 @@ export function answerLinkUrl(origin: string, payload: AnswerLinkPayload): strin
  * so BriefReady's rules can file it ("Budget: 25k", "Deadline: 20 Dec"). Question text is
  * left out on purpose: its words ("online payment", "WhatsApp") are not the client's.
  */
-export function formatClientAnswers(payload: AnswerLinkPayload, answers: ClientAnswer[]): string {
+export function formatClientAnswers(
+  payload: AnswerLinkPayload,
+  answers: ClientAnswer[],
+  creative?: CreativeKit,
+): string {
   const lines: string[] = [];
   payload.q.forEach((q, i) => {
     const a = answers[i];
@@ -122,6 +139,7 @@ export function formatClientAnswers(payload: AnswerLinkPayload, answers: ClientA
     const body = [choice, text].filter(Boolean).join('. ');
     lines.push(`${ANSWER_LABELS[q.d]}: ${body}.`.replace(/\.\.$/, '.'));
   });
+  if (creative) lines.push(...formatCreativeLines(creative));
   return lines.join('\n');
 }
 
@@ -133,6 +151,6 @@ export function whatsappShareUrl(text: string): string {
 /** The message the freelancer sends with the link. */
 export function linkInviteText(url: string, language: QuestionLanguage, count: number): string {
   return language === 'hinglish'
-    ? `Quote final karne se pehle bas ${count} chhote sawaal hain. Is link pe 1 minute mein jawab de dijiye: ${url}`
-    : `Before I finalise the quote, I have ${count} quick questions. You can answer them here in about a minute: ${url}`;
+    ? `Quote final karne se pehle bas ${count} chhote sawaal hain, aur aapke brand aur pasand ki websites ke baare mein. Is link pe 2 minute mein jawab de dijiye: ${url}`
+    : `Before I finalise the quote, I have ${count} quick questions, plus a spot to share your brand and websites you like. It takes about 2 minutes: ${url}`;
 }

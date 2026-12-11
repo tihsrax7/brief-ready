@@ -107,6 +107,10 @@ export function professionalBriefToMarkdown(brief: ProfessionalBrief): string {
     );
   }
 
+  if (brief.brandAndInspiration?.length > 0) {
+    sections.push('', '## Brand and Inspiration (from the client)', ...brief.brandAndInspiration.map((l) => `- ${l}`));
+  }
+
   if (brief.clarificationQuestions.length > 0) {
     sections.push(
       '',
@@ -147,6 +151,10 @@ export function professionalBriefToPlainText(brief: ProfessionalBrief): string {
         (e) => `- ${e.statement}${e.quote ? ` ("${e.quote}")` : ''}`,
       ),
     );
+  }
+
+  if (brief.brandAndInspiration?.length > 0) {
+    lines.push('', 'BRAND AND INSPIRATION (FROM THE CLIENT)', ...brief.brandAndInspiration.map((l) => `- ${l}`));
   }
 
   if (brief.clarificationQuestions.length > 0) {

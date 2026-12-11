@@ -1,3 +1,4 @@
+import { CreativeKitSchema } from '../creative';
 import { z } from 'zod';
 import { DecisionKeySchema } from '../schema';
 
@@ -146,8 +147,12 @@ export const SubmitShareResponsesRequestSchema = z.object({
     .min(8)
     .max(120)
     .regex(/^[A-Za-z0-9_.:-]+$/),
-  answers: z.array(SubmitShareResponseItemSchema).min(1).max(20),
+  answers: z.array(SubmitShareResponseItemSchema).max(20),
   markComplete: z.boolean().optional(),
+  /** Brand and inspiration from the "About your brand" and "Drop your inspos" sections. */
+  creative: CreativeKitSchema.optional(),
+}).refine((d) => d.answers.length > 0 || Boolean(d.creative), {
+  message: 'Answer at least one question or share something about your brand.',
 });
 
 export const IssueProposalRequestSchema = z.object({

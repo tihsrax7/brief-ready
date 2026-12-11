@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 /*
- * BriefReady theme: one colour (emerald) on soft neutrals.
+ * BriefReady theme: one colour (pista green) on soft neutrals, over a faint leaf pattern.
+ * To re-skin the app, change only the tokens in :root below (colours, band, page pattern)
+ * and the two font tokens here. Components read these tokens and hold no colours of their own.
  * The existing panels use Tailwind's slate / amber / rose / sky / purple classes, so those
  * palettes are re-mapped here to tones of the same green. Status meaning stays the same:
  * deep green = confirmed, soft sage = unclear, grey = missing.
@@ -28,29 +30,29 @@
   --color-slate-900: #16211d;
   --color-slate-950: #16211d;
 
-  --color-emerald-50: #eef6f2;
-  --color-emerald-100: #dcece4;
-  --color-emerald-200: #c3ded1;
-  --color-emerald-300: #9cc4b5;
-  --color-emerald-400: #5e9c86;
-  --color-emerald-500: #2f8466;
-  --color-emerald-600: #0f6b4f;
-  --color-emerald-700: #0c5a43;
-  --color-emerald-800: #0a4d39;
-  --color-emerald-900: #083d2e;
-  --color-emerald-950: #062a20;
+  --color-emerald-50: #f3f8ec;
+  --color-emerald-100: #e6f1da;
+  --color-emerald-200: #d2e6bd;
+  --color-emerald-300: #b6d596;
+  --color-emerald-400: #93c572;
+  --color-emerald-500: #6f9f45;
+  --color-emerald-600: #4a7526;
+  --color-emerald-700: #3f6a22;
+  --color-emerald-800: #365c1d;
+  --color-emerald-900: #2b4a17;
+  --color-emerald-950: #1e3410;
 
-  --color-amber-50: #f3f8f5;
-  --color-amber-100: #e6f0eb;
-  --color-amber-200: #d3e6dd;
-  --color-amber-300: #b5d3c6;
-  --color-amber-400: #8dbba8;
-  --color-amber-500: #5e9c86;
-  --color-amber-600: #4a8571;
-  --color-amber-700: #3a6e5c;
-  --color-amber-800: #2c5a4a;
-  --color-amber-900: #234a3d;
-  --color-amber-950: #1a3a2f;
+  --color-amber-50: #f5f9f0;
+  --color-amber-100: #eaf2e0;
+  --color-amber-200: #dbe9c9;
+  --color-amber-300: #c3dba7;
+  --color-amber-400: #a5c983;
+  --color-amber-500: #7fa859;
+  --color-amber-600: #658f40;
+  --color-amber-700: #527634;
+  --color-amber-800: #42602a;
+  --color-amber-900: #364e23;
+  --color-amber-950: #2a3d1b;
 
   --color-rose-50: #f6f7f6;
   --color-rose-100: #eceeed;
@@ -64,45 +66,61 @@
   --color-rose-900: #333b37;
   --color-rose-950: #252b28;
 
-  --color-sky-50: #eef6f2;
-  --color-sky-100: #dcece4;
-  --color-sky-200: #c3ded1;
-  --color-sky-300: #9cc4b5;
-  --color-sky-400: #5e9c86;
-  --color-sky-500: #2f8466;
-  --color-sky-600: #0f6b4f;
-  --color-sky-700: #0c5a43;
-  --color-sky-800: #0a4d39;
-  --color-sky-900: #083d2e;
-  --color-sky-950: #062a20;
+  --color-sky-50: #f3f8ec;
+  --color-sky-100: #e6f1da;
+  --color-sky-200: #d2e6bd;
+  --color-sky-300: #b6d596;
+  --color-sky-400: #93c572;
+  --color-sky-500: #6f9f45;
+  --color-sky-600: #4a7526;
+  --color-sky-700: #3f6a22;
+  --color-sky-800: #365c1d;
+  --color-sky-900: #2b4a17;
+  --color-sky-950: #1e3410;
 
-  --color-purple-50: #f3f8f5;
-  --color-purple-100: #e6f0eb;
-  --color-purple-200: #d3e6dd;
-  --color-purple-300: #b5d3c6;
-  --color-purple-400: #8dbba8;
-  --color-purple-500: #5e9c86;
-  --color-purple-600: #4a8571;
-  --color-purple-700: #3a6e5c;
-  --color-purple-800: #2c5a4a;
-  --color-purple-900: #234a3d;
-  --color-purple-950: #1a3a2f;
+  --color-purple-50: #f5f9f0;
+  --color-purple-100: #eaf2e0;
+  --color-purple-200: #dbe9c9;
+  --color-purple-300: #c3dba7;
+  --color-purple-400: #a5c983;
+  --color-purple-500: #7fa859;
+  --color-purple-600: #658f40;
+  --color-purple-700: #527634;
+  --color-purple-800: #42602a;
+  --color-purple-900: #364e23;
+  --color-purple-950: #2a3d1b;
 }
 
 :root {
   color-scheme: light;
-  --g: #0f6b4f;
-  --gd: #0a4d39;
-  --g2: #5e9c86;
-  --g3: #d3e6dd;
-  --g4: #eef6f2;
-  --ink: #16211d;
-  --mute: #6f7a75;
-  --line: #e4eae7;
+  /* Brand colour: text, buttons, confirmed marks. Kept dark enough for small text (5.4:1). */
+  --g: #4a7526;
+  --gd: #365c1d;
+  /* Pista accent and its soft tints: unclear marks, highlights, hover backgrounds. */
+  --g2: #93c572;
+  --g3: #d2e6bd;
+  --g4: #f1f7e9;
+  --ink: #18211a;
+  --mute: #66705f;
+  --line: #e3e9dc;
+  /* Header band and page background. */
+  --band-from: #4e7a2a;
+  --band-to: #335719;
+  --page: #fbfcf8;
+  --pattern: url('/leaf-pattern.jpg');
+  --pattern-fade: rgba(251, 252, 248, 0.86);
+  --shadow-tint: 54, 92, 29;
+  /* Status colours for the small charts. */
+  --st-ok: var(--g);
+  --st-unclear: var(--g2);
+  --st-missing: #c9cfc4;
 }
 
 body {
-  background-color: #fbfcfb;
+  background-color: var(--page);
+  background-image: linear-gradient(var(--pattern-fade), var(--pattern-fade)), var(--pattern);
+  background-size: auto, 267px auto;
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   font-variant-numeric: lining-nums;
@@ -131,7 +149,7 @@ body {
 
 /* Soft shadows instead of hard card edges. */
 .br-panels section.shadow-xs {
-  box-shadow: 0 18px 40px -32px rgba(10, 77, 57, 0.35);
+  box-shadow: 0 18px 40px -32px rgba(var(--shadow-tint), 0.3);
 }
 
 .serif {
@@ -144,7 +162,10 @@ body {
   background:
     radial-gradient(700px 300px at 85% 20%, rgba(255, 255, 255, 0.1), transparent 70%),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 9px),
-    linear-gradient(160deg, var(--g), var(--gd));
+    linear-gradient(160deg, color-mix(in srgb, var(--band-from) 93%, transparent), color-mix(in srgb, var(--band-to) 95%, transparent)),
+    var(--pattern);
+  background-size: auto, auto, auto, 267px auto;
+  background-color: var(--band-to);
   color: #fff;
 }
 
@@ -166,7 +187,7 @@ body {
   background: #fff;
   border: 1px solid var(--line);
   box-shadow:
-    0 30px 70px -36px rgba(10, 77, 57, 0.45),
+    0 30px 70px -36px rgba(var(--shadow-tint), 0.4),
     0 2px 4px rgba(0, 0, 0, 0.03);
 }
 
@@ -178,7 +199,7 @@ body {
 }
 .br-cell:hover {
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px -22px rgba(10, 77, 57, 0.5);
+  box-shadow: 0 18px 40px -22px rgba(var(--shadow-tint), 0.45);
   z-index: 2;
   background: #fff;
   outline: 1px solid var(--g3);
@@ -198,10 +219,10 @@ body {
   background: var(--g);
 }
 .br-cell[data-status='UNCLEAR']::after {
-  background: #9cc4b5;
+  background: var(--g2);
 }
 .br-cell[data-status='MISSING'] {
-  background: #fcfdfc;
+  background: #fdfdfb;
 }
 
 .br-mark-ok {
@@ -250,7 +271,7 @@ body {
   font-weight: 600;
   background: var(--g);
   color: #fff;
-  box-shadow: 0 14px 28px -14px rgba(15, 107, 79, 0.8);
+  box-shadow: 0 14px 28px -14px rgba(var(--shadow-tint), 0.7);
   transition: background 0.2s ease;
 }
 .br-btn:hover {
@@ -337,6 +358,7 @@ body {
 @media print {
   body {
     background: #ffffff;
+    background-image: none;
     color: #000000;
   }
   .no-print,
@@ -378,4 +400,93 @@ body {
     box-shadow: none !important;
     border: 0 !important;
   }
+}
+
+/* ---------- Status tags and small charts ---------- */
+
+.br-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.br-tag[data-status='CONFIRMED'] {
+  background: var(--st-ok);
+  color: #fff;
+}
+.br-tag[data-status='UNCLEAR'] {
+  background: var(--g4);
+  border-color: var(--g);
+  color: var(--g);
+}
+.br-tag[data-status='MISSING'] {
+  border: 1px dashed var(--mute);
+  color: var(--mute);
+}
+
+.br-split[data-status='CONFIRMED'] {
+  background: var(--st-ok);
+}
+.br-split[data-status='UNCLEAR'] {
+  background: var(--st-unclear);
+}
+.br-split[data-status='MISSING'] {
+  background: var(--st-missing);
+}
+
+.br-dots {
+  display: inline-flex;
+  gap: 3px;
+  padding-top: 6px;
+}
+.br-dots > span[data-on] {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--g);
+}
+.br-dots > span[data-on='true'] {
+  background: var(--g);
+}
+
+/* Short "what to do here" line at the top of each step. */
+.br-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  border-left: 3px solid var(--g2);
+  background: #fff;
+  box-shadow: 0 10px 30px -24px rgba(var(--shadow-tint), 0.5);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.br-hint b {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g);
+}
+
+/* Tap-to-pick chips on the client page. */
+.br-chip {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.br-chip[aria-pressed='true'] {
+  border-color: var(--g);
+  background: var(--g4);
+  color: var(--g);
+  font-weight: 600;
 }

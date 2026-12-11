@@ -29,7 +29,15 @@ import {
   hashShareToken,
   verifyProposalIntegrityHash,
 } from './tokens';
-import { updateRequirementStatusInWorkspace } from '../workspace';
+import { setCreativeInWorkspace, updateRequirementStatusInWorkspace } from '../workspace';
+import {
+  cleanLinks,
+  MAX_PAST_WORK,
+  imageDataUrlBytes,
+  isKitEmpty,
+  MAX_IMAGES_PER_KIND,
+  UploadImageRequestSchema,
+} from '../creative';
 
 export type ServiceResponse<T = Record<string, unknown>> = {
   status: number;
@@ -223,11 +231,14 @@ export async function getOwnerProjectBundle(
     ? compareScopeAgainstProposal(ackProposal, bundle.project.workspace)
     : [];
 
+  const clientImages = await auth.store.listClientImages(projectId);
+
   return {
     status: 200,
     json: {
       ...bundle,
       scopeDiffs,
+      clientImages,
     },
   };
 }
@@ -260,9 +271,12 @@ export async function updateOwnerProject(
     };
   }
 
-  const nextWorkspace =
-    (parsed.data.workspace as CollaborationProject['workspace'] | undefined) ??
-    bundle.project.workspace;
+  const incoming = parsed.data.workspace as CollaborationProject['workspace'] | undefined;
+  // What the client shared through the link lives on the server copy; never drop it when a
+  // freelancer's browser saves an older copy of the workspace.
+  const nextWorkspace = incoming
+    ? setCreativeInWorkspace(incoming, bundle.project.workspace.creative ?? null)
+    : bundle.project.workspace;
   const latestRev = nextWorkspace.revisions[nextWorkspace.revisions.length - 1]!;
   const isNewRev = !bundle.revisions.some((r) => r.id === latestRev.id);
 
@@ -496,6 +510,7 @@ export async function getClientClarificationSession(
       projectTitle: project.title,
       language: project.workspace.questionLanguage,
       freelancerName: project.workspace.proposal?.freelancerName,
+      pastWork: cleanLinks(project.workspace.pastWork ?? [], MAX_PAST_WORK),
       questions: selectedQuestions,
       priorResponses: priorResponses.map((r) => ({
         questionId: r.questionId,
@@ -521,7 +536,8 @@ export async function submitClientClarificationResponses(
   }
 
   const { session, project, store, now } = resolved;
-  const { submissionId, answers, markComplete } = parsed.data;
+  const { submissionId, answers, markComplete, creative } = parsed.data;
+  const kit = creative && !isKitEmpty(creative) ? creative : null;
 
   // Idempotency check before processing
   if (await store.hasSubmission(project.id, submissionId)) {
@@ -546,6 +562,27 @@ export async function submitClientClarificationResponses(
 
   const allQuestions = await store.listQuestions(project.id);
   const submittedAt = now().toISOString();
+
+  // Only brand and inspos, no answers: save them on the workspace without a new version.
+  if (answers.length === 0) {
+    if (!kit) {
+      return { status: 400, json: { error: 'Answer at least one question or share something about your brand.' } };
+    }
+    await store.updateProjectWorkspace({
+      projectId: project.id,
+      workspace: setCreativeInWorkspace(project.workspace, kit),
+      currentRevisionId: project.currentRevisionId,
+      questions: allQuestions,
+      updatedAt: submittedAt,
+    });
+    if (markComplete) {
+      await store.updateShareSessionStatus(session.id, { status: 'COMPLETED', lastSubmittedAt: submittedAt });
+    }
+    return {
+      status: 200,
+      json: { duplicate: false, sessionStatus: markComplete ? 'COMPLETED' : session.status, reconciledCount: 0, needsReviewCount: 0 },
+    };
+  }
 
   const reconciled = reconcilePortalResponses({
     projectId: project.id,
@@ -572,6 +609,7 @@ export async function submitClientClarificationResponses(
 
   const proposals = await store.listProposals(project.id);
   const sessions = (await store.getProjectBundle(project.id))?.sessions ?? [session];
+  if (kit) reconciled.nextWorkspace = setCreativeInWorkspace(reconciled.nextWorkspace, kit);
   const updatedProject: CollaborationProject = {
     ...project,
     workspace: reconciled.nextWorkspace,
@@ -826,4 +864,49 @@ export async function handleScopeChangeActionForProject(
   });
 
   return { status: 200, json: { workspace: nextWorkspace, questions } };
+}
+
+/** A client's picture (brand photo or inspo), already shrunk in their browser. */
+export async function uploadClientImage(
+  rawToken: string,
+  body: unknown,
+  deps?: ServiceDeps,
+): Promise<ServiceResponse> {
+  const resolved = await resolvePublicSession(rawToken, 'CLARIFICATION', deps);
+  if (!resolved.ok) return resolved.response;
+
+  const parsed = UploadImageRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return { status: 400, json: { error: 'Please choose a JPG, PNG or WebP picture.' } };
+  }
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(parsed.data.dataUrl)) {
+    return { status: 400, json: { error: 'Please choose a JPG, PNG or WebP picture.' } };
+  }
+  const bytes = imageDataUrlBytes(parsed.data.dataUrl);
+  if (bytes === null) {
+    return { status: 413, json: { error: 'This picture is too big. Please choose a smaller one.' } };
+  }
+
+  const { session, project, store, now } = resolved;
+  const existing = (await store.listClientImages(project.id)).filter(
+    (img) => img.sessionId === session.id && img.kind === parsed.data.kind,
+  );
+  if (existing.length >= MAX_IMAGES_PER_KIND) {
+    return {
+      status: 409,
+      json: { error: `You can share up to ${MAX_IMAGES_PER_KIND} pictures here.` },
+    };
+  }
+
+  const image = {
+    id: generateCollabId('img'),
+    projectId: project.id,
+    sessionId: session.id,
+    kind: parsed.data.kind,
+    dataUrl: parsed.data.dataUrl,
+    bytes,
+    createdAt: now().toISOString(),
+  };
+  await store.saveClientImage(image);
+  return { status: 200, json: { id: image.id, kind: image.kind } };
 }

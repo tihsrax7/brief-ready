@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MAX_LINK_QUESTIONS,
   answerLinkUrl,
@@ -9,6 +9,7 @@ import {
   whatsappShareUrl,
 } from '@/lib/answer-link';
 import { getCurrentIdToken } from '@/lib/firebase/client';
+import { MAX_PAST_WORK, cleanLink, withoutInspoQuestions } from '@/lib/creative';
 import type {
   ClarificationQuestion,
   ClientResponse,
@@ -27,7 +28,98 @@ type AnswerLinkPanelProps = {
   shareSessions?: ShareSession[];
   clientResponses?: ClientResponse[];
   onRefreshSync?: () => Promise<void>;
+  /** Links to the freelancer's own past websites, offered to the client to pick from. */
+  pastWork?: string[];
+  onPastWorkChange?: (links: string[]) => void;
 };
+
+const PAST_WORK_KEY = 'briefready:pastWork';
+
+function PastWorkEditor({ links, onChange }: { links: string[]; onChange: (links: string[]) => void }) {
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+
+  function add() {
+    const link = cleanLink(draft);
+    if (!link) {
+      setError('Please paste a full website link, like https://mysite.com');
+      return;
+    }
+    const next = [...links.filter((l) => l !== link), link].slice(0, MAX_PAST_WORK);
+    onChange(next);
+    try {
+      window.localStorage.setItem(PAST_WORK_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors.
+    }
+    setDraft('');
+    setError('');
+  }
+
+  function remove(link: string) {
+    const next = links.filter((l) => l !== link);
+    onChange(next);
+    try {
+      window.localStorage.setItem(PAST_WORK_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  return (
+    <details className="border-t border-[var(--line)] pt-4" open={links.length > 0}>
+      <summary className="cursor-pointer text-[14px] font-semibold">
+        Your past work (optional) · {links.length} added
+      </summary>
+      <p className="mt-1 text-[13px] text-[var(--mute)]">
+        Add links to websites you made. The client can tap the ones they like. Saved in this browser
+        for your next clients too.
+      </p>
+      {links.length > 0 && (
+        <ul className="mt-2 space-y-1 text-[13.5px]">
+          {links.map((l) => (
+            <li key={l} className="flex items-center justify-between gap-3 border-b border-[var(--line)] py-1">
+              <span className="break-all">{l}</span>
+              <button type="button" onClick={() => remove(l)} className="text-[12.5px] text-[var(--g)] underline">
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {links.length < MAX_PAST_WORK && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <label htmlFor="past-work-input" className="sr-only">
+            Link to a website you made
+          </label>
+          <input
+            id="past-work-input"
+            type="url"
+            inputMode="url"
+            placeholder="https://a-site-you-made.com"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+            className="br-input min-w-[260px] flex-1"
+          />
+          <button type="button" onClick={add} className="br-btn-ghost px-4 py-2">
+            Add link
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="mt-1 text-[12.5px] text-[var(--ink)]">
+          {error}
+        </p>
+      )}
+    </details>
+  );
+}
 
 export function AnswerLinkPanel({
   questions,
@@ -39,27 +131,44 @@ export function AnswerLinkPanel({
   shareSessions = [],
   clientResponses = [],
   onRefreshSync,
+  pastWork = [],
+  onPastWorkChange,
 }: AnswerLinkPanelProps) {
-  const [count, setCount] = useState(Math.min(3, Math.max(1, questions.length)));
+  const linkQuestions = useMemo(() => withoutInspoQuestions(questions), [questions]);
+
+  // Bring in the past-work links saved in this browser the first time a brief has none.
+  useEffect(() => {
+    if (pastWork.length > 0 || !onPastWorkChange) return;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(PAST_WORK_KEY) ?? '[]');
+      if (Array.isArray(saved) && saved.length > 0) onPastWorkChange(saved.filter((x) => typeof x === 'string'));
+    } catch {
+      // Ignore storage errors.
+    }
+    // Only on first show.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [count, setCount] = useState(Math.min(3, Math.max(1, withoutInspoQuestions(questions).length)));
   const [status, setStatus] = useState('');
   const [expiryHours, setExpiryHours] = useState(72);
   const [createdShareUrl, setCreatedShareUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const max = Math.min(MAX_LINK_QUESTIONS, questions.length);
-  const shown = Math.min(count, Math.max(1, max));
+  const max = Math.min(MAX_LINK_QUESTIONS, linkQuestions.length);
+  const shown = max === 0 ? 0 : Math.min(count, max);
 
   const { url, invite } = useMemo(() => {
-    if (questions.length === 0 || typeof window === 'undefined') return { url: '', invite: '' };
-    const sorted = [...questions].sort((a, b) => a.priority - b.priority).slice(0, shown);
+    if (typeof window === 'undefined') return { url: '', invite: '' };
+    const sorted = [...linkQuestions].sort((a, b) => a.priority - b.priority).slice(0, shown);
     const payload = buildAnswerPayload(sorted, {
       language,
       projectTitle,
+      pastWork,
       ...(freelancerName ? { freelancerName } : {}),
     });
     const link = answerLinkUrl(window.location.origin, payload);
     return { url: link, invite: linkInviteText(link, language, sorted.length) };
-  }, [questions, shown, language, projectTitle, freelancerName]);
+  }, [linkQuestions, shown, language, projectTitle, freelancerName, pastWork]);
 
   const clarificationSessions = shareSessions.filter((s) => s.scope === 'CLARIFICATION');
   const openQuestions = connectedQuestions.filter(
@@ -144,12 +253,12 @@ export function AnswerLinkPanel({
     <section className="br-sheet space-y-5 p-6" aria-labelledby="answer-link-heading">
       <div>
         <h2 id="answer-link-heading" className="serif text-[26px] font-semibold">
-          {connectedProjectId ? 'Interactive Client Clarification Link (Auto-Sync)' : 'Send the questions as a link'}
+          {connectedProjectId ? 'Send the client a link (answers come back by themselves)' : 'Send the questions as a link'}
         </h2>
         <p className="mt-1 max-w-[66ch] text-[13px] text-[var(--mute)]">
           {connectedProjectId
-            ? 'Share a scoped, expiring link. When the client answers on another device, responses automatically reconcile into a new revision without copy-pasting.'
-            : 'The client opens it on their phone, taps or types answers, and sends them back on WhatsApp. Nothing is stored: the questions travel inside the link.'}
+            ? 'The client opens it on their phone, answers, adds brand pictures and inspos, and taps Send. Everything appears here on its own.'
+            : 'The client opens it on their phone, answers the questions, describes their brand, drops their inspos, and sends it all back to you on WhatsApp.'}
         </p>
       </div>
 
@@ -291,12 +400,12 @@ export function AnswerLinkPanel({
         </div>
       )}
 
-      {questions.length > 0 && (
+      {(
         <div className="space-y-3 border-t border-[var(--line)] pt-4">
           <p className="text-[12px] font-semibold tracking-wider text-[var(--mute)] uppercase">
-            {connectedProjectId ? 'Offline / WhatsApp Stateless Fallback Link' : 'Stateless WhatsApp Link'}
+            {connectedProjectId ? 'Or a simple link (answers come back on WhatsApp)' : 'WhatsApp link'}
           </p>
-          <div className="flex flex-wrap items-center gap-3 text-[14px]">
+          {max > 0 && <div className="flex flex-wrap items-center gap-3 text-[14px]">
             <label htmlFor="link-count" className="font-semibold">
               Questions in the link
             </label>
@@ -312,7 +421,8 @@ export function AnswerLinkPanel({
                 </option>
               ))}
             </select>
-          </div>
+            <span className="text-[12.5px] text-[var(--mute)]">+ brand question and “Drop your inspos”</span>
+          </div>}
 
           <div className="flex flex-wrap gap-2">
             <a
@@ -336,6 +446,8 @@ export function AnswerLinkPanel({
           </div>
         </div>
       )}
+
+      {onPastWorkChange && <PastWorkEditor links={pastWork} onChange={onPastWorkChange} />}
 
       <p role="status" aria-live="polite" className="min-h-5 text-[13px] text-[var(--g)]">
         {status}

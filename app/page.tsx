@@ -17,6 +17,9 @@ import { RiskPanel } from '@/components/RiskPanel';
 import { TrustInspector } from '@/components/TrustInspector';
 import { ProposalView } from '@/components/ProposalView';
 import { AnswerLinkPanel } from '@/components/AnswerLinkPanel';
+import { BrandPanel } from '@/components/BrandPanel';
+import { StepHint } from '@/components/StepHint';
+import { splitCreativeLines } from '@/lib/creative';
 import { projectTitleFrom } from '@/lib/proposal';
 import {
   ClarityGauge,
@@ -24,6 +27,7 @@ import {
   DecisionGrid,
   MarkedMessage,
   QuestionsColumn,
+  StatusSplit,
   READINESS_LABELS,
   RisksColumn,
   headlineFor,
@@ -41,6 +45,7 @@ import { PROJECT_TEMPLATES } from '@/lib/templates';
 import type {
   AnalysisTrace,
   ClarificationQuestion,
+  ClientImage,
   ClientResponse,
   CollaborationProjectStatus,
   EvidenceSpan,
@@ -63,6 +68,8 @@ import {
   resolveConflictInWorkspace,
   selectAmbiguityProposalInWorkspace,
   setProjectCategoryInWorkspace,
+  setCreativeInWorkspace,
+  setPastWorkInWorkspace,
   setProposalInputsInWorkspace,
   setQuestionLanguageInWorkspace,
   setWorkspaceBaseline,
@@ -82,15 +89,15 @@ type WorkspaceTab =
 
 // Main steps first. The deeper checks sit behind "More checks" so the first view stays simple.
 const MAIN_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
-  { id: 'overview', label: '1 Overview' },
+  { id: 'overview', label: '1 Check' },
   { id: 'questions', label: '2 Ask client' },
   { id: 'proposal', label: '3 Proposal' },
-  { id: 'history', label: 'History' },
 ];
 
 const MORE_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
+  { id: 'history', label: 'History' },
   { id: 'review', label: 'Evidence' },
-  { id: 'risks', label: 'Risks' },
+  { id: 'risks', label: 'All risks' },
   { id: 'ambiguity', label: 'Ambiguity' },
   { id: 'brief', label: 'Brief' },
   { id: 'inspector', label: 'Inspector' },
@@ -125,6 +132,7 @@ export default function HomePage() {
   const [acknowledgments, setAcknowledgments] = useState<ScopeAcknowledgment[]>([]);
   const [scopeDiffs, setScopeDiffs] = useState<ScopeChangeDiffItem[]>([]);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [clientImages, setClientImages] = useState<ClientImage[]>([]);
   const loadedFromStorage = useRef(false);
   const prevResponseCountRef = useRef(0);
   const lastSyncedVersionRef = useRef<string | null>(null);
@@ -191,6 +199,7 @@ export default function HomePage() {
       setProposals((bundle.proposals ?? []) as ProposalSnapshot[]);
       setAcknowledgments((bundle.acknowledgments ?? []) as ScopeAcknowledgment[]);
       setScopeDiffs((bundle.scopeDiffs ?? []) as ScopeChangeDiffItem[]);
+      setClientImages((bundle.clientImages ?? []) as ClientImage[]);
       setLastSyncedAt(new Date().toISOString());
     } catch {
       // Preserve current workspace on transient network failure.
@@ -270,6 +279,7 @@ export default function HomePage() {
       ambiguities: workspace.ambiguities,
       scopeChanges: workspace.scopeChanges,
       questions: workspace.questions,
+      creative: workspace.creative ?? null,
     });
   }, [workspace]);
 
@@ -384,6 +394,16 @@ export default function HomePage() {
       return;
     }
 
+    // Brand and inspo lines ("Websites I like: ...") are saved as they are, not checked by the rules.
+    const { kit, rest } = splitCreativeLines(replyInput);
+    const base = kit ? setCreativeInWorkspace(workspace, kit) : workspace;
+    if (kit && !rest) {
+      await persistWorkspaceChange(base);
+      setReplyInput('');
+      setLiveAnnouncement('Saved what the client shared about their brand and the look they like.');
+      return;
+    }
+
     setIsCheckingReply(true);
     const nextMsgId = `msg-${workspace.messages.length + 1}`;
 
@@ -392,7 +412,7 @@ export default function HomePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          request: replyInput,
+          request: rest,
           mask: maskPiiBeforeSend,
           messageId: nextMsgId,
         }),
@@ -406,8 +426,8 @@ export default function HomePage() {
 
       const prevRevId = workspace.revisions[workspace.revisions.length - 1]?.id;
       const nextWorkspace = applyClientReplyToWorkspace({
-        state: workspace,
-        replyText: replyInput,
+        state: base,
+        replyText: rest,
         replyRequirements: (data.requirements ?? []) as Requirement[],
         replyTrace: data.trace as AnalysisTrace,
         replyMessageId: nextMsgId,
@@ -501,6 +521,7 @@ export default function HomePage() {
     setProposals([]);
     setAcknowledgments([]);
     setScopeDiffs([]);
+    setClientImages([]);
     prevResponseCountRef.current = 0;
     setRestoredNote(null);
     setIsSavedExample(false);
@@ -562,7 +583,7 @@ export default function HomePage() {
                   aria-expanded={moreVisible}
                   className="br-nav-link opacity-80"
                 >
-                  {moreVisible ? 'Fewer checks' : 'More checks'}
+                  {moreVisible ? 'Less ▴' : 'More ▾'}
                 </button>
                 <button
                   type="button"
@@ -642,11 +663,15 @@ export default function HomePage() {
                 <br />
                 <i className="opacity-70">before you quote.</i>
               </h1>
-              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/80">
-                Paste a client message. BriefReady shows what is clear, what is vague and what is
-                missing, backs every point with the client&apos;s own words, and writes the questions
-                to ask next.
+              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/85">
+                Paste what your client sent. BriefReady shows what is clear, what is vague and what
+                is missing, then writes simple questions for the client.
               </p>
+              <ol className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[13.5px] text-white/90" aria-label="How it works">
+                <li><b className="serif mr-1.5 text-[20px]">1</b>Paste the client&apos;s message</li>
+                <li><b className="serif mr-1.5 text-[20px]">2</b>Send them a link with short questions</li>
+                <li><b className="serif mr-1.5 text-[20px]">3</b>Send a quote for what is clear</li>
+              </ol>
             </div>
           )}
         </div>
@@ -686,7 +711,25 @@ export default function HomePage() {
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-6 text-sm">
+                    <p className="text-[13px] text-[var(--mute)]">
+                      New here? Tap <b className="text-[var(--ink)]">Try an example</b> to see a finished check.
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <button type="button" onClick={loadSavedDemo} className="br-btn-ghost">
+                        Try an example
+                      </button>
+                      <button type="submit" disabled={isLoading} className="br-btn min-w-[200px]">
+                        {isLoading ? 'Checking…' : 'Check this message'}
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-[13px] font-medium text-[var(--g)]">
+                      Options
+                    </summary>
+                    <div className="mt-3 flex flex-wrap items-center gap-6">
                       <label className="flex items-center gap-2">
                         <input
                           id="mask-pii"
@@ -716,23 +759,12 @@ export default function HomePage() {
                         </select>
                       </label>
                     </div>
-
-                    <div className="flex flex-wrap gap-3">
-                      <button type="button" onClick={loadSavedDemo} className="br-btn-ghost">
-                        Saved example
-                      </button>
-                      <button type="submit" disabled={isLoading} className="br-btn min-w-[200px]">
-                        {isLoading ? 'Checking…' : 'Check this request'}
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </div>
+                  </details>
 
                   <p className="border-t border-[var(--line)] pt-3 text-[12.5px] leading-relaxed text-[var(--mute)]">
-                    Privacy: when AI is on, your text is sent to Google Gemini (emails and phone
-                    numbers hidden if the box is ticked). On Gemini&apos;s free tier Google may use
-                    it to improve its products, so avoid pasting sensitive client details.
-                    BriefReady keeps your work only in this browser, never on a server.
+                    Privacy: the message is checked by Google Gemini AI (emails and phone numbers
+                    hidden). Avoid pasting private client details. Your work stays in this browser
+                    unless you sign in.
                   </p>
                 </form>
 
@@ -752,28 +784,12 @@ export default function HomePage() {
               </section>
 
               <section className="br-rise-3" aria-labelledby="examples-heading">
-                <CollabBar
-                  workspace={null}
-                  projectTitle="Client project"
-                  connectedProjectId={connectedProjectId}
-                  connectedStatus={connectedStatus}
-                  lastSyncedAt={lastSyncedAt}
-                  onEnableConnected={(id) => setConnectedProjectId(id)}
-                  onLoadConnectedProject={(id) => {
-                    setConnectedProjectId(id);
-                    setActiveTab('overview');
-                  }}
-                  onDisconnectOrDeleted={() => setConnectedProjectId(null)}
-                />
-              </section>
-
-              <section className="br-rise-3" aria-labelledby="examples-heading">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ink)] pb-2.5">
                   <h2 id="examples-heading" className="serif text-[27px] font-semibold">
                     Try an example
                   </h2>
                   <span className="text-[13px] text-[var(--mute)]">
-                    Made-up requests for testing and judging
+                    Made-up client messages. Tap one, then press Check this message.
                   </span>
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -804,31 +820,10 @@ export default function HomePage() {
                   ))}
                 </ul>
               </section>
-            </div>
-          ) : isOverview ? (
-            <>
-              <div className="br-sheet br-rise-2 -mt-14 grid grid-cols-1 xl:grid-cols-[1fr_440px]">
-                <DecisionGrid
-                  decisions={workspace.decisions}
-                  applicability={workspace.applicability}
-                  requirements={workspace.requirements}
-                />
-                <MarkedMessage
-                  messages={workspace.messages}
-                  requirements={workspace.requirements}
-                  replaced={workspace.replaced ?? []}
-                />
-              </div>
-
-              <div className="br-rise-3 mt-8 grid grid-cols-1 gap-14 lg:grid-cols-2">
-                <QuestionsColumn questions={workspace.questions} />
-                <RisksColumn risks={workspace.risks} />
-              </div>
-
-              <div className="mt-6">
+              <section className="br-rise-3" aria-label="Cloud sync">
                 <CollabBar
-                  workspace={workspace}
-                  projectTitle={projectTitle}
+                  workspace={null}
+                  projectTitle="Client project"
                   connectedProjectId={connectedProjectId}
                   connectedStatus={connectedStatus}
                   lastSyncedAt={lastSyncedAt}
@@ -837,23 +832,49 @@ export default function HomePage() {
                     setConnectedProjectId(id);
                     setActiveTab('overview');
                   }}
-                  onDisconnectOrDeleted={() => {
-                    setConnectedProjectId(null);
-                    setConnectedStatus(null);
-                    setConnectedQuestions([]);
-                    setShareSessions([]);
-                    setClientResponses([]);
-                    setProposals([]);
-                    setAcknowledgments([]);
-                    setScopeDiffs([]);
-                  }}
+                  onDisconnectOrDeleted={() => setConnectedProjectId(null)}
+                />
+              </section>
+            </div>
+          ) : isOverview ? (
+            <>
+              <div className="br-sheet br-rise-2 -mt-14">
+                <StatusSplit statuses={DECISION_ORDER.map((k) => workspace.decisions[k])} />
+                <div className="grid grid-cols-1 xl:grid-cols-[1fr_440px]">
+                  <DecisionGrid
+                    decisions={workspace.decisions}
+                    applicability={workspace.applicability}
+                    requirements={workspace.requirements}
+                  />
+                  <MarkedMessage
+                    messages={workspace.messages}
+                    requirements={workspace.requirements}
+                    replaced={workspace.replaced ?? []}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <StepHint step={1} />
+              </div>
+
+              <div className="br-rise-3 mt-8 grid grid-cols-1 gap-14 lg:grid-cols-2">
+                <QuestionsColumn questions={workspace.questions} language={workspace.questionLanguage} />
+                <RisksColumn risks={workspace.risks} />
+              </div>
+
+              <div className="mt-10">
+                <BrandPanel
+                  kit={workspace.creative ?? null}
+                  images={clientImages}
+                  pastWork={workspace.pastWork ?? []}
                 />
               </div>
 
-              <div className="mt-6 grid grid-cols-1 items-center gap-4 border-t border-[var(--line)] pt-6 lg:grid-cols-[1fr_260px_300px]">
+              <div className="mt-8 grid grid-cols-1 items-center gap-4 border-t border-[var(--line)] pt-6 lg:grid-cols-[1fr_300px]">
                 <div>
                   <p className="serif text-xl text-[var(--g)] italic">In short</p>
-                  <p className="mt-0.5 text-[13.5px] text-[#4d5a55]">
+                  <p className="mt-0.5 text-[13.5px] text-[var(--mute)]">
                     {inShortText({
                       decisions: workspace.decisions,
                       requirements: workspace.requirements,
@@ -861,11 +882,8 @@ export default function HomePage() {
                     })}
                   </p>
                 </div>
-                <button type="button" onClick={() => setActiveTab('brief')} className="br-btn-ghost">
-                  Open editable brief <span aria-hidden="true">→</span>
-                </button>
                 <button type="button" onClick={() => setActiveTab('questions')} className="br-btn">
-                  Send questions to client <span aria-hidden="true">→</span>
+                  Next: ask the client <span aria-hidden="true">→</span>
                 </button>
               </div>
             </>
@@ -913,6 +931,7 @@ export default function HomePage() {
 
               {activeTab === 'questions' && (
                 <div className="space-y-5">
+                  <StepHint step={2} />
                   <QuestionList
                     questions={workspace.questions}
                     language={workspace.questionLanguage}
@@ -928,6 +947,8 @@ export default function HomePage() {
                     {...(workspace.proposal?.freelancerName
                       ? { freelancerName: workspace.proposal.freelancerName }
                       : {})}
+                    pastWork={workspace.pastWork ?? []}
+                    onPastWorkChange={(links) => persistWorkspaceChange(setPastWorkInWorkspace(workspace, links))}
                     connectedProjectId={connectedProjectId}
                     connectedQuestions={connectedQuestions}
                     shareSessions={shareSessions}
@@ -940,10 +961,10 @@ export default function HomePage() {
                   />
 
                   <section className="br-sheet p-6">
-                    <h2>Paste the client&apos;s reply</h2>
+                    <h2>Paste the client&apos;s answers</h2>
                     <p className="mt-1 text-[13px] text-[var(--mute)]">
-                      Each reply makes a new version (v{workspace.revisions.length + 1}), checks
-                      quotes against the reply, keeps exclusions and flags conflicts or new scope.
+                      When the client sends their answers back (on WhatsApp or by email), paste them
+                      here. The 8 boxes, risks and brand section update.
                     </p>
 
                     <form onSubmit={handleApplyReply} className="mt-4 space-y-3" noValidate>
@@ -989,6 +1010,33 @@ export default function HomePage() {
                 </div>
               )}
 
+              {activeTab === 'questions' && (
+                <CollabBar
+                  workspace={workspace}
+                  projectTitle={projectTitle}
+                  connectedProjectId={connectedProjectId}
+                  connectedStatus={connectedStatus}
+                  lastSyncedAt={lastSyncedAt}
+                  onEnableConnected={(id) => setConnectedProjectId(id)}
+                  onLoadConnectedProject={(id) => {
+                    setConnectedProjectId(id);
+                    setActiveTab('overview');
+                  }}
+                  onDisconnectOrDeleted={() => {
+                    setConnectedProjectId(null);
+                    setConnectedStatus(null);
+                    setConnectedQuestions([]);
+                    setShareSessions([]);
+                    setClientResponses([]);
+                    setProposals([]);
+                    setAcknowledgments([]);
+                    setScopeDiffs([]);
+                    setClientImages([]);
+                  }}
+                />
+              )}
+
+              {activeTab === 'proposal' && <StepHint step={3} />}
               {activeTab === 'proposal' && (
                 <ProposalView
                   workspace={workspace}
@@ -1045,6 +1093,7 @@ export default function HomePage() {
                 </div>
               )}
 
+              {moreVisible && MORE_TABS.some((t) => t.id === activeTab) && (
               <section className="no-print border-l-2 border-[var(--g)] bg-[var(--g4)] p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-3">
                   <label htmlFor="workspace-category" className="font-semibold">
@@ -1069,6 +1118,7 @@ export default function HomePage() {
                   <span className="text-xs text-[var(--mute)]">{workspace.categoryReason}</span>
                 </div>
               </section>
+              )}
             </div>
           )}
 
