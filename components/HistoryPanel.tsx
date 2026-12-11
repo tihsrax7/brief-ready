@@ -1,8 +1,15 @@
 'use client';
 
+import { useState } from 'react';
+import { getCurrentIdToken } from '@/lib/firebase/client';
+import { formatAmount } from '@/lib/proposal';
 import type {
+  ClientResponse,
   ProjectRevision,
+  ProposalSnapshot,
+  ScopeAcknowledgment,
   ScopeBaseline,
+  ScopeChangeDiffItem,
   ScopeChangeNotice,
   SourceMessage,
 } from '@/lib/types';
@@ -14,6 +21,12 @@ type HistoryPanelProps = {
   baseline: ScopeBaseline | null;
   scopeChanges: ScopeChangeNotice[];
   onSetBaseline: () => void;
+  connectedProjectId?: string | null;
+  responses?: ClientResponse[];
+  proposals?: ProposalSnapshot[];
+  acknowledgments?: ScopeAcknowledgment[];
+  scopeDiffs?: ScopeChangeDiffItem[];
+  onRefreshSync?: () => Promise<void>;
 };
 
 export function HistoryPanel({
@@ -22,19 +35,56 @@ export function HistoryPanel({
   baseline,
   scopeChanges,
   onSetBaseline,
+  connectedProjectId,
+  responses = [],
+  proposals = [],
+  acknowledgments = [],
+  scopeDiffs = [],
+  onRefreshSync,
 }: HistoryPanelProps) {
   const messageMap = new Map(messages.map((m) => [m.id, m]));
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+
+  async function handleScopeAction(reqId: string, action: 'ACCEPT' | 'REJECT' | 'DEFER') {
+    if (!connectedProjectId) return;
+    const token = await getCurrentIdToken();
+    if (!token) return;
+    setBusyId(reqId);
+    setActionStatus(null);
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(connectedProjectId)}/scope-changes/${encodeURIComponent(reqId)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ action }),
+        },
+      );
+      if (!res.ok) {
+        setActionStatus('Could not update scope change.');
+        return;
+      }
+      if (onRefreshSync) await onRefreshSync();
+      setActionStatus(`Scope change marked ${action}.`);
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Version History & Scope Baseline
+            Version History, Proposals & Scope Baseline
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Every client message creates an immutable revision. Setting a working baseline lets
-            BriefReady flag post-baseline additions as potential scope creep.
+            Every client message creates an immutable revision. Working baselines stay distinct from
+            client-acknowledged proposals.
           </p>
         </div>
 
@@ -53,6 +103,100 @@ export function HistoryPanel({
             Working Scope Baseline Active (Snapshot at {baseline.revisionId})
           </p>
           <p className="mt-0.5">{baseline.note}</p>
+        </div>
+      )}
+
+      {acknowledgments.length > 0 && (
+        <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
+          <p className="font-semibold">
+            Client-Acknowledged Proposal History ({acknowledgments.length})
+          </p>
+          <ul className="mt-1.5 space-y-1">
+            {acknowledgments.map((ack) => (
+              <li key={ack.id}>
+                Proposal v{ack.proposalVersion} acknowledged on{' '}
+                {new Date(ack.acknowledgedAt).toLocaleString()} · Hash{' '}
+                <span className="font-mono">{ack.proposalHash.slice(0, 12)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {proposals.length > 0 && (
+        <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
+          <h3 className="font-semibold uppercase tracking-wide text-slate-800">
+            Proposal Snapshots ({proposals.length})
+          </h3>
+          <ul className="mt-1.5 space-y-1">
+            {proposals.map((p) => (
+              <li key={p.id}>
+                <strong>v{p.version}</strong> [{p.status}] ·{' '}
+                {formatAmount(p.totalMinorUnits / 100, p.currency)} · Rev {p.revisionId} · Hash{' '}
+                <span className="font-mono">{p.integrityHash.slice(0, 12)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {scopeDiffs.length > 0 && (
+        <div className="space-y-2 rounded border border-amber-300 bg-amber-50 p-3 text-xs">
+          <h3 className="font-semibold uppercase tracking-wide text-amber-950">
+            Changes vs. Latest Proposal Baseline ({scopeDiffs.length})
+          </h3>
+          {scopeDiffs.map((diff) => {
+            const reqId = diff.id.replace(/^diff-/, '');
+            return (
+              <div key={diff.id} className="rounded border border-amber-200 bg-white p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-900">
+                    [{diff.kind}] {diff.currentSummary}
+                  </p>
+                  {connectedProjectId && diff.decisionStatus === 'PENDING' && !diff.id.startsWith('diff-removed-') && (
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busyId === reqId}
+                        onClick={() => handleScopeAction(reqId, 'ACCEPT')}
+                        className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-medium hover:bg-slate-100"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === reqId}
+                        onClick={() => handleScopeAction(reqId, 'DEFER')}
+                        className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-medium hover:bg-slate-100"
+                      >
+                        Defer
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === reqId}
+                        onClick={() => handleScopeAction(reqId, 'REJECT')}
+                        className="rounded border border-slate-300 px-2 py-0.5 text-[11px] font-medium hover:bg-slate-100"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {diff.previousSummary && (
+                  <p className="mt-1 text-slate-700">Previous: {diff.previousSummary}</p>
+                )}
+                {diff.evidenceQuotes.length > 0 && (
+                  <p className="mt-1 font-mono text-[11px] text-slate-700">
+                    Evidence: “{diff.evidenceQuotes.join('”, “')}”
+                  </p>
+                )}
+                <p className="mt-1 text-slate-700">
+                  Affects: {diff.affectedDecisions.join(', ')} · {diff.qualitativeImpact}
+                </p>
+              </div>
+            );
+          })}
+          {actionStatus && <p className="font-semibold text-emerald-900">{actionStatus}</p>}
         </div>
       )}
 
@@ -78,6 +222,22 @@ export function HistoryPanel({
               </ul>
             </div>
           ))}
+        </div>
+      )}
+
+      {responses.length > 0 && (
+        <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
+          <h3 className="font-semibold uppercase tracking-wide text-slate-800">
+            Structured Client Portal Answers ({responses.length})
+          </h3>
+          <ul className="mt-1.5 space-y-1">
+            {responses.map((r) => (
+              <li key={r.id}>
+                <strong>[{r.status}]</strong> {r.normalizedText ?? String(r.value)} ·{' '}
+                {new Date(r.submittedAt).toLocaleString()}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

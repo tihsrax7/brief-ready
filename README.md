@@ -18,6 +18,9 @@ Freelancers frequently receive incomplete or ambiguous project requests over Wha
 - **Clarity Score & Readiness Gate (`lib/readiness.ts`):** Preserves the transparent `n / 8` Clarity Score alongside `NOT_READY`, `NEEDS_CLARIFICATION`, `READY_FOR_REVIEW`, and `READY_FOR_APPROVAL`.
 - **Adaptive Project Templates & Hinglish (`lib/templates.ts`, `lib/rules/hinglish.ts`):** Supports 9 project categories and common Romanized Hinglish request patterns while keeping original quotes intact.
 - **Live Trust Inspector (`lib/trace.ts`):** Reports real post-execution pipeline stages, timings, candidate rejections, and includes a controlled test-fixture demonstration mode.
+- **Interactive Client Clarification Portal & Auto-Sync (`app/answer/page.tsx`, `lib/collab/`):** Supports both zero-server stateless `#a=` WhatsApp links and opt-in Connected Mode with scoped expiring tokens, typed/conditional questions, idempotent submissions, and automatic workspace revision sync.
+- **Quote-Ready Proposals, Integrity Hashing & Scope Acknowledgment (`lib/proposal.ts`, `lib/collab/proposal-lifecycle.ts`, `app/proposal/[token]/page.tsx`):** Separates confirmed scope, assumptions, exclusions, and deferred items; uses freelancer-entered pricing with integer minor-unit totals; issues immutable SHA-256 verified snapshots; records explicit client scope acknowledgment; and tracks post-acknowledgment scope changes.
+- **Dependency, Feasibility & Acceptance Intelligence (`lib/dependencies.ts`, `lib/feasibility.ts`, `lib/acceptance.ts`):** Surfaces downstream feature dependencies, categorized architectural/security feasibility warnings, and separates subjective quality words from measurable acceptance checks.
 - **Professional Exports (`lib/brief.ts`, `lib/export.ts`):** Plain Text, Markdown, JSON, and print-ready PDF styles keeping `"To be confirmed"` intact for unconfirmed fields.
 
 ---
@@ -43,6 +46,7 @@ Request / Reply -> Input Validation & Optional PII Masking
 - **Styling:** Tailwind CSS `4.1.4`
 - **Validation:** Zod `3.24.2`
 - **AI:** Google Gemini REST API (`gemini-3.5-flash-lite`, free tier, server-side only, optional; rules-only fallback)
+- **Optional Cloud Collaboration:** Firebase Authentication + Cloud Firestore via `firebase-admin` (server-side only) and `firestore.rules` (deny-by-default)
 - **Testing & Eval:** Vitest `3.1.2`, `tsx` `4.19.3`, ESLint `9.25.0`
 
 ---
@@ -61,6 +65,7 @@ Request / Reply -> Input Validation & Optional PII Masking
    - `AI_DAILY_LIMIT` / `AI_PER_MINUTE_LIMIT`: Caps on Gemini calls (defaults 200 per day, 8 per minute). When reached, the app falls back to rules-only mode.
    - `GEMINI_MODEL`: Model ID (defaults to `gemini-3.5-flash-lite`).
    - `AI_DISABLED`: Set `true` to force deterministic rules-only mode.
+   - **Optional Connected Mode (Firebase):** Set `GOOGLE_APPLICATION_CREDENTIALS` (or `FIREBASE_SERVICE_ACCOUNT_JSON`) + `FIREBASE_PROJECT_ID` on the server, and `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` for client sign-in. Leave blank to run in 100% Local-Only Mode.
 3. **Run development server:**
    ```bash
    npm run dev
@@ -68,7 +73,8 @@ Request / Reply -> Input Validation & Optional PII Masking
    Open `http://localhost:3000`.
 4. **Verification commands:**
    - `npm test` — Run all Vitest unit, integration, security, regression, and acceptance tests.
-   - `npm run eval` — Run the benchmark harness and write `eval-results.md` + `docs/EVALUATION_RESULTS.md`.
+   - `npm run eval` — Run the synthetic benchmark harness and write `eval-results.md` + `docs/EVALUATION_RESULTS.md`.
+   - `npm run eval:real` — Run the real-world evaluation harness over `fixtures/real/*.json` (`docs/REAL_WORLD_TESTING.md`).
    - `npm run lint` — Run ESLint.
    - `npx tsc --noEmit` — Strict TypeScript check.
    - `npm run build` — Build production bundle.
@@ -77,8 +83,8 @@ Request / Reply -> Input Validation & Optional PII Masking
 
 ## Privacy, Security & Limitations
 
-- **No Database / No Raw Telemetry:** BriefReady stores zero user accounts, database rows, or request logs (`console.log` is absent from `app/`, `components/`, and `lib/`).
-- **Server-Side Keys:** `GEMINI_API_KEY` is read only on the server (`lib/ai/extract.ts`).
+- **Hybrid Persistence (Local by Default):** In Local Mode (default), BriefReady stores zero user accounts, database rows, or request logs (`console.log` is absent from `app/`, `components/`, and `lib/`). Connected Mode is strictly opt-in, authenticates owners via Firebase ID tokens, hashes share tokens (`SHA-256`), enforces expiration and revocation server-side, and allows full project deletion.
+- **Server-Side Keys:** `GEMINI_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`, and `FIREBASE_SERVICE_ACCOUNT_JSON` stay server-side only.
 - **Optional PII Masking:** Masks common emails and Indian/international phone numbers (`[EMAIL_1]`, `[PHONE_1]`) before external AI calls when enabled.
 - **External Provider Note:** When hybrid AI mode is enabled with an API key, the masked request text is sent to the Google Gemini API. On Gemini's free tier, Google may use submitted content to improve its products, and the UI says so under the input box.
 - **Known Limitations:** Clause heuristics are conservative and not full NLU; Hinglish rules cover Romanized Hindi patterns; local evaluation uses synthetic/self-written fixtures until real anonymized data is collected. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
