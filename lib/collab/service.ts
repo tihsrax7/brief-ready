@@ -1,4 +1,4 @@
-import { verifyFirebaseOwnerToken, type OwnerTokenVerifier, type VerifiedOwner } from '../firebase/admin';
+import { getFirebaseAdminProblem, verifyFirebaseOwnerToken, type OwnerTokenVerifier, type VerifiedOwner } from '../firebase/admin';
 import type {
   ClarificationQuestion,
   ClientAnswerValue,
@@ -60,8 +60,11 @@ export async function authenticateOwner(
       response: {
         status: 503,
         json: {
-          error: 'Cloud collaboration is not configured on this server. Local-only mode remains available.',
+          error: getFirebaseAdminProblem()
+            ? 'Cloud sync is switched on but its server key could not be read. Your work is still saved in this browser.'
+            : 'Cloud collaboration is not configured on this server. Local-only mode remains available.',
           code: 'CLOUD_NOT_CONFIGURED',
+          ...(getFirebaseAdminProblem() ? { problem: getFirebaseAdminProblem() } : {}),
         },
       },
     };
