@@ -9,12 +9,15 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "eval:real": "tsx scripts/real-eval.ts"
   },
   "browserslist": [
     "defaults"
   ],
   "dependencies": {
+    "firebase": "^13.5.0",
+    "firebase-admin": "^14.6.0",
     "next": "^15.3.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

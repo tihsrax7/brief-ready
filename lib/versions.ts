@@ -106,6 +106,14 @@ function singleValue(req: Requirement): number | undefined {
   return undefined;
 }
 
+// Answers to "how should customers order or pay?".
+const ORDERING_KEYS: ReadonlySet<string> = new Set([
+  'feature.ordering',
+  'feature.whatsapp_ordering',
+  'feature.cash_on_delivery',
+  'feature.online_payments',
+]);
+
 /**
  * A reply is usually the client answering our questions. Where the earlier point was
  * open (unclear, or said both ways), the reply's answer replaces it instead of being
@@ -139,6 +147,31 @@ function settleOpenPointsWithReply(
         const drop = new Set(opposite.map((r) => r.id));
         next = next.filter((r) => !drop.has(r.id));
         settledKeys.add(inc.normalizedKey);
+      }
+      // 1b. "How should customers order?" answered ("Order form on the site", "Keep WhatsApp
+      // ordering", "Cash on delivery"): the open ordering point, or today's setup, is settled.
+      if (inc.decisionKey === 'features' && inc.status === 'CONFIRMED' && inc.intent === 'INCLUDE' && ORDERING_KEYS.has(inc.normalizedKey)) {
+        const open = next.filter(
+          (r) =>
+            r.decisionKey === 'features' &&
+            r.status === 'UNCLEAR' &&
+            !r.deferred &&
+            (r.currentSetup || ORDERING_KEYS.has(r.normalizedKey)),
+        );
+        if (open.length > 0) {
+          const drop = new Set(open.map((r) => r.id));
+          next = next.filter((r) => !drop.has(r.id));
+          for (const r of open) settledKeys.add(r.normalizedKey);
+        }
+      }
+      // 1c. A feature only seen on another site, now answered (now, later or not at all).
+      if (inc.decisionKey === 'features') {
+        const seen = next.filter((r) => r.referenceOnly && r.normalizedKey === inc.normalizedKey);
+        if (seen.length > 0) {
+          const drop = new Set(seen.map((r) => r.id));
+          next = next.filter((r) => !drop.has(r.id));
+          settledKeys.add(inc.normalizedKey);
+        }
       }
       continue;
     }

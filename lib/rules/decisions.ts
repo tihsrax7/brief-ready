@@ -294,7 +294,7 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
   const concreteFeaturePatterns: Array<{ pattern: RegExp; label: (q: string) => string }> = [
     {
       pattern:
-        /\b(?:our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi|donation\s+(?:button|page|form)|donations?|admission\s+form|table\s+booking|sms\s+reminders?|email\s+reminders?|whatsapp\s+button|notes\s+download|downloadable\s+notes|chat(?:bot)?|registration(?:\s+form)?|mobile\s+app|result\s+check|\d+\s*(?:(?:-|–|to)\s*\d+\s*)?products?|product\s+(?:listing|catalog(?:ue)?|page)s?|razorpay|stripe|payu|paytm|instamojo|cashfree)\b/gi,
+        /\b(?:order\s+(?:request\s+)?form|order\s+requests?|our\s+menu|digital\s+menu|menu\s+is\s+visible|menu|contact\s+form|enquiry\s+form|inquiry\s+form|quote\s+request\s+form|registration\s+form|photo\s+gallery|image\s+gallery|gallery|newsletter(?:\s+signup)?|search\s+bar|search|calendar|reviews|testimonials|blog\s+section|blog|rsvp\s+form|ticket\s+booking|live\s+chat|membership\s+plans?|google\s+maps?|location\s+map|location|instagram\s+link|social\s+media\s+links?|(?:pdf\s+)?catalog(?:ue)?|filters?|cash\s+on\s+delivery|upi|donation\s+(?:button|page|form)|donations?|admission\s+form|table\s+booking|sms\s+reminders?|email\s+reminders?|whatsapp\s+button|notes\s+download|downloadable\s+notes|chat(?:bot)?|registration(?:\s+form)?|mobile\s+app|result\s+check|\d+\s*(?:(?:-|–|to)\s*\d+\s*)?products?|product\s+(?:listing|catalog(?:ue)?|page)s?|razorpay|stripe|payu|paytm|instamojo|cashfree)\b/gi,
       label: (q) => `Feature: ${q}`,
     },
   ];
@@ -570,6 +570,12 @@ export function findBudgetMentions(request: string): BudgetHit[] {
   };
 
   const patterns: Array<{ re: RegExp; kind: BudgetHit['kind']; needsBudgetWord?: boolean }> = [
+    // Range first, so "15-20k tak" stays one range instead of "20k tak" plus a stray "15".
+    // Range: "25-30k", "₹10,000 to ₹15,000", "Budget 25 - 30 thousand"
+    {
+      re: new RegExp(`${MONEY_AMOUNT}\\s*(?:-|–|—|to)\\s*${MONEY_AMOUNT}`, 'gi'),
+      kind: 'range',
+    },
     // Max bound: "max 15k", "budget max 15k", "can't go above 15k", "not more than ₹10,000", "15k tak", "under $500"
     {
       re: new RegExp(
@@ -577,11 +583,6 @@ export function findBudgetMentions(request: string): BudgetHit[] {
         'gi',
       ),
       kind: 'max',
-    },
-    // Range: "25-30k", "₹10,000 to ₹15,000", "Budget 25 - 30 thousand"
-    {
-      re: new RegExp(`${MONEY_AMOUNT}\\s*(?:-|–|—|to)\\s*${MONEY_AMOUNT}`, 'gi'),
-      kind: 'range',
     },
     // Approximate: "around 15k", "20k ke aas paas", "lagbhag 1 lakh"
     {

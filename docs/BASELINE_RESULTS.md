@@ -23,3 +23,15 @@
 - **Missing decisions flagged (rules-only):** `15/15` fixtures with missing decisions
 - **Client reply loop (5 synthetic cases):** `8/8` (`100.0%`) open fields resolved correctly
 - **Live AI (`ai+rules`) mode:** **SKIPPED** (no `ANTHROPIC_API_KEY` configured in environment)
+
+## Round 3 Baseline (`v3`, Commit `b2c80ad` merged on `a892144`)
+
+**Verified At:** 2026-12-11T11:27:31+05:30
+
+| Check | Command | Outcome | Details |
+|---|---|---|---|
+| Unit & Integration Tests | `npm test` | **Passed** | 26 test files, 205/205 tests passed (`vitest run`) |
+| TypeScript | `npx tsc --noEmit` | **Passed** | 0 errors (strict mode) |
+| ESLint | `npm run lint` | **Passed** | 0 errors, 0 warnings |
+| Production Build | `npm run build` | **Passed** | `/`, `/answer`, `/api/review` built cleanly |
+| Real-World Eval | `npm run eval:real` | **Pending Data** | `0` real anonymized messages collected yet in `fixtures/real/` |

@@ -45,7 +45,7 @@ export function detectHinglishRequirements(
   const THING = String.raw`(?:website|web\s*site|site|app|store|logo|landing\s+page|portfolio|video|reel|e-?commerce\s+(?:site|store|website))`;
   const MAKE = String.raw`(?:chahiye|banana\s+hai|banani\s+hai|banwana\s+hai|banwani\s+hai|bana\s+do|bana\s+de|bana\s+dijiye|bana\s+dena|bana\s+doge|banao|edit\s+karna\s+hai|karna\s+hai|karwana\s+hai|karwani\s+hai|design\s+karwana\s+hai|design\s+karna\s+hai|redesign\s+karna\s+hai)`;
   const purposePatterns: RegExp[] = [
-    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,3}(?:ke|ki)\s+liye\s+(?:ek\s+)?${THING}\b(?:\s+${MAKE})?`, 'i'),
+    new RegExp(String.raw`\b(?:[a-z-]+\s+){1,3}(?:ke|ki)\s+liye\s+(?:ek\s+)?(?:[a-z-]+\s+){0,2}${THING}\b(?:\s+${MAKE})?`, 'i'),
     new RegExp(String.raw`\b${THING}\s+${MAKE}\s+(?:meri|mere|mera|humari|humare|humara|apni|apne|apna)?\s*(?:[a-z-]+\s+){0,2}(?:ke|ki)\s+liye\b`, 'i'),
     new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?(?:[a-z-]+\s+){0,2}${THING}\s+${MAKE}`, 'i'),
     new RegExp(String.raw`\b(?:[a-z-]+\s+){1,2}(?:ka|ki|ke)\s+(?:ek\s+)?(?:[a-z-]+\s+){0,1}(?:website|web\s*site|app)\b`, 'i'),
