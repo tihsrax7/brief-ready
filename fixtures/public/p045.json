@@ -1,0 +1,25 @@
+{
+  "id": "p045",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/local-service-info-website",
+  "title": "Local Service Info Website",
+  "posted": "about 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Local Service Info Website\nBudget: ₹1500-12500 INR, Paid on delivery\n\nThe goal is straightforward: I need a clean, modern website whose main purpose is to show information about my business and services. The business itself is a local service operation—think cleaning, repair, or beauty—so the site has to reassure neighbourhood customers, outline what I do, and make it effortless for them to reach me.\n\nI’m picturing a responsive, mobile-first design with a Home page that instantly states my value, dedicated sections for each service, an easy-to-scan service-area map, and a prominent contact panel with a click-to-call button and short enquiry form. Visual consistency, fast loading, and basic on-page SEO (meta titles, descriptions, friendly URLs) are important so potential clients can actually find me.\n\nI’m comfortable with WordPress, Elementor, or another mainstream CMS because I want to edit text and photos myself after launch. You’ll handle setup on my existing hosting, theme or template customisation, and any lightweight graphics needed for a polished finish. Once the site is live, a brief hand-over document or screen-share walk-through will close the loop.\n\nDeliverables:\n• Fully developed, responsive brochure-style website (up to 7 pages)\n• Contact form and click-to-call phone link configured\n• Basic on-page SEO and speed optimisation applied\n• Final deployment to my hosting plus hand-over instructions\n\nIf this matches your skill set and timeline, let’s get it built.",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

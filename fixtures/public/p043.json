@@ -1,0 +1,25 @@
+{
+  "id": "p043",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/website-design/sanitaryware-showroom-marketing-website",
+  "title": "Sanitaryware Showroom Marketing Website",
+  "posted": "about 1 month before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Sanitaryware Showroom Marketing Website\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI need a lightweight catalog website to showcase our sanitaryware and bathroom fittings. The goal is to generate local customer inquiries and drive showroom visits.\n\nThe products we offer include:\n- Bathroom sanitaryware such as toilets and basins\n- Faucets, showers, and bathroom accessories\n- Tiles, vanities, and complete bathroom sets\n\nThe main ways customers should be able to contact us are via:\n- WhatsApp chat for product questions and quotes\n- Phone calls to the showroom\n- Visiting the showroom using map directions\n\nEach product in the online catalog should include:\n- Photos\n- Product name\n- Price\n- Sizes\n- Colors\n- Key details\n- WhatsApp inquiry button\n\nIdeal skills and experience:\n- Proficiency in web development\n- Experience with WhatsApp Business integration\n- Knowledge of effective social media marketing strategies\n- Attention to detail for catalog accuracy",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p038",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/community-matrimony-platform-development",
+  "title": "Community Matrimony Platform Development",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Community Matrimony Platform Development\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI'm looking to develop a complete matrimony platform tailored for a specific community. The platform should allow users to create profiles, find matches, and communicate through messaging.\n\nKey Features:\n- User Profiles: Detailed profiles with photos and personal information.\n- Matching Algorithm: Smart suggestions based on user preferences and community values.\n- Messaging System: Secure in-app chat for members to connect.\n- Community Access: Open sign-up with administrator verification for added security.\n\nIdeal Skills & Experience:\n- Expertise in web and mobile app development\n- Experience with matchmaking algorithms\n- Strong background in UI/UX design for an intuitive user experience\n- Knowledge of security measures to protect user data\n\nLooking forward to your bids!",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

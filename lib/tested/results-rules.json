@@ -1,0 +1,2867 @@
+{
+  "runOn": "2026-12-11",
+  "mode": "rules",
+  "summary": {
+    "posts": 54,
+    "total": 432,
+    "exact": 243,
+    "exactRate": 0.5625,
+    "gaps": 265,
+    "gapsCaught": 253,
+    "gapCatchRate": 0.9547169811320755,
+    "confirmedItems": 95,
+    "quoted": 95,
+    "quotedRate": 1,
+    "falseConfirmed": 12,
+    "overCautious": 121,
+    "medianMs": 4,
+    "byDecision": {
+      "purpose": {
+        "exact": 26,
+        "total": 54,
+        "rate": 0.48148148148148145
+      },
+      "pages": {
+        "exact": 30,
+        "total": 54,
+        "rate": 0.5555555555555556
+      },
+      "features": {
+        "exact": 17,
+        "total": 54,
+        "rate": 0.3148148148148148
+      },
+      "content_owner": {
+        "exact": 38,
+        "total": 54,
+        "rate": 0.7037037037037037
+      },
+      "deadline": {
+        "exact": 51,
+        "total": 54,
+        "rate": 0.9444444444444444
+      },
+      "budget": {
+        "exact": 5,
+        "total": 54,
+        "rate": 0.09259259259259259
+      },
+      "hosting_domain": {
+        "exact": 43,
+        "total": 54,
+        "rate": 0.7962962962962963
+      },
+      "done_criteria": {
+        "exact": 33,
+        "total": 54,
+        "rate": 0.6111111111111112
+      }
+    },
+    "confusion": {
+      "CONFIRMED": {
+        "CONFIRMED": 46,
+        "UNCLEAR": 79,
+        "MISSING": 42
+      },
+      "UNCLEAR": {
+        "CONFIRMED": 12,
+        "UNCLEAR": 19,
+        "MISSING": 54
+      },
+      "MISSING": {
+        "CONFIRMED": 0,
+        "UNCLEAR": 2,
+        "MISSING": 178
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "p001",
+      "mode": "rules",
+      "ms": 76,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a straightforward informational site",
+          "quote": "need a straightforward informational site",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Pages specified: three pages",
+          "quote": "three pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Contact page",
+          "quote": "Contact page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integrations",
+          "quote": "integrations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Relative timeline (needs exact date): within a week",
+          "quote": "within a week",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $10-100 USD",
+          "quote": "$10-100 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Stated budget: $100",
+          "quote": "$100",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): hosting",
+          "quote": "hosting",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "You mentioned “within a week”. What exact date do you need the site live by?",
+        "You mentioned “integrations”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p002",
+      "mode": "rules",
+      "ms": 10,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a business website",
+          "quote": "need a business website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹750-1250 INR",
+          "quote": "₹750-1250 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p003",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Create a Personal Portfolio Website",
+          "quote": "Create a Personal Portfolio Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p004",
+      "mode": "rules",
+      "ms": 25,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: need a professional website",
+          "quote": "need a professional website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p005",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p006",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for my domain and hosting business",
+          "quote": "website for my domain and hosting business",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Home page",
+          "quote": "Home page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Contact page",
+          "quote": "Contact page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): Hosting Website Design",
+          "quote": "Hosting Website Design",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p007",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need an IELTS practice website",
+          "quote": "need an IELTS practice website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p008",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: need a professional company services website",
+          "quote": "need a professional company services website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: contact form",
+          "quote": "contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Hosting/domain: registered domain",
+          "quote": "registered domain",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p009",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Registration",
+          "quote": "Registration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p010",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: create a comprehensive school website",
+          "quote": "create a comprehensive school website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: calendar",
+          "quote": "calendar",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: location",
+          "quote": "location",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Unclear done criteria: after launch",
+          "quote": "after launch",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p011",
+      "mode": "rules",
+      "ms": 8,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: registration",
+          "quote": "registration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Relative timeline (needs exact date): 1–2 weeks",
+          "quote": "1–2 weeks",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): hosting",
+          "quote": "hosting",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Done criteria: mobile-responsive",
+          "quote": "mobile-responsive",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "You mentioned “1–2 weeks”. What exact date do you need the site live by?",
+        "You mentioned “integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p012",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build Our Handmade Shop",
+          "quote": "Build Our Handmade Shop",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product listings",
+          "quote": "product listings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $2-8 USD",
+          "quote": "$2-8 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p013",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: need a simple website",
+          "quote": "need a simple website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Integration",
+          "quote": "Integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p014",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need my website",
+          "quote": "need my website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $200-450 AUD",
+          "quote": "$200-450 AUD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p015",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a Shopify store",
+          "quote": "need a Shopify store",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product pages",
+          "quote": "product pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $15-25 AUD",
+          "quote": "$15-25 AUD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p016",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: site for selling my services",
+          "quote": "site for selling my services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): booking system",
+          "quote": "booking system",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Online payment",
+          "quote": "Online payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹400-750 INR",
+          "quote": "₹400-750 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “booking system”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p017",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): dashboard",
+          "quote": "dashboard",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “dashboard”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p018",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: create a professional website",
+          "quote": "create a professional website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Appointment booking",
+          "quote": "Appointment booking",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p019",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: calendar",
+          "quote": "calendar",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: gallery",
+          "quote": "gallery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): domain and source code",
+          "quote": "domain and source code",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Done criteria: mobile responsive",
+          "quote": "mobile responsive",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p020",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build a Physical Product Store",
+          "quote": "Build a Physical Product Store",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): online payments",
+          "quote": "online payments",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product catalog",
+          "quote": "product catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: €250-750 EUR",
+          "quote": "€250-750 EUR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “online payments”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p021",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build a Fashion Directory Website",
+          "quote": "Build a Fashion Directory Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: search",
+          "quote": "search",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: £20-250 GBP",
+          "quote": "£20-250 GBP",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): domain will be provided",
+          "quote": "domain will be provided",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p022",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: create a not-for-profit website",
+          "quote": "create a not-for-profit website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: €750-1500 EUR",
+          "quote": "€750-1500 EUR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p023",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Store for US Currency",
+          "quote": "Store for US Currency",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: search",
+          "quote": "search",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: filters",
+          "quote": "filters",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product catalog",
+          "quote": "product catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p024",
+      "mode": "rules",
+      "ms": 1,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p025",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Registration Form",
+          "quote": "Registration Form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p026",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: store for international selling and shipping",
+          "quote": "store for international selling and shipping",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): checkout",
+          "quote": "checkout",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product listings",
+          "quote": "product listings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: €30-250 EUR",
+          "quote": "€30-250 EUR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “checkout”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p027",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a polished portfolio website",
+          "quote": "need a polished portfolio website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p028",
+      "mode": "rules",
+      "ms": 1,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Vague urgency (not a date): Urgent",
+          "quote": "Urgent",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $2-5 AUD",
+          "quote": "$2-5 AUD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "You mentioned “Urgent”. What exact date do you need the site live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p029",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build a Company Website",
+          "quote": "Build a Company Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: location",
+          "quote": "location",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1000-4000 INR",
+          "quote": "₹1000-4000 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p030",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for my IT consulting service",
+          "quote": "website for my IT consulting service",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Integration",
+          "quote": "Integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p031",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for my apparel store",
+          "quote": "website for my apparel store",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Checkout",
+          "quote": "Checkout",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Checkout”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p032",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for my biogas and bioenergy company that strengthens our credibility and showcases our project experience",
+          "quote": "website for my biogas and bioenergy company that strengthens our credibility and showcases our project experience",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p033",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: create a comprehensive party ticketing website",
+          "quote": "create a comprehensive party ticketing website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p034",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Website for Business Showcase",
+          "quote": "Website for Business Showcase",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p035",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: build an album printing website",
+          "quote": "build an album printing website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹35000-50000 INR",
+          "quote": "₹35000-50000 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p036",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for me",
+          "quote": "website for me",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment gateway",
+          "quote": "payment gateway",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Cash on delivery",
+          "quote": "Cash on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Hosting/domain: already have the domain name and need an easy-to-navigate platform where I can receive orders for physical products (specifically radios) that require delivery",
+          "quote": "already have the domain name and need an easy-to-navigate platform where I can receive orders for physical products (specifically radios) that require delivery",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment gateway”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p037",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: create a company introduction website",
+          "quote": "create a company introduction website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p038",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: chat",
+          "quote": "chat",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: mobile app",
+          "quote": "mobile app",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p039",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: need a professional website",
+          "quote": "need a professional website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Contact pages",
+          "quote": "Contact pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: contact form",
+          "quote": "contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "You mentioned “need a professional website”. Could you share a bit more about the main goal and target audience?"
+      ]
+    },
+    {
+      "id": "p040",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a website or app",
+          "quote": "need a website or app",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p041",
+      "mode": "rules",
+      "ms": 2,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p042",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: website for IELTS learners to practice individual listening and reading sections",
+          "quote": "website for IELTS learners to practice individual listening and reading sections",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $1500-3000 USD",
+          "quote": "$1500-3000 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p043",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a lightweight catalog website",
+          "quote": "need a lightweight catalog website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalog",
+          "quote": "catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: chat",
+          "quote": "chat",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p044",
+      "mode": "rules",
+      "ms": 20,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: site for [BUSINESS] that balances modern minimalism with classic warmth",
+          "quote": "site for [BUSINESS] that balances modern minimalism with classic warmth",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: menu",
+          "quote": "menu",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Photo Gallery",
+          "quote": "Photo Gallery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Location",
+          "quote": "Location",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Google Map",
+          "quote": "Google Map",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: enquiry form",
+          "quote": "enquiry form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p045",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Pages specified: 7 pages",
+          "quote": "7 pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Home page",
+          "quote": "Home page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: enquiry form",
+          "quote": "enquiry form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Contact form",
+          "quote": "Contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Hosting/domain: my existing hosting",
+          "quote": "my existing hosting",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Unclear done criteria: after launch",
+          "quote": "after launch",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "What is the main goal of the project and who is it for?"
+      ]
+    },
+    {
+      "id": "p046",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: online store for physical products that ship nationwide and I need the full website put together—from the storefront design to the back-office tools that keep orders moving smoothly",
+          "quote": "online store for physical products that ship nationwide and I need the full website put together—from the storefront design to the back-office tools that keep orders moving smoothly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): admin panel",
+          "quote": "admin panel",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Payment gateway",
+          "quote": "Payment gateway",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalog",
+          "quote": "catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Vague urgency (not a date): right away",
+          "quote": "right away",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Done criteria: looks good on mobile",
+          "quote": "looks good on mobile",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "You mentioned “right away”. What exact date do you need the site live by?",
+        "You mentioned “admin panel”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p047",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: online store for physical products that will ship nationwide",
+          "quote": "online store for physical products that will ship nationwide",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Pages specified: single-page",
+          "quote": "single-page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): dashboard",
+          "quote": "dashboard",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalogue",
+          "quote": "catalogue",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product pages",
+          "quote": "product pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p048",
+      "mode": "rules",
+      "ms": 1,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: £20-250 GBP",
+          "quote": "£20-250 GBP",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p049",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "UNCLEAR",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Appointment Booking",
+          "quote": "Appointment Booking",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): dashboard",
+          "quote": "dashboard",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: Payment",
+          "quote": "Payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): signup",
+          "quote": "signup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: SMS reminder",
+          "quote": "SMS reminder",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "UNCLEAR",
+          "text": "Partial or unscheduled content ownership (copywriting unresolved): I will provide logo",
+          "quote": "I will provide logo",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): domain",
+          "quote": "domain",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Appointment Booking”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p050",
+      "mode": "rules",
+      "ms": 4,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Home",
+          "quote": "Home",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: About",
+          "quote": "About",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Services",
+          "quote": "Services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Contact",
+          "quote": "Contact",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p051",
+      "mode": "rules",
+      "ms": 7,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: portal for project creation",
+          "quote": "portal for project creation",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): admin panel",
+          "quote": "admin panel",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Registration",
+          "quote": "Registration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: search",
+          "quote": "search",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: filters",
+          "quote": "filters",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Calendar",
+          "quote": "Calendar",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): hosting environment",
+          "quote": "hosting environment",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “admin panel”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p052",
+      "mode": "rules",
+      "ms": 5,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): admin panel",
+          "quote": "admin panel",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Maximum budget ceiling: under 3",
+          "quote": "under 3",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): hosting or preferred cloud platform",
+          "quote": "hosting or preferred cloud platform",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 0,
+      "confirmedQuoted": 0,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p053",
+      "mode": "rules",
+      "ms": 3,
+      "decisions": {
+        "purpose": "MISSING",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: contact pages",
+          "quote": "contact pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: testimonials",
+          "quote": "testimonials",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: contact form",
+          "quote": "contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: chat",
+          "quote": "chat",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "What is the main goal of the project and who is it for?"
+      ]
+    },
+    {
+      "id": "p054",
+      "mode": "rules",
+      "ms": 6,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a complete website",
+          "quote": "need a complete website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integrations",
+          "quote": "integrations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalogue",
+          "quote": "catalogue",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Approximate or ranged budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p047",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/woocommerce/full-ecommerce-store-setup",
+  "title": "Full Ecommerce Store Setup",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Full Ecommerce Store Setup\nBudget: ₹600-1500 INR, Paid on delivery\n\nI need a production-ready online store for physical products that will ship nationwide. The core flow is simple: visitors browse the catalogue, add items to their cart, check out, and pay online through UPI. Once payment clears, I want the system to trigger the usual order-confirmation email and pass the order straight into the back-office dashboard so I can print packing slips and create shipping labels in one place.\n\nThe build should include:\n• A clean, responsive storefront with category and product pages\n• Cart and single-page checkout wired to a reliable UPI payment gateway\n• Real-time shipping rate calculation and order tracking links for customers\n• An admin panel where I can add/edit products, see orders at a glance, and update fulfilment status\n• Basic SEO settings (meta tags, sitemap) so the site is ready for indexing\n\nIf you prefer Shopify, WooCommerce, or another proven platform, let me know which fits best and why—speed, security, and low maintenance matter more to me than the specific stack. Once everything passes test transactions and a few sample shipments, the job is done.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

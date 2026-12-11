@@ -1,0 +1,25 @@
+{
+  "id": "p050",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/simple-travel-site-video",
+  "title": "Simple Travel Site & Video",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Simple Travel Site & Video\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI’m launching a small travel agency and need a straightforward digital presence that fits a starter budget yet still looks polished. The job splits into two clear deliverables:\n\n• A four-page website built around a modern, clean aesthetic. Pages: Home, About Us, Services, and Contact. Every page should load fast, display perfectly on mobile, and allow me to swap images or text without touching code—use WordPress, Webflow, or another lightweight CMS you’re comfortable with.\n• A 30-second marketing video that showcases our key destinations. Short, cinematic clips or high-quality stock footage are fine, as long as the final cut captures a sense of adventure, includes my logo and contact line at the end, and is formatted for both social media and the website hero section.\n\nPlease keep the overall approach lean; I’m happy to reuse a reputable template or royalty-free visuals to stay within budget. Let me know which platform you recommend for the site, what assets you’d need from me (logo, copy, footage suggestions), and a realistic turnaround time. A brief outline of milestones with a proportional payment split will help me green-light the project quickly.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "UNCLEAR",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

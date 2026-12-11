@@ -1,0 +1,25 @@
+{
+  "id": "p046",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/complete-ecommerce-store-development",
+  "title": "Complete Ecommerce Store Development",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Complete Ecommerce Store Development\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI’m ready to launch an online store for physical products that ship nationwide and I need the full website put together—from the storefront design to the back-office tools that keep orders moving smoothly.\n\nCore shopping experience\n• Shoppers must be able to add items to a cart, check out securely and pay with UPI as the primary method. If it is straightforward to bolt on cards or PayPal later, please keep that path open.\n• After purchase, customers should see real-time order status and tracking information pulled automatically from the chosen courier API.\n• A simple account area lets returning buyers save addresses, view past orders and reorder quickly.\n\nStore management\nAn intuitive admin panel should let me add or edit products, stock levels, prices and discount codes without touching code. Responsive design is a must so the catalog looks good on mobile and desktop.\n\nDeliverables\n– Production-ready ecommerce site hosted on my chosen platform (open to Shopify, WooCommerce or a comparable stack).\n– Payment gateway setup and live-transaction test with UPI.\n– Shipping and tracking integration verified with a sample order.\n– Admin documentation: short video or PDF walkthrough of day-to-day tasks.\n– Two weeks of post-launch support for bug fixes.\n\nI’m aiming for clean, modern UI, fast loading pages and straightforward navigation. Share a timeline and any questions you need answered so we can get started right away.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

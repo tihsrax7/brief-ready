@@ -1,0 +1,25 @@
+{
+  "id": "p035",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/custom-photo-album-design-website",
+  "title": "Custom Photo Album Design Website",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Custom Photo Album Design Website\nBudget: ₹35000-50000 INR, Paid on delivery\n\nI want to build an album printing website similar to [login to view URL], with a user-friendly online editor that lets customers design every page of their printed photo album themselves.\n\nCustomers should be able to upload photos and fully customize their albums, including photos and page layouts, cover style, size, paper type, text, captions, and backgrounds.\n\nThe page editor should provide tools to:\n- Add, crop, rotate, and move photos\n- Add text, captions, and stickers\n- Choose backgrounds, frames, and page layouts\n\nThe finished website should make it easy for customers to create a personalized album, review their design, and submit it for printing.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

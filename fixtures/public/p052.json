@@ -1,0 +1,25 @@
+{
+  "id": "p052",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/website-app-development-from-scratch",
+  "title": "Website/App Development From Scratch",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Website/App Development From Scratch\nBudget: $250-750 USD, Paid on delivery\n\nI’m starting with a clean sheet and need the entire build of a new website or app handled for me—from first sketch to live launch. At this stage the exact format is still flexible; what matters most is ending up with a modern, responsive product that runs smoothly on desktop and mobile, is easy for me to update, and can grow with future features.\n\nHere’s what I have in mind so far:\n\n• Discovery & planning: convert my rough ideas and goals into wireframes or mock-ups, choose the tech stack together (I’m open to popular options such as React, Vue, [login to view URL], Laravel, Django, or similar).\n• Design & UX: craft a clean, professional interface that reflects a trustworthy brand and provides a friction-free user experience.\n• Development: build front-end and back-end, integrate any required APIs, set up a simple CMS or admin panel for non-technical updates, and ensure strong security practices.\n• Testing & launch: perform cross-browser and device testing, handle deployment to my hosting or preferred cloud platform, and document the setup so I can maintain it afterwards.\n\nAcceptance criteria\n– Pages load in under 3 seconds on average broadband.\n– Fully responsive layout down to 320 px width.\n– Code passes basic accessibility checks (WCAG AA).\n– A short hand-over guide explains how to edit content, run updates, and back up the site/app.\n\nIf this sounds like a build you can take ownership of, let me know which stack you recommend, a rough timeline, and examples of similar projects you’ve shipped.",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

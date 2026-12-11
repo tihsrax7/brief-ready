@@ -3,6 +3,10 @@
 Goal: check BriefReady on **real** client messages, not ones we wrote ourselves.
 No message, label or result in this repo may be made up.
 
+> **Done for Round 3:** we tested on 54 real public client requests (job posts with source links).
+> See `docs/PUBLIC_POSTS_TESTING.md` and the in-app page `/tested`. The kit below stays for messages
+> collected directly from clients later.
+
 ## 1. Collect (target 50+)
 
 - Ask freelancers, agency friends, college clubs and small shop owners for client messages they

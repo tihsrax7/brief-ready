@@ -1,0 +1,25 @@
+{
+  "id": "p039",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/business-information-website-design-40858945",
+  "title": "Business Information Website Design",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Business Information Website Design\nBudget: ₹600-1500 INR, Paid on delivery\n\nI need a professional website that clearly presents information about my business and services. The site should include Home, About, Services, and Contact pages, with a clean, user-friendly layout that works well on desktop and mobile devices.\n\nVisitors should be able to call, email, or send a contact form directly through the website. Please ensure the contact details and form are easy to find and simple to use.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

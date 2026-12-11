@@ -1,0 +1,25 @@
+{
+  "id": "p004",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/business-website-showcase-work",
+  "title": "Business Website to Showcase Work",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Business Website to Showcase Work\nBudget: $250-750 USD, Paid on delivery\n\nI need a professional website that presents my business and services clearly while building trust with potential customers.\n\nThe website should prominently feature photos or examples of past work, supported by a well-organized layout that makes it easy for visitors to understand what I offer. I want a clean, credible design that helps strengthen my online presence and encourages customer enquiries.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

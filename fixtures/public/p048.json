@@ -1,0 +1,25 @@
+{
+  "id": "p048",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/auto-glass-repair-website",
+  "title": "UK Auto Glass Repair Website",
+  "posted": "about 1 month before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "UK Auto Glass Repair Website\nBudget: £20-250 GBP, Paid on delivery\n\nWebsite build for local business in the UK. Business is a automobile window and windscreen repair service. Simple website with point of contact directed to changeable contact details.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p006",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/wordpress-hosting-website-design",
+  "title": "WordPress Hosting Website Design",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "WordPress Hosting Website Design\nBudget: ₹600-1500 INR, Paid on delivery\n\nI need a neat, professional WordPress website for my domain and hosting business. The main goal is to showcase hosting plans clearly and collect customer enquiries.\n\nThe website should include:\n- Home page\n- Hosting plans page\n- About Us page\n- Contact page\n\nThe hosting plans should be easy to understand, visually organised, and designed to encourage visitors to contact me for more information. The site must be responsive, user-friendly, and easy for me to update through WordPress.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "MISSING"
+    }
+  }
+}

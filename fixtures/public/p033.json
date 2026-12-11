@@ -1,0 +1,25 @@
+{
+  "id": "p033",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/party-ticketing-website-development",
+  "title": "Party Ticketing Website Development",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Party Ticketing Website Development\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI'm looking to create a comprehensive party ticketing website. The platform's primary purpose is to sell tickets and manage guest entry at the door.\n\nKey Features:\n- Sell tickets for my events\n- Manage guest entry using a name check list\n- Collect guest information: name, email, phone number, Instagram ID\n\nIdeal Skills and Experience:\n- Experience in developing ticketing or event management websites\n- Knowledge of secure payment processing\n- User-friendly UI/UX design capabilities\n- Experience with database management for guest information\n- Familiarity with entry management systems\n\nIf you have a portfolio showcasing similar projects, please share it. Looking forward to your bids!",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p008",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/build-company-services-website",
+  "title": "Build Company Services Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build Company Services Website\nBudget: $250-750 USD, Paid on delivery\n\nI need a professional company services website built using the complete website content I will provide.\n\nThe website should include:\n- About us and services\n- A contact form and company email\n- A contact option for visitors to send a general message\n\nYou will also need to purchase and register the domain name, set up hosting/server access, and create the company email. Please include all required domain, hosting, and email setup costs within one overall project fee.\n\nThe final website should be fully functional, live on the registered domain, responsive across desktop and mobile devices, and ready for us to manage our company communications through the new email account.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

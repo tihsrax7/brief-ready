@@ -1,0 +1,25 @@
+{
+  "id": "p018",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/psychology-therapy-booking-website",
+  "title": "Psychology Therapy Booking Website",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Psychology Therapy Booking Website\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI'm seeking a skilled web developer to create a professional website aimed at helping people book therapy appointments. The site will need to facilitate the booking of in-person, video, and phone sessions.\n\nKey Requirements:\n- User-friendly interface for easy navigation\n- Secure login for privacy\n- Appointment booking system\n- Options for in-person, video, and phone sessions\n- Input fields for name and contact details, preferred date and time, and reason for seeking support\n- Responsive design for mobile and desktop users\n- SEO optimization to increase visibility\n\nIdeal Skills and Experience:\n- Proven experience in developing booking systems\n- Strong understanding of UX/UI design principles\n- Familiarity with SEO best practices\n- Experience in creating secure, responsive websites\n\nPlease provide a portfolio showcasing similar projects.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

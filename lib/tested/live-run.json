@@ -1,0 +1,9 @@
+{
+  "collectedOn": "2026-12-11",
+  "site": "brief-ready-ten-red.vercel.app",
+  "posts": 54,
+  "firstPassAI": 41,
+  "firstPassRulesFallback": 13,
+  "retriedUntilAI": 13,
+  "gapBetweenCallsSeconds": 8
+}

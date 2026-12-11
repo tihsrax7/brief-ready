@@ -1,0 +1,25 @@
+{
+  "id": "p011",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/launch-health-performance-website-fast",
+  "title": "Launch Health Performance Website Fast",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "business name replaced with [BUSINESS]",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Launch Health Performance Website Fast\nBudget: $30-250 USD, Paid on delivery\n\nWe are looking for a reliable web developer to launch [BUSINESS], a health, rehabilitation and human performance website.\n\nThe website design, branding, written content, graphics and functional React/TypeScript assessment application are already prepared. This project is primarily about implementation and integration, not development from scratch.\n\nScope of work:\nImplement a simple, attractive, mobile-responsive website using the existing design and graphic assets.\n\nIntegrate the existing 18-KPI assessment application, including the radar chart, personalised recommendations and seven-day starter program. No user registration required.\n\nEnable e-book and workbook sales using an established third-party commerce solution such as Payhip or other.\n\nCreate simple enquiry forms for personal consultations, training and workshops.\nAdd book launch notifications and a Mentoring Club waiting list.\nConfigure hosting, domain, SSL and basic SEO.\nComplete functionality testing and provide source code, ownership and handover instructions.\nProject requirements:\n\nMaximum reuse of existing code and materials.\nSimple architecture and minimal ongoing operating costs.\nNo custom backend, membership portal, AI integration or native mobile applications.\nClient ownership of source code and service accounts.\n30-day post-launch bug-fix support.\nExpected delivery: 1–2 weeks.\n\nPlease provide your fixed-price quotation, proposed technical approach, delivery timeline, anticipated recurring costs and examples of relevant work.\n\nWe are looking for a cost-effective solution that allows us to launch quickly and expand progressively as the business grows.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "CONFIRMED",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

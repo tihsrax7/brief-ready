@@ -1,0 +1,25 @@
+{
+  "id": "p029",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/build-company-website",
+  "title": "Build a Company Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build a Company Website\nBudget: ₹1000-4000 INR, Paid on delivery\n\nI need a Hyderabad-based developer who can work at my client’s location to create a new company or service website from scratch. The website should present the business professionally, be easy to navigate, and work smoothly across desktop and mobile devices.\n\nPlease share examples of similar company or service websites you have built, along with your availability for onsite work in Hyderabad. We will provide you claude subscription .",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

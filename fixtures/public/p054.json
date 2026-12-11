@@ -1,0 +1,25 @@
+{
+  "id": "p054",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/ecommerce/ecommerce-website-development-40781577",
+  "title": "Ecommerce Website Development",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Ecommerce Website Development\nBudget: $250-750 USD, Paid on delivery\n\nI need a complete website built to sell products and handle online bookings. The core of the project is the programming: front-end, back-end, database, and payment integrations that work smoothly together and stay easy for me to manage afterward.\n\nRight now I don’t have a finished design—I’m still sketching ideas—so I’ll share the concepts I have and would welcome suggestions on layout, UI, and any best-practice improvements you can bring. Once we agree on a look, you can move straight into coding.\n\nKey deliverables:\n• A responsive storefront with product or service catalogue, real-time availability, and secure checkout\n• Admin area where I can add, edit, and track inventory or bookings without touching code\n• Payment gateway and email notification setup\n• Basic SEO configuration and clear deployment instructions\n\nPlease use modern, widely supported tools; I’m flexible on the exact tech stack as long as it’s stable, scalable, and straightforward for ongoing maintenance. Let me know how you’d approach the build, which frameworks or platforms you’d recommend, and an estimated timeline from design hand-off to launch.",
+  "expected": {
+    "decisions": {
+      "purpose": "UNCLEAR",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

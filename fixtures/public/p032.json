@@ -1,0 +1,25 @@
+{
+  "id": "p032",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/graphic-design/biogas-company-website-design",
+  "title": "Biogas Company Website Design",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Biogas Company Website Design\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI need a professional, modern website for my biogas and bioenergy company that strengthens our credibility and showcases our project experience.\n\nThe site should present our work clearly and visually, including:\n- Biogas plants and installations\n- Waste-to-energy and recycling projects\n- Renewable energy projects for farms or businesses\n\nIt should make a strong impression on investors and business partners, farmers and industrial customers, and government agencies and local communities. The design should communicate reliability, technical expertise, sustainability, and real-world project capability.\n\nPlease create a polished, responsive website design with clear project presentation, strong visual hierarchy, and an easy-to-navigate structure suitable for a renewable energy business.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

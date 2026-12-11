@@ -1,0 +1,25 @@
+{
+  "id": "p007",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/ielts-writing-practice-website",
+  "title": "IELTS Writing Practice Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "IELTS Writing Practice Website\nBudget: ₹12500-37500 INR, Paid on delivery\n\nI need an IELTS practice website focused first on writing and speaking practice, designed primarily for students preparing on their own.\n\nThe initial version should let learners practise IELTS writing by responding to questions and receiving feedback. The experience should be clear, easy to use, and structured around independent study.\n\nPlease build the core website flow, including practice prompts, an answer-writing interface, and feedback delivery. The platform should be designed so speaking practice, recorded spoken answers with feedback, and sample questions with model answers can be added later.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}
