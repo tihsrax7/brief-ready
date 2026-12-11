@@ -75,6 +75,7 @@ Request / Reply -> Input Validation & Optional PII Masking
    - `npm test` — Run all Vitest unit, integration, security, regression, and acceptance tests.
    - `npm run eval` — Run the synthetic benchmark harness and write `eval-results.md` + `docs/EVALUATION_RESULTS.md`.
    - `npm run eval:real` — Run the real-world evaluation harness over `fixtures/real/*.json` (`docs/REAL_WORLD_TESTING.md`).
+   - `npm run eval:public` — Score BriefReady on 54 real public client requests in `fixtures/public/` (results page `/tested`, write-up `docs/PUBLIC_POSTS_TESTING.md`).
    - `npm run lint` — Run ESLint.
    - `npx tsc --noEmit` — Strict TypeScript check.
    - `npm run build` — Build production bundle.

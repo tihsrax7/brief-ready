@@ -97,7 +97,7 @@ describe('tested insights', () => {
     ];
     const misses = biggestMisses(cases, results);
     expect(misses[0]).toEqual({ decision: 'pages', misses: 2, want: 'UNCLEAR', got: 'MISSING', topCount: 2 });
-    expect(misses[1].decision).toBe('budget');
+    expect(misses[1]?.decision).toBe('budget');
     expect(misses).toHaveLength(2);
   });
 });

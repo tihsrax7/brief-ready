@@ -633,6 +633,12 @@ export default function HomePage() {
                 missing, backs every point with the client&apos;s own words, and writes the questions
                 to ask next.
               </p>
+              <a
+                href="/tested"
+                className="mt-5 inline-block border-b border-white/50 pb-0.5 text-[13.5px] text-white hover:border-white"
+              >
+                See how it did on real client requests →
+              </a>
             </div>
           )}
         </div>

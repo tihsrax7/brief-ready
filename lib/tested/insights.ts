@@ -31,7 +31,9 @@ export function biggestMisses(cases: PublicCase[], results: CaseResult[]): Miss[
       pairs.set(key, (pairs.get(key) ?? 0) + 1);
     }
     if (misses === 0) continue;
-    const [top, topCount] = [...pairs.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    const best = [...pairs.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    if (!best) continue;
+    const [top, topCount] = best;
     const [want, got] = top.split('>') as [Status, Status];
     out.push({ decision: k, misses, want, got, topCount });
   }

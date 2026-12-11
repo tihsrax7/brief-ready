@@ -3,6 +3,7 @@ import Link from 'next/link';
 import postsJson from '@/lib/tested/posts.json';
 import aiJson from '@/lib/tested/results-ai.json';
 import rulesJson from '@/lib/tested/results-rules.json';
+import liveRun from '@/lib/tested/live-run.json';
 import { DECISION_KEYS } from '@/lib/schema';
 import { scoreRun, type CaseResult, type PublicCase, type RunSummary } from '@/lib/tested/score';
 import { biggestMisses, handMarkMix } from '@/lib/tested/insights';
@@ -22,6 +23,14 @@ const rules = rulesJson as unknown as RunFile;
 // that the saved app output does not support.
 const aiSummary = scoreRun(posts, ai.results);
 const rulesSummary = scoreRun(posts, rules.results);
+// BriefReady marks every price range as Vague on purpose (a range still needs one final
+// number). The hand marks called a posted budget band Clear. Show the budget match both ways.
+const rangeAsVague = posts.map((p) =>
+  p.expected.decisions.budget === 'CONFIRMED' && /\d\s*-\s*\d/.test(p.text.split('\n')[1] ?? '')
+    ? { ...p, expected: { decisions: { ...p.expected.decisions, budget: 'UNCLEAR' as Status } } }
+    : p,
+);
+const aiRangeSummary = scoreRun(rangeAsVague, ai.results);
 const aiById = new Map(ai.results.map((r) => [r.id, r]));
 const rulesById = new Map(rules.results.map((r) => [r.id, r]));
 
@@ -345,7 +354,13 @@ export default function TestedPage() {
 
         <section aria-labelledby="weak" className="mt-16 border-t border-[var(--line)] pt-10">
           <h2 id="weak" className="serif text-[28px] font-semibold">Where it fell short</h2>
-          <ul className="mt-4 grid gap-6 sm:grid-cols-3">
+          <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-[var(--mute)]">
+            The most common real mistake: BriefReady sometimes treats general wishes like “responsive” or the site&apos;s
+            “Paid on delivery” label as a clear finish line, so it shows {aiSummary.falseConfirmed} points as Clear that a
+            careful reader would still ask about. Every Clear point did carry real words from the post, but the words
+            did not always prove the point.
+          </p>
+          <ul className="mt-6 grid gap-6 sm:grid-cols-3">
             {misses.map((m) => (
               <li key={m.decision} className="text-[13.5px] leading-relaxed">
                 <p className="font-semibold">{DECISION_NAMES[m.decision]}</p>
@@ -356,6 +371,12 @@ export default function TestedPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 max-w-3xl text-[13px] leading-relaxed text-[var(--mute)]">
+            About budget: BriefReady marks every price range as Vague on purpose, because a freelancer still needs one
+            final number before quoting. Our hand marks called a posted range Clear. If a range counts as Vague, budget
+            agrees on {aiRangeSummary.byDecision.budget.exact} of {posts.length} posts and the overall match becomes{' '}
+            {pct(aiRangeSummary.exactRate)}. We show the stricter number above.
+          </p>
         </section>
 
         <section aria-labelledby="method" className="mt-16 grid gap-10 border-t border-[var(--line)] pt-10 lg:grid-cols-2">
@@ -379,7 +400,12 @@ export default function TestedPage() {
               <li>These are public job posts, not WhatsApp chats from our own clients. Posts are often longer and tidier than real chats.</li>
               <li>All {posts.length} are in English. We found no public Hinglish requests we could use, so Hinglish is tested only in our own test set.</li>
               <li>The hand marks were written by one marker, our build assistant, not by several people. A second person could disagree on some Vague vs Not said calls.</li>
-              <li>The AI run used the live site on {ai.runOn}; AI answers can vary slightly between runs.</li>
+              <li>
+                The AI run used the live site on {liveRun.collectedOn}, one post every {liveRun.gapBetweenCallsSeconds} seconds. On the
+                first pass the free AI was busy for {liveRun.firstPassRulesFallback} of {liveRun.posts} posts and the app fell back to rules
+                only, as designed. We ran those again until the AI answered, so every result here used AI. AI answers can vary a little
+                between runs.
+              </li>
             </ul>
           </div>
         </section>
