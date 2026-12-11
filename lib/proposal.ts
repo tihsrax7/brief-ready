@@ -133,13 +133,34 @@ export function buildProposal(
   for (const req of workspace.requirements) {
     if (req.status === 'MISSING' || !PRICED_DECISIONS.has(req.decisionKey)) continue;
     const quote = quoteOf(req);
-    const base = { key: lineKey(req), decisionKey: req.decisionKey, title: cleanTitle(req.statement), quote };
-    if (req.intent === 'EXCLUDE' || req.deferred || req.referenceOnly) {
+    const excluded = req.intent === 'EXCLUDE' || req.deferred || req.referenceOnly;
+    // The same words can be ruled out in one message and asked for in a later one,
+    // so an exclusion gets its own key and never hides the later request.
+    const key = excluded ? `excluded:${lineKey(req)}` : lineKey(req);
+    const base = { key, decisionKey: req.decisionKey, title: cleanTitle(req.statement), quote };
+    if (excluded) {
       push({ ...base, group: 'excluded', note: exclusionNote(req) });
     } else if (req.status === 'CONFIRMED') {
       push({ ...base, group: 'now' });
     } else {
       push({ ...base, group: 'assumption', note: assumptionFor(req) });
+    }
+  }
+
+  // A later message can bring back something that was ruled out or deferred
+  // ("online payment baad mein" ... later "online payment launch pe hi chahiye").
+  // Then the old exclusion no longer holds, so it must not sit in both groups.
+  {
+    const titleOf = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const lastActive = new Map<string, number>();
+    lines.forEach((l, i) => {
+      if (l.group !== 'excluded') lastActive.set(titleOf(l.title), i);
+    });
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const l = lines[i];
+      if (!l || l.group !== 'excluded') continue;
+      const activeAt = lastActive.get(titleOf(l.title));
+      if (activeAt !== undefined && activeAt > i) lines.splice(i, 1);
     }
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compareScopeAgainstProposal, createProposalSnapshot } from '../lib/collab/proposal-lifecycle';
 import { buildVerifiedRequirementsReview } from '../lib/merge';
+import { buildProposal } from '../lib/proposal';
 import { createAnalysisTrace } from '../lib/trace';
 import { applyClientReplyToWorkspace, createWorkspaceFromInitialReview } from '../lib/workspace';
 
@@ -45,5 +46,26 @@ describe('client portal hosting answers (live check 12 Dec)', () => {
   ])('"%s" settles hosting and domain', (text) => {
     const o = buildVerifiedRequirementsReview(text, null, 'rules-only');
     expect(o.requirements.find((r) => r.decisionKey === 'hosting_domain')?.status).toBe('CONFIRMED');
+  });
+});
+
+describe('live check 12 Dec, second pass', () => {
+  it('a reply requirement never reuses an id from an earlier message', () => {
+    const o = buildVerifiedRequirementsReview(START, null, 'rules-only');
+    const ws = createWorkspaceFromInitialReview({ requestText: START, requirements: o.requirements, trace: trace(), replaced: o.replaced });
+    const text = 'Ek blog section bhi chahiye.';
+    const r = buildVerifiedRequirementsReview(text, null, 'rules-only', [], 'msg-2');
+    // AI ids restart at "1" for each message: copy an existing id onto the reply item.
+    const clash = r.requirements.map((x, i) => (i === 0 ? { ...x, id: ws.requirements[0]!.id } : x));
+    const after = applyClientReplyToWorkspace({ state: ws, replyText: text, replyRequirements: clash, replyTrace: trace(), replyMessageId: 'msg-2' });
+    const ids = after.requirements.map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('something brought back later is not also listed as "not in this quote"', () => {
+    const { after } = setup();
+    const p = buildProposal(after);
+    const payment = p.lines.filter((l) => /online payment/i.test(l.title));
+    expect(payment.some((l) => l.group === 'excluded')).toBe(false);
   });
 });
