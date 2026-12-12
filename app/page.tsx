@@ -1,5 +1,7 @@
 'use client';
 
+import { SeriousRisksPanel } from '@/components/SeriousRisksPanel';
+import { detectSeriousRisks } from '@/lib/rules/serious-risks';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { clearSession, loadSession, saveSession } from '@/lib/storage';
 import { getCurrentIdToken } from '@/lib/firebase/client';
@@ -507,6 +509,10 @@ export default function HomePage() {
   const messageNoteList = workspace && !isSavedExample ? messageNotes(firstMessageText) : [];
   const readTypos = workspace && !isSavedExample ? typoCorrections(firstMessageText) : [];
   const isOverview = activeTab === 'overview';
+  const seriousRisks = useMemo(
+    () => (workspace ? detectSeriousRisks(workspace.messages) : []),
+    [workspace],
+  );
   const purposeReq = workspace?.requirements.find((r) => r.decisionKey === 'purpose' && r.status !== 'MISSING');
   const moreVisible = showMoreTabs || MORE_TABS.some((t) => t.id === activeTab);
   const projectTitle = purposeReq ? projectTitleFrom(purposeReq.statement) : 'Your project';
@@ -856,7 +862,12 @@ export default function HomePage() {
             </div>
           ) : isOverview ? (
             <>
-              <div className="br-sheet br-rise-2 -mt-14">
+              {seriousRisks.length > 0 && (
+                <div className="br-rise-2 relative z-10 -mt-14 mb-6">
+                  <SeriousRisksPanel risks={seriousRisks} language={workspace.questionLanguage} />
+                </div>
+              )}
+              <div className={`br-sheet br-rise-2 ${seriousRisks.length > 0 ? '' : '-mt-14'}`}>
                 <StatusSplit statuses={DECISION_ORDER.map((k) => workspace.decisions[k])} />
                 <div className="grid grid-cols-1 xl:grid-cols-[1fr_440px]">
                   <DecisionGrid

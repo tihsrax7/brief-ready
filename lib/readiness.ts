@@ -1,4 +1,5 @@
 import { DECISION_KEYS } from './schema';
+import { detectSeriousRisks } from './rules/serious-risks';
 import type {
   AmbiguityScenario,
   DecisionApplicability,
@@ -33,8 +34,13 @@ export function evaluateReadiness(params: {
   risks: ScopeRisk[];
   ambiguities: AmbiguityScenario[];
   scopeChanges: ScopeChangeNotice[];
+  /** Client messages, checked for serious risks (adult content without checks, deceptive asks...). */
+  messages?: Array<{ id: string; text: string }>;
 }): ReadinessReport {
   const { requirements, decisions, applicability, conflicts, scopeChanges } = params;
+  const seriousRisks = detectSeriousRisks(params.messages ?? []).filter(
+    (r) => r.kind !== 'checks_switched_off',
+  );
 
   const confirmedCount = DECISION_KEYS.filter((k) => decisions[k] === 'CONFIRMED').length;
   const applicableKeys = DECISION_KEYS.filter((k) => applicability[k] !== 'NOT_APPLICABLE');
@@ -118,13 +124,26 @@ export function evaluateReadiness(params: {
     }
   }
 
+  // 0. Serious risks: never ready to quote while any is open.
+  blockers.unshift(
+    ...seriousRisks.map((risk) => ({
+      id: `blocker-${risk.id}`,
+      title: `Serious risk: ${risk.title}`,
+      reason: risk.why,
+      severity: 'CRITICAL' as const,
+    })),
+  );
+
   // Determine ReadinessState (distinct from ClarityScore!)
   const criticalCount = blockers.filter((b) => b.severity === 'CRITICAL').length;
   let state: ReadinessState;
   let explanation: string;
   const nextActions: string[] = [];
 
-  if (
+  if (seriousRisks.length > 0) {
+    state = 'NOT_READY';
+    explanation = `Not ready to quote: ${seriousRisks.length} serious ${seriousRisks.length === 1 ? 'risk needs' : 'risks need'} to be settled with the client first.`;
+  } else if (
     openConflicts.length > 0 ||
     decisions.purpose !== 'CONFIRMED' ||
     criticalCount >= 2 ||
@@ -145,6 +164,9 @@ export function evaluateReadiness(params: {
       'Every point is clear, backed by the client’s own words. Ready to send to the client for a final yes.';
   }
 
+  if (seriousRisks.length > 0) {
+    nextActions.push('Settle the serious risks with the client before you quote. The client should get proper legal advice.');
+  }
   if (openConflicts.length > 0) {
     nextActions.push('Ask the client which of their two answers is right.');
   }

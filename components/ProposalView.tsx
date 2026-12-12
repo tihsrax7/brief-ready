@@ -1,5 +1,6 @@
 'use client';
 
+import { SeriousRisksPanel } from './SeriousRisksPanel';
 import { useMemo, useState } from 'react';
 import { analyzeAcceptanceCriteria } from '@/lib/acceptance';
 import { getCurrentIdToken } from '@/lib/firebase/client';
@@ -214,7 +215,11 @@ export function ProposalView({
         <div>
           <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">
             Your proposal
-            {proposal.stillToConfirm.length > 0 ? ' · Draft (some points still open)' : ''}
+            {proposal.onHold.length > 0
+              ? ' · On hold (serious risks to settle first)'
+              : proposal.stillToConfirm.length > 0
+                ? ' · Draft (some points still open)'
+                : ''}
           </p>
           <h2 id="proposal-heading" className="serif text-[30px] leading-tight font-semibold">
             {projectTitle}
@@ -233,6 +238,16 @@ export function ProposalView({
           </button>
         </div>
       </div>
+
+      {proposal.onHold.length > 0 && (
+        <div className="mt-4">
+          <SeriousRisksPanel
+            risks={proposal.onHold}
+            language={workspace.questionLanguage}
+            context="proposal"
+          />
+        </div>
+      )}
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <label className="text-[13px]">
