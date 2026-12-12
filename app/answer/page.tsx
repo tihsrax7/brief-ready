@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ANSWER_LABELS,
   decodeAnswerPayload,
   formatClientAnswers,
   whatsappShareUrl,
@@ -13,6 +12,7 @@ import type {
   ClarificationQuestion,
   ClientAnswerValue,
   CreativeKit,
+  DecisionKey,
   QuestionLanguage,
 } from '@/lib/types';
 import { CreativeSection, type PendingImage } from '@/components/answer/CreativeSection';
@@ -20,52 +20,80 @@ import { EMPTY_KIT, isKitEmpty } from '@/lib/creative';
 
 const TEXT = {
   en: {
-    intro: (who: string, project?: string) =>
-      `${who} has a few quick questions${project ? ` about your ${project.charAt(0).toLowerCase()}${project.slice(1)}` : ''} before sending you a quote.`,
+    intro: (who: string | undefined, project?: string) => {
+      const what = project ? `your ${project.charAt(0).toLowerCase()}${project.slice(1)}` : 'your project';
+      return who ? `${who} has a few short questions about ${what}.` : `A few short questions about ${what}`;
+    },
+    skip: (who: string | undefined) =>
+      `Your answers help ${who ?? 'the person or team working on it'} understand exactly what you need, so the plan and the price are right. It takes about 2 minutes. Skip anything you are not sure about.`,
     progress: (done: number, total: number) => `${done} of ${total} answered`,
     sending: 'Sending pictures…',
-    someone: 'Your freelancer',
     orWrite: 'Or write your own answer',
     write: 'Your answer',
     preview: 'What will be sent',
     nothing: 'Answer at least one question, or tell us about your brand, to send.',
     whatsapp: 'Send on WhatsApp',
     copy: 'Copy answers',
-    copied: 'Copied. Paste it in your chat with the freelancer.',
+    copied: 'Copied. Now paste it in your chat with the person who sent you this link.',
     privacy: 'Your answers are not saved anywhere. They only go where you send them.',
     connectedPrivacy:
-      'Your answers sync directly to the freelancer’s project workspace so you do not need to copy-paste.',
-    broken: 'This link looks incomplete. Please ask your freelancer to send it again.',
-    skip: 'Takes about 2 minutes. Skip anything you are not sure about.',
-    saveProgress: 'Save progress',
+      'When you press Send, your answers go straight to the person who sent you this link. No copy-paste needed.',
+    broken: 'This link looks incomplete. Please ask the person who sent it to send it again.',
+    saveProgress: 'Save for later',
     submitAnswers: 'Send my answers',
     submitting: 'Submitting…',
     notDecided: 'Not decided yet',
   },
   hinglish: {
-    intro: (who: string, project?: string) =>
-      `${who} ke kuch chhote sawaal hain, quote bhejne se pehle${project ? ` (${project})` : ''}.`,
+    intro: (who: string | undefined, project?: string) => {
+      const what = project ? `aapke ${project.charAt(0).toLowerCase()}${project.slice(1)}` : 'aapke project';
+      return who ? `${who} ko ${what} ke baare mein kuch chhote sawaal poochhne hain.` : `${what.charAt(0).toUpperCase()}${what.slice(1)} ke baare mein kuch chhote sawaal`;
+    },
+    skip: (who: string | undefined) =>
+      `In jawabon se ${who ?? 'aapka kaam karne walon'} ko samajh aayega ki aapko exactly kya chahiye, taaki plan aur price sahi ho. Bas 2 minute lagenge. Jo pata nahi, chhod dijiye.`,
     progress: (done: number, total: number) => `${total} mein se ${done} ho gaye`,
     sending: 'Photos bhej rahe hain…',
-    someone: 'Aapke freelancer',
     orWrite: 'Ya apna jawab likhiye',
     write: 'Aapka jawab',
     preview: 'Ye bheja jayega',
     nothing: 'Bhejne ke liye kam se kam ek jawab dijiye, ya brand ke baare mein bataiye.',
     whatsapp: 'WhatsApp pe bhejiye',
     copy: 'Jawab copy kariye',
-    copied: 'Copy ho gaya. Freelancer ki chat mein paste kar dijiye.',
+    copied: 'Copy ho gaya. Ab jisne ye link bheja, unki chat mein paste kar dijiye.',
     privacy: 'Aapke jawab kahin save nahi hote. Sirf wahi jaate hain jahan aap bhejte hain.',
     connectedPrivacy:
-      'Aapke jawab seedhe freelancer ke workspace mein sync ho jayenge—copy-paste ki zarurat nahi.',
-    broken: 'Ye link poora nahi lag raha. Freelancer se dobara bhejne ko kahiye.',
-    skip: 'Bas 2 minute. Jo pata nahi, chhod dijiye.',
-    saveProgress: 'Progress save karein',
-    submitAnswers: 'Jawab submit karein',
+      'Send dabate hi aapke jawab seedhe link bhejne wale tak pahunch jayenge. Copy-paste ki zarurat nahi.',
+    broken: 'Ye link poora nahi lag raha. Jisne bheja, unse dobara bhejne ko kahiye.',
+    saveProgress: 'Baad ke liye save karein',
+    submitAnswers: 'Jawab bhejiye',
     submitting: 'Bhej rahe hain…',
     notDecided: 'Abhi decide nahi hua',
   },
 } as const;
+
+/** Short topic above each question, in the client's words (not the internal decision names). */
+const TOPIC: Record<'en' | 'hinglish', Record<DecisionKey, string>> = {
+  en: {
+    purpose: 'Goal',
+    pages: 'Pages',
+    features: 'What people can do on it',
+    content_owner: 'Text and photos',
+    deadline: 'Date',
+    budget: 'Budget',
+    hosting_domain: 'Web address and hosting',
+    done_criteria: 'When it is finished',
+  },
+  hinglish: {
+    purpose: 'Goal',
+    pages: 'Pages',
+    features: 'Site pe log kya karenge',
+    content_owner: 'Text aur photos',
+    deadline: 'Date',
+    budget: 'Budget',
+    hosting_domain: 'Website address aur hosting',
+    done_criteria: 'Kaam kab poora maana jaye',
+  },
+};
 
 type ConnectedPortalData = {
   session: { id: string; status: string; expiresAt: string };
@@ -122,7 +150,7 @@ function toSubmissionValue(
   q: ClarificationQuestion,
   val: ClientAnswerValue,
 ): string | string[] | number | boolean {
-  if (val.undecided || val.budgetMode === 'UNDECIDED') return 'Not decided';
+  if (val.undecided || val.budgetMode === 'UNDECIDED') return 'Not decided yet';
   if (q.type === 'MULTIPLE_CHOICE') return val.choices ?? (val.text ? [val.text] : []);
   if (q.type === 'YES_NO' && val.yesNo !== undefined) return val.yesNo;
   if (q.type === 'CURRENCY' && val.amount !== undefined) return val.amount;
@@ -281,7 +309,7 @@ export default function AnswerPage() {
       if (readyAnswers.length === 0 && isKitEmpty(kit)) {
         setSubmitBanner({
           kind: 'ok',
-          text: lang === 'hinglish' ? 'Shukriya! Photos freelancer tak pahunch gayi.' : 'Thank you! Your pictures reached your freelancer.',
+          text: lang === 'hinglish' ? 'Shukriya! Aapki photos pahunch gayi.' : 'Thank you! Your pictures have been sent.',
         });
         return;
       }
@@ -297,15 +325,15 @@ export default function AnswerPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setSubmitBanner({ kind: 'err', text: data.error ?? 'Could not submit responses.' });
+        setSubmitBanner({ kind: 'err', text: data.error ?? 'Could not send your answers. Please try again.' });
         return;
       }
       setSubmitBanner({
         kind: 'ok',
         text:
           lang === 'hinglish'
-            ? 'Shukriya! Aapke jawab freelancer tak pahunch gaye.'
-            : 'Thank you! Your answers reached your freelancer.',
+            ? 'Shukriya! Aapke jawab pahunch gaye.'
+            : 'Thank you! Your answers have been sent.',
       });
     } catch {
       setSubmitBanner({
@@ -326,7 +354,7 @@ export default function AnswerPage() {
     }
   }
 
-  const headerWho = connectedData?.freelancerName || payload?.f || t.someone;
+  const headerWho = connectedData?.freelancerName || payload?.f || undefined;
   const headerProject = connectedData?.projectTitle || payload?.p;
 
   return (
@@ -341,7 +369,7 @@ export default function AnswerPage() {
               <h1 className="serif mt-5 text-[30px] leading-tight font-semibold text-white">
                 {t.intro(headerWho, headerProject)}
               </h1>
-              <p className="mt-2 text-[14px] text-white/80">{t.skip}</p>
+              <p className="mt-2 text-[14px] text-white/80">{t.skip(headerWho)}</p>
             </>
           )}
         </div>
@@ -350,7 +378,7 @@ export default function AnswerPage() {
       <main className="mx-auto -mt-6 max-w-[680px] px-5 pb-16">
         {mode === 'loading' && (
           <p role="status" className="br-sheet p-6 text-[16px]">
-            Loading clarification questions…
+            Loading your questions…
           </p>
         )}
 
@@ -377,7 +405,7 @@ export default function AnswerPage() {
                 </div>
               </div>
               <span className="border border-[var(--line)] px-2.5 py-1 text-[12px] text-[var(--mute)]">
-                {visibleConnectedQuestions.length - answeredCount} unanswered
+                {visibleConnectedQuestions.length - answeredCount} left
               </span>
             </div>
 
@@ -389,7 +417,7 @@ export default function AnswerPage() {
                   <li key={q.id} className="border-b border-[var(--line)] pb-6 last:border-b-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[12px] tracking-[0.1em] text-[var(--mute)] uppercase">
-                        {i + 1} · {ANSWER_LABELS[primaryKey]}
+                        {i + 1} · {TOPIC[lang][primaryKey]}
                       </p>
                       <button
                         type="button"
@@ -506,10 +534,10 @@ export default function AnswerPage() {
                               }
                               className="br-input"
                             >
-                              <option value="FIXED">Fixed budget</option>
-                              <option value="MAX">{q.language === 'hinglish' ? 'Isse zyada nahi (max)' : 'Maximum ceiling'}</option>
+                              <option value="FIXED">{q.language === 'hinglish' ? 'Ek fixed amount' : 'One fixed amount'}</option>
+                              <option value="MAX">{q.language === 'hinglish' ? 'Isse zyada nahi (max)' : 'Up to (maximum)'}</option>
                               <option value="RANGE">{q.language === 'hinglish' ? 'Budget range (kam se zyada)' : 'Budget range'}</option>
-                              <option value="UNDECIDED">{q.language === 'hinglish' ? 'Abhi decide nahi hua' : 'Not decided'}</option>
+                              <option value="UNDECIDED">{q.language === 'hinglish' ? 'Abhi decide nahi hua' : 'Not decided yet'}</option>
                             </select>
                             <div className="flex gap-2">
                               <select
@@ -685,7 +713,7 @@ export default function AnswerPage() {
                 return (
                   <li key={i}>
                     <p className="text-[12px] tracking-[0.1em] text-[var(--mute)] uppercase">
-                      {i + 1} · {ANSWER_LABELS[q.d]}
+                      {i + 1} · {TOPIC[lang][q.d]}
                     </p>
                     <p className="mt-1 text-[17px] leading-snug font-semibold">{q.t}</p>
                     {q.o && q.o.length > 0 && (

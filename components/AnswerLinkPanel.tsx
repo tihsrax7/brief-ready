@@ -72,7 +72,7 @@ function PastWorkEditor({ links, onChange }: { links: string[]; onChange: (links
         Your past work (optional) · {links.length} added
       </summary>
       <p className="mt-1 text-[13px] text-[var(--mute)]">
-        Add links to websites you made. The client can tap the ones they like. Saved in this browser
+        Add links to websites you made before. The client can tap the ones they like. They stay here
         for your next clients too.
       </p>
       {links.length > 0 && (
@@ -210,7 +210,7 @@ export function AnswerLinkPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatus(data.error ?? 'Could not create share link.');
+        setStatus(data.error ?? 'Could not make the link. Please try again.');
         return;
       }
       const fullUrl =
@@ -219,7 +219,7 @@ export function AnswerLinkPanel({
           : data.sharePath;
       setCreatedShareUrl(fullUrl);
       if (onRefreshSync) await onRefreshSync();
-      setStatus('Secure clarification link created. Client answers will sync automatically.');
+      setStatus('Link ready. When the client answers, their answers show up here by themselves.');
     } catch {
       setStatus('Could not create the link. Check your internet and try again.');
     } finally {
@@ -242,7 +242,7 @@ export function AnswerLinkPanel({
       );
       if (res.ok) {
         if (onRefreshSync) await onRefreshSync();
-        setStatus('Share link revoked immediately.');
+        setStatus('Link switched off. It no longer opens.');
       }
     } finally {
       setBusy(false);
@@ -253,12 +253,12 @@ export function AnswerLinkPanel({
     <section className="br-sheet space-y-5 p-6" aria-labelledby="answer-link-heading">
       <div>
         <h2 id="answer-link-heading" className="serif text-[26px] font-semibold">
-          {connectedProjectId ? 'Send the client a link (answers come back by themselves)' : 'Send the questions as a link'}
+          {connectedProjectId ? 'Send your client a link (answers come back here by themselves)' : 'Send the questions as a link'}
         </h2>
         <p className="mt-1 max-w-[66ch] text-[13px] text-[var(--mute)]">
           {connectedProjectId
-            ? 'The client opens it on their phone, answers, adds brand pictures and inspos, and taps Send. Everything appears here on its own.'
-            : 'The client opens it on their phone, answers the questions, describes their brand, drops their inspos, and sends it all back to you on WhatsApp.'}
+            ? 'Your client opens it on their phone, answers, adds pictures of their brand and examples they like, and taps Send. Everything shows up here.'
+            : 'Your client opens it on their phone, taps or types their answers, tells you about their brand and the look they like, and sends it all back to you on WhatsApp.'}
         </p>
       </div>
 
@@ -267,16 +267,16 @@ export function AnswerLinkPanel({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-3 text-[12.5px]">
               <span>
-                <strong>{connectedQuestions.length}</strong> tracked
+                <strong>{connectedQuestions.length}</strong> asked
               </span>
               <span>
-                <strong>{answeredQuestions.length}</strong> resolved
+                <strong>{answeredQuestions.length}</strong> answered
               </span>
               <span>
-                <strong>{openQuestions.length}</strong> pending
+                <strong>{openQuestions.length}</strong> waiting
               </span>
               <span>
-                <strong>{clientResponses.length}</strong> responses received
+                <strong>{clientResponses.length}</strong> answers received
               </span>
             </div>
             {onRefreshSync && (
@@ -292,7 +292,7 @@ export function AnswerLinkPanel({
 
           <div className="flex flex-wrap items-center gap-3 text-[13px]">
             <label htmlFor="share-expiry" className="font-semibold">
-              Link expires in
+              Link works for
             </label>
             <select
               id="share-expiry"
@@ -310,18 +310,18 @@ export function AnswerLinkPanel({
               onClick={createSecureShareLink}
               className="br-btn px-4 py-1.5 text-[13px]"
             >
-              {busy ? 'Creating…' : 'Create secure client link'}
+              {busy ? 'Making link…' : 'Make a link for the client'}
             </button>
           </div>
 
           {createdShareUrl && (
             <div className="space-y-2 border border-[var(--g)] bg-white p-3 text-[13px]">
-              <p className="font-semibold text-[var(--g)]">Secure client link ready (copy or share):</p>
+              <p className="font-semibold text-[var(--g)]">Your link is ready. Copy it or share it:</p>
               <p className="break-all font-mono text-[12px]">{createdShareUrl}</p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => copy(createdShareUrl, 'Secure client link copied.')}
+                  onClick={() => copy(createdShareUrl, 'Link copied.')}
                   className="br-btn-ghost px-3 py-1 text-[12px]"
                 >
                   Copy link
@@ -340,7 +340,7 @@ export function AnswerLinkPanel({
                   rel="noopener noreferrer"
                   className="br-btn-ghost px-3 py-1 text-[12px]"
                 >
-                  Open client view
+                  See what the client sees
                 </a>
               </div>
             </div>
@@ -349,7 +349,7 @@ export function AnswerLinkPanel({
           {clarificationSessions.length > 0 && (
             <div className="space-y-2">
               <p className="text-[12px] font-semibold tracking-wider text-[var(--mute)] uppercase">
-                Share Sessions
+                Links you sent
               </p>
               <ul className="space-y-1.5 text-[12.5px]">
                 {clarificationSessions.map((sess) => (
@@ -368,7 +368,7 @@ export function AnswerLinkPanel({
                         onClick={() => revokeSession(sess.id)}
                         className="border border-[var(--line)] px-2 py-0.5 text-[11.5px] hover:bg-[var(--g4)]"
                       >
-                        Revoke link
+                        Switch off link
                       </button>
                     )}
                   </li>
@@ -380,7 +380,7 @@ export function AnswerLinkPanel({
           {clientResponses.length > 0 && (
             <div className="space-y-2">
               <p className="text-[12px] font-semibold tracking-wider text-[var(--mute)] uppercase">
-                Synced Client Responses
+                Answers from the client
               </p>
               <ul className="space-y-1.5 text-[12.5px]">
                 {clientResponses.slice(-6).map((resp) => (
@@ -403,11 +403,11 @@ export function AnswerLinkPanel({
       {(
         <div className="space-y-3 border-t border-[var(--line)] pt-4">
           <p className="text-[12px] font-semibold tracking-wider text-[var(--mute)] uppercase">
-            {connectedProjectId ? 'Or a simple link (answers come back on WhatsApp)' : 'WhatsApp link'}
+            {connectedProjectId ? 'Or a simple link (answers come back on WhatsApp)' : 'Link for WhatsApp'}
           </p>
           {max > 0 && <div className="flex flex-wrap items-center gap-3 text-[14px]">
             <label htmlFor="link-count" className="font-semibold">
-              Questions in the link
+              How many questions to send
             </label>
             <select
               id="link-count"
@@ -417,7 +417,7 @@ export function AnswerLinkPanel({
             >
               {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
-                  First {n}
+                  Top {n}
                 </option>
               ))}
             </select>
@@ -441,7 +441,7 @@ export function AnswerLinkPanel({
               Copy message with link
             </button>
             <a href={url} target="_blank" rel="noopener noreferrer" className="br-btn-ghost">
-              Preview what the client sees
+              See what the client sees
             </a>
           </div>
         </div>

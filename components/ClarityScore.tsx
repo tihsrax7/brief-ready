@@ -35,7 +35,7 @@ export function ClarityScore({
     <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Clarity & Readiness Gate</h2>
+          <h2 className="text-base font-semibold text-slate-900">Are we ready to start?</h2>
           {readiness && (
             <p className="mt-0.5 text-xs text-slate-700">{readiness.explanation}</p>
           )}

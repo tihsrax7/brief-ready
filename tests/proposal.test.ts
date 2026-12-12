@@ -90,7 +90,7 @@ describe('quote-ready proposal', () => {
     const text = proposalToText(buildProposal(ws, inputs), inputs, 'Studio website');
     expect(text).toContain('Proposal: Studio website');
     expect(text).toContain('From: Asha');
-    expect(text).toContain('IN THIS QUOTE');
+    expect(text).toContain('INCLUDED');
     expect(text).toContain('₹5,000');
     expect(text).toContain('price to be added');
     expect(text).toContain('STILL TO CONFIRM');

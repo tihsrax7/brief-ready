@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 — Plain wording on every page (2026-12-12)
+- Home says plainly what BriefReady is and who it is for (freelancers, small teams and agencies). Removed the 3-step line and the "Free · no login" badge.
+- Every page starts with one line saying what the page is for and what to do there (steps 1 to 3, the "More" pages, `/tested`).
+- Client page: neutral opening ("A few short questions about your bakery website", or "<name> has a few short questions…"), no more "freelancer" or "before sending you a quote". Plain topic names above each question and plain "why we ask" lines.
+- Client questions (English and Hinglish) reworded: "we" instead of "I", web address instead of domain, clearer "when is it finished" question. Tap-to-pick answers are unchanged, so old answers still match.
+- Risks, readiness, proposal groups (Clear work / Priced on a guess / Not included), sign-in bar and the "More" pages use everyday words. "Quote" now only appears where it is really about price.
+- Tests: 270.
+
 ## 3.0.0 — Smit's BriefReady 3.0 combined with the Round 3 work (2026-12-11)
 - Merged Smit's `v3` branch (cloud collaboration with Firebase sign-in, token share links, `/proposal/[token]` client portal with proposal snapshots and acknowledgment, scope change management, dependencies, feasibility and acceptance checks, eval panel, CI) on top of the 2.5.0 work, keeping the 11 Dec fixes (budget ranges like "15-20k tk", "photos hm dedenge", short project names).
 - **Email and password sign-in screen** in the collaboration bar (Sign in / Create account), with plain-word error messages.

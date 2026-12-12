@@ -13,6 +13,18 @@ import type {
   Status,
 } from './types';
 
+/** Everyday names for the 8 points, used in the plain-language reasons below. */
+const PLAIN_NAME: Record<DecisionKey, string> = {
+  purpose: 'Goal',
+  pages: 'Pages',
+  features: 'Features',
+  content_owner: 'Text and photos',
+  deadline: 'Finish date',
+  budget: 'Budget',
+  hosting_domain: 'Website name and hosting',
+  done_criteria: 'When it counts as done',
+};
+
 export function evaluateReadiness(params: {
   requirements: Requirement[];
   decisions: Record<DecisionKey, Status>;
@@ -38,7 +50,7 @@ export function evaluateReadiness(params: {
   for (const conflict of openConflicts) {
     blockers.push({
       id: `blocker-${conflict.id}`,
-      title: `Conflict on ${conflict.decisionKey.replace('_', ' ')}`,
+      title: `Two different answers about ${conflict.decisionKey.replace('_', ' ')}`,
       reason: conflict.explanation,
       ...(conflict.decisionKey !== 'other' ? { decisionKey: conflict.decisionKey } : {}),
       severity: 'CRITICAL',
@@ -53,8 +65,8 @@ export function evaluateReadiness(params: {
     if (pendingPostBaseline) {
       blockers.push({
         id: 'blocker-scope-creep',
-        title: 'Post-baseline scope changes pending review',
-        reason: `${scopeChanges.length} new requirement(s) added after setting the baseline affect budget and timeline.`,
+        title: 'New work added after the plan was agreed',
+        reason: `${scopeChanges.length} new ${scopeChanges.length === 1 ? 'item was' : 'items were'} added after the plan was agreed. This can change the price and date.`,
         decisionKey: 'features',
         severity: 'CRITICAL',
       });
@@ -65,8 +77,8 @@ export function evaluateReadiness(params: {
   if (decisions.purpose !== 'CONFIRMED') {
     blockers.push({
       id: 'blocker-purpose',
-      title: 'Core project purpose unconfirmed',
-      reason: 'The primary project deliverable and target purpose are not yet confirmed.',
+      title: 'The main goal is not clear yet',
+      reason: 'We do not know yet what the project is for.',
       decisionKey: 'purpose',
       severity: 'CRITICAL',
     });
@@ -82,8 +94,8 @@ export function evaluateReadiness(params: {
   if (unclearCoreFeature) {
     blockers.push({
       id: 'blocker-core-feature',
-      title: 'Core workflow implementation unclear',
-      reason: `"${unclearCoreFeature.evidence[0]?.quote ?? unclearCoreFeature.statement}" has multiple incompatible technical paths.`,
+      title: 'How ordering works is not clear yet',
+      reason: `"${unclearCoreFeature.evidence[0]?.quote ?? unclearCoreFeature.statement}" can be built in very different ways.`,
       decisionKey: 'features',
       severity: 'CRITICAL',
     });
@@ -95,11 +107,11 @@ export function evaluateReadiness(params: {
     if (applicability[k] !== 'NOT_APPLICABLE' && decisions[k] !== 'CONFIRMED') {
       blockers.push({
         id: `blocker-${k}`,
-        title: `${k.replace('_', ' ')} not confirmed`,
+        title: `${PLAIN_NAME[k]} not clear yet`,
         reason:
           decisions[k] === 'MISSING'
-            ? `No verified statement covers ${k.replace('_', ' ')}.`
-            : `${k.replace('_', ' ')} remains vague or partial and requires client confirmation.`,
+            ? `The client said nothing about ${PLAIN_NAME[k].toLowerCase()}.`
+            : `What the client said about ${PLAIN_NAME[k].toLowerCase()} is vague. Ask them.`,
         decisionKey: k,
         severity: 'HIGH',
       });
@@ -119,31 +131,31 @@ export function evaluateReadiness(params: {
     applicableConfirmed < Math.ceil(applicableKeys.length * 0.4)
   ) {
     state = 'NOT_READY';
-    explanation = `Not ready for commitment: ${criticalCount} critical blocker(s) and ${unresolvedCount} unresolved applicable decision(s).`;
+    explanation = `Not ready yet: ${unresolvedCount} ${unresolvedCount === 1 ? 'thing still needs' : 'things still need'} an answer from the client.`;
   } else if (blockers.length > 0 || unresolvedCount > 0) {
     state = 'NEEDS_CLARIFICATION';
-    explanation = `${confirmedCount} of 8 clarity decisions confirmed, but ${unresolvedCount} applicable decision(s) still need clarification before locking scope.`;
+    explanation = `${confirmedCount} of 8 points are clear. ${unresolvedCount} still ${unresolvedCount === 1 ? 'needs' : 'need'} an answer before you fix the plan.`;
   } else if (requirements.some((r) => r.userProposed)) {
     state = 'READY_FOR_REVIEW';
     explanation =
-      'All applicable decisions are populated, with user-proposed overrides awaiting client confirmation.';
+      'Every point has an answer, but some are your own guesses. Ask the client to confirm them.';
   } else {
     state = 'READY_FOR_APPROVAL';
     explanation =
-      'All applicable decisions are supported by verified client evidence with zero open conflicts. Ready to send to the client for formal approval.';
+      'Every point is clear, backed by the client’s own words. Ready to send to the client for a final yes.';
   }
 
   if (openConflicts.length > 0) {
-    nextActions.push('Resolve conflicting client statements in the Conflicts / Review panel.');
+    nextActions.push('Ask the client which of their two answers is right.');
   }
   if (scopeChanges.length > 0) {
-    nextActions.push('Confirm whether post-baseline features adjust budget/deadline or move to Phase 2.');
+    nextActions.push('Ask if the new work is added now (new price and date) or later.');
   }
   if (unresolvedCount > 0) {
-    nextActions.push('Copy and send the prioritized clarification questions to the client.');
+    nextActions.push('Send the questions to the client.');
   }
   if (nextActions.length === 0) {
-    nextActions.push('Export the brief and request written client sign-off before starting build.');
+    nextActions.push('Send the final plan to the client and get a written yes before you start.');
   }
 
   return {

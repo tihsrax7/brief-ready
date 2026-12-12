@@ -28,14 +28,14 @@ export const DECISION_ORDER: readonly DecisionKey[] = [
 ];
 
 export const DECISION_LABELS: Record<DecisionKey, string> = {
-  purpose: 'Purpose',
+  purpose: 'Goal',
   pages: 'Pages',
   features: 'Features',
   content_owner: 'Text and photos',
-  deadline: 'Deadline',
+  deadline: 'Finish date',
   budget: 'Budget',
-  hosting_domain: 'Domain and hosting',
-  done_criteria: 'Done when',
+  hosting_domain: 'Web address and hosting',
+  done_criteria: 'When it counts as done',
 };
 
 /** Status is always a word and an icon, never colour alone. */
@@ -96,33 +96,32 @@ export function StatusSplit({ statuses }: { statuses: Status[] }) {
 const MISSING_HINTS: Record<DecisionKey, string> = {
   purpose: 'Ask what the project is for.',
   pages: 'Ask which pages they need.',
-  features: 'Ask which features they need.',
-  content_owner: 'Ask who provides text and photos.',
-  deadline: 'Ask for a launch date.',
-  budget: 'Ask for a budget range.',
-  hosting_domain: 'Ask if they own a domain.',
-  done_criteria: 'Ask how they will sign off.',
+  features: 'Ask what people should be able to do.',
+  content_owner: 'Ask who will send the text and photos.',
+  deadline: 'Ask by when they need it.',
+  budget: 'Ask for a rough budget.',
+  hosting_domain: 'Ask if they already have a web address.',
+  done_criteria: 'Ask what must work before it is finished.',
 };
 
 export const READINESS_LABELS: Record<ReadinessState, string> = {
-  NOT_READY: 'Not ready to quote',
-  NEEDS_CLARIFICATION: 'Needs clarification',
-  READY_FOR_REVIEW: 'Ready for review',
-  READY_FOR_APPROVAL: 'Ready to approve',
+  NOT_READY: 'Not ready yet',
+  NEEDS_CLARIFICATION: 'A few answers needed',
+  READY_FOR_REVIEW: 'Almost ready',
+  READY_FOR_APPROVAL: 'All clear',
 };
 
-const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
 export function headlineFor(confirmed: number): { lead: string; rest: string } {
   const open = 8 - confirmed;
   if (confirmed >= 8) {
-    return { lead: 'Every decision is settled.', rest: 'Ready to review with the client.' };
+    return { lead: 'All 8 points are clear.', rest: 'You can plan the work.' };
   }
   const lead =
     confirmed === 0
-      ? 'Nothing is settled yet.'
-      : `${NUMBER_WORDS[confirmed]} decision${confirmed === 1 ? ' is' : 's are'} settled.`;
-  const rest = `${NUMBER_WORDS[open]} still need${open === 1 ? 's' : ''} the client.`;
+      ? 'Nothing is clear yet.'
+      : `${confirmed} of 8 points ${confirmed === 1 ? 'is' : 'are'} clear.`;
+  const rest = `${open} still need${open === 1 ? 's' : ''} the client’s answer.`;
   return { lead, rest };
 }
 
@@ -400,7 +399,7 @@ export function QuestionsColumn({
       </div>
       {sorted.length === 0 && (
         <p className="pt-4 text-sm text-[var(--mute)]">
-          All 8 decisions are clear. You can still ask about their brand and the look they like.
+          All 8 points are clear. You can still ask about their brand and the look they like.
         </p>
       )}
       <ol className="br-list">
@@ -452,14 +451,14 @@ export function RisksColumn({ risks }: { risks: ScopeRisk[] }) {
     <section aria-labelledby="risks-heading">
       <div className="flex items-baseline justify-between border-b border-[var(--ink)] pb-2.5">
         <h2 id="risks-heading" className="serif text-[27px] font-semibold">
-          Risks
+          What could go wrong
         </h2>
         {risks.length > 0 && (
-          <span className="text-[12px] text-[var(--mute)]">● more dots = bigger risk</span>
+          <span className="text-[12px] text-[var(--mute)]">● more dots = more serious</span>
         )}
       </div>
       {risks.length === 0 ? (
-        <p className="py-4 text-sm text-[var(--mute)]">No open risks. Nothing here can grow the work without you noticing.</p>
+        <p className="py-4 text-sm text-[var(--mute)]">Nothing risky found. The work should not grow without you noticing.</p>
       ) : (
         <>
           <ol className="br-list">
@@ -519,17 +518,17 @@ export function inShortText(params: {
   parts.push(
     purpose
       ? `They want: ${purpose.statement.replace(/^[^:]{0,40}:\s*/, '').replace(/[.\s]+$/, '')}.`
-      : 'The project goal is not clear yet.',
+      : 'The goal of the project is not clear yet.',
   );
   if (open.length > 0) {
     const list =
       open.length === 1 ? open[0] : `${open.slice(0, -1).join(', ')} and ${open[open.length - 1]}`;
-    parts.push(`Still open: ${list}.`);
+    parts.push(`Still to ask: ${list}.`);
   }
   parts.push(
     params.readiness === 'NOT_READY' || params.readiness === 'NEEDS_CLARIFICATION'
-      ? 'Hold the quote until the client answers.'
-      : 'Ready to review with the client.',
+      ? 'Wait for the client’s answers before you give a price.'
+      : 'You have what you need to plan the work.',
   );
   return parts.join(' ');
 }

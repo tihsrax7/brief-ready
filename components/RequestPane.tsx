@@ -107,16 +107,16 @@ export function RequestPane({
     <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-slate-900">
-          Client Source Messages ({normalizedMessages.length})
+          Client’s messages ({normalizedMessages.length})
         </h2>
         <span className="text-xs font-medium text-slate-700">
-          {vagueSpans.length} vague {vagueSpans.length === 1 ? 'phrase' : 'phrases'} flagged
+          {vagueSpans.length} vague {vagueSpans.length === 1 ? 'phrase' : 'phrases'} found
         </span>
       </div>
 
       <p className="mt-1 text-xs text-slate-700">
-        Vague wording is underlined. Select any requirement on the right to jump to its
-        exact source quote.
+        Vague words are underlined. Tap any point on the right to see the exact words the client
+        used.
       </p>
 
       <div className="mt-3 space-y-3">

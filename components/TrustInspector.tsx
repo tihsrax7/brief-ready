@@ -23,10 +23,10 @@ export function TrustInspector({ trace, requirements, sourceText }: TrustInspect
     <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Live Trust Inspector</h2>
+          <h2 className="text-base font-semibold text-slate-900">How this check was done</h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Post-execution trace of actual verification stages, evidence matches, and candidate
-            downgrades. Secrets and raw telemetry are never logged or exposed.
+            Each step the AI and the rules took, and how every point was matched to the client’s own words.
+            No private keys or message text are stored.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export function TrustInspector({ trace, requirements, sourceText }: TrustInspect
               onClick={() => setDemoResult(runControlledRejectionDemo(sourceText))}
               className="min-h-9 rounded border border-slate-400 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-50"
             >
-              Run controlled candidate-rejection demo
+              Show how a made-up point gets rejected
             </button>
           )}
         </div>
@@ -94,7 +94,7 @@ export function TrustInspector({ trace, requirements, sourceText }: TrustInspect
 
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-          Pipeline Stages
+          Steps
         </h3>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
@@ -122,7 +122,7 @@ export function TrustInspector({ trace, requirements, sourceText }: TrustInspect
 
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
-          Requirement-Level Verification Ledger ({activeReqs.filter((r) => r.status !== 'MISSING').length} items)
+          Each point and its proof ({activeReqs.filter((r) => r.status !== 'MISSING').length} items)
         </h3>
         <ul className="mt-2 space-y-1.5 text-xs">
           {activeReqs

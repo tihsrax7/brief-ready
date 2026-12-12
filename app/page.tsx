@@ -89,18 +89,18 @@ type WorkspaceTab =
 
 // Main steps first. The deeper checks sit behind "More checks" so the first view stays simple.
 const MAIN_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
-  { id: 'overview', label: '1 Check' },
-  { id: 'questions', label: '2 Ask client' },
+  { id: 'overview', label: '1 Check message' },
+  { id: 'questions', label: '2 Ask the client' },
   { id: 'proposal', label: '3 Proposal' },
 ];
 
 const MORE_TABS: ReadonlyArray<{ id: WorkspaceTab; label: string }> = [
   { id: 'history', label: 'History' },
-  { id: 'review', label: 'Evidence' },
-  { id: 'risks', label: 'All risks' },
-  { id: 'ambiguity', label: 'Ambiguity' },
-  { id: 'brief', label: 'Brief' },
-  { id: 'inspector', label: 'Inspector' },
+  { id: 'review', label: 'Client’s words' },
+  { id: 'risks', label: 'Risks' },
+  { id: 'ambiguity', label: 'Different meanings' },
+  { id: 'brief', label: 'Full brief' },
+  { id: 'inspector', label: 'How it was checked' },
 ];
 
 const WORKSPACE_TABS = [...MAIN_TABS, ...MORE_TABS];
@@ -149,7 +149,7 @@ export default function HomePage() {
       setActiveTab(saved.activeTab as WorkspaceTab);
       if (MORE_TABS.some((t) => t.id === saved.activeTab)) setShowMoreTabs(true);
     }
-    setRestoredNote('Welcome back. Your last brief was restored from this browser.');
+    setRestoredNote('Welcome back. Your last check is still here.');
     try {
       const savedCloudId = window.localStorage.getItem('briefready:connectedProjectId');
       if (savedCloudId) setConnectedProjectId(savedCloudId);
@@ -290,11 +290,11 @@ export default function HomePage() {
 
     const trimmed = requestInput.trim();
     if (!trimmed) {
-      setErrorMsg('Please paste a client request before analyzing.');
+      setErrorMsg('Please paste the client’s message first.');
       return;
     }
     if (requestInput.length > 4000) {
-      setErrorMsg('Request exceeds the 4000-character limit.');
+      setErrorMsg('This message is too long. Please keep it under 4000 characters.');
       return;
     }
 
@@ -375,7 +375,7 @@ export default function HomePage() {
     setSelectedSpan(null);
     setActiveTab('overview');
     setLiveAnnouncement(
-      `Loaded saved bakery example. ${BAKERY_SAVED_EXAMPLE.clarity.confirmed} of 8 confirmed.`,
+      `Example loaded. ${BAKERY_SAVED_EXAMPLE.clarity.confirmed} of 8 points clear.`,
     );
   }
 
@@ -420,7 +420,7 @@ export default function HomePage() {
 
       const data = await response.json();
       if (!response.ok) {
-        setReplyErrorMsg(data.error ?? 'Could not verify the client reply.');
+        setReplyErrorMsg(data.error ?? 'Could not read the client’s reply. Please try again.');
         return;
       }
 
@@ -497,10 +497,10 @@ export default function HomePage() {
   const modeLabel = !workspace
     ? null
     : isSavedExample
-      ? 'Saved demo'
+      ? 'Example'
       : workspace.trace.mode === 'HYBRID'
-        ? 'AI + rules'
-        : 'Rules only';
+        ? 'Checked by AI and rules'
+        : 'Checked by rules only';
   const headline = workspace ? headlineFor(workspace.readiness.clarityScore.confirmed) : null;
   const topBlocker = workspace?.readiness.blockers[0];
   const firstMessageText = workspace?.messages[0]?.text ?? '';
@@ -592,7 +592,7 @@ export default function HomePage() {
                 </button>
                 {moreVisible && (
                   <a href="/tested" className="br-nav-link">
-                    Real-world test
+                    Tested on real requests
                   </a>
                 )}
                 <button
@@ -604,15 +604,12 @@ export default function HomePage() {
                 </button>
               </nav>
             )}
-            {!workspace && (
-              <span className="ml-auto border border-white/30 px-2.5 py-1.5 text-[11.5px] text-white/85">
-                Free · no login · saved only in your browser
-              </span>
-            )}
           </div>
 
           {workspace && headline ? (
-            <div className="br-rise flex flex-wrap items-center justify-between gap-8 pt-7">
+            <div className="br-rise pt-7">
+            <StepHint page={activeTab} />
+            <div className="flex flex-wrap items-center justify-between gap-8 pt-6">
               <div>
                 <h1 className="serif text-[40px] leading-[1.04] font-medium sm:text-[52px]">
                   {headline.lead}
@@ -626,7 +623,7 @@ export default function HomePage() {
                       !isSavedExample &&
                       workspace.trace.fallbackReason &&
                       ` · ${workspace.trace.fallbackReason}`}
-                    {isSavedExample && ' · offline cached example, not a live AI run'}
+                    {isSavedExample && ' · a saved example, not a live check'}
                   </p>
                 )}
                 {restoredNote && (
@@ -645,7 +642,7 @@ export default function HomePage() {
                 ))}
                 {readTypos.length > 0 && (
                   <p className="mt-2 max-w-[560px] text-[12px] text-white/75">
-                    Read typos and shorthand as:{' '}
+                    Read short forms and typos as:{' '}
                     {readTypos.map((c) => `“${c.from}” → ${c.to}`).join(', ')}. Quotes stay exactly as the
                     client typed them.
                   </p>
@@ -654,7 +651,7 @@ export default function HomePage() {
               <div className="flex items-center gap-6">
                 <ClarityGauge statuses={DECISION_ORDER.map((k) => workspace.decisions[k])} />
                 <div>
-                  <p className="serif text-xl tracking-[0.06em] opacity-80">CLARITY</p>
+                  <p className="serif text-xl tracking-[0.06em] opacity-80">HOW CLEAR</p>
                   <p className="mt-2 inline-block bg-white px-3 py-2 text-[10.5px] font-bold tracking-[0.2em] text-[var(--g)] uppercase">
                     {READINESS_LABELS[workspace.readiness.state]}
                   </p>
@@ -666,22 +663,23 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+            </div>
           ) : (
             <div className="br-rise max-w-3xl pt-10">
               <h1 className="serif text-[44px] leading-[1.04] font-medium sm:text-[56px]">
-                Clarify the scope
+                Know what your client wants
                 <br />
-                <i className="opacity-70">before you quote.</i>
+                <i className="opacity-70">before you start the work.</i>
               </h1>
-              <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-white/85">
-                Paste what your client sent. BriefReady shows what is clear, what is vague and what
-                is missing, then writes simple questions for the client.
+              <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/90">
+                Clients often send short, vague messages like “I need a website, simple and modern,
+                ASAP”. BriefReady helps freelancers, small teams and agencies turn that message into a
+                clear plan.
               </p>
-              <ol className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[13.5px] text-white/90" aria-label="How it works">
-                <li><b className="serif mr-1.5 text-[20px]">1</b>Paste the client&apos;s message</li>
-                <li><b className="serif mr-1.5 text-[20px]">2</b>Send them a link with short questions</li>
-                <li><b className="serif mr-1.5 text-[20px]">3</b>Send a quote for what is clear</li>
-              </ol>
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">
+                Paste the client’s message below. You will see what they made clear, what is vague and
+                what they left out, plus simple questions you can send them.
+              </p>
               <a
                 href="/tested"
                 className="mt-5 inline-block border-b border-white/50 pb-0.5 text-[13.5px] text-white hover:border-white"
@@ -689,9 +687,9 @@ export default function HomePage() {
                 See how it did on real client requests →
               </a>
               <p className="mt-4 max-w-2xl text-[12.5px] leading-relaxed text-white/80">
-                <b className="font-semibold text-white">Demo access:</b> no sign-up needed. Tap Try an example, or
-                paste any message. For cloud sync and client links, press <b>Try as guest</b> in the sign-in bar
-                below the message box.
+                <b className="font-semibold text-white">Just trying it out?</b> No sign-up needed. Tap{' '}
+                <b>Try an example</b>, or paste any message. To let client answers come back here by
+                themselves, press <b>Try as guest</b> below the message box.
               </p>
             </div>
           )}
@@ -748,7 +746,7 @@ export default function HomePage() {
 
                   <details className="text-sm">
                     <summary className="cursor-pointer text-[13px] font-medium text-[var(--g)]">
-                      Options
+                      More options
                     </summary>
                     <div className="mt-3 flex flex-wrap items-center gap-6">
                       <label className="flex items-center gap-2">
@@ -771,7 +769,7 @@ export default function HomePage() {
                           }
                           className="border border-[var(--line)] bg-white px-2.5 py-1.5 text-sm"
                         >
-                          <option value="auto">Auto-detect</option>
+                          <option value="auto">Find it for me</option>
                           {Object.values(PROJECT_TEMPLATES).map((tpl) => (
                             <option key={tpl.category} value={tpl.category}>
                               {tpl.label}
@@ -783,15 +781,14 @@ export default function HomePage() {
                   </details>
 
                   <p className="border-t border-[var(--line)] pt-3 text-[12.5px] leading-relaxed text-[var(--mute)]">
-                    Privacy: the message is checked by Google Gemini AI (emails and phone numbers
-                    hidden). Avoid pasting private client details. Your work stays in this browser
-                    unless you sign in.
+                    Privacy: Google’s Gemini AI reads the message to check it. Emails and phone numbers
+                    are hidden first. Please don’t paste anything private.
                   </p>
                 </form>
 
                 {isLoading && (
                   <p role="status" className="mt-4 text-sm text-[var(--g)]">
-                    Checking quotes, vague words, risks and missing decisions…
+                    Reading the message and finding what is clear, vague or missing…
                   </p>
                 )}
                 {errorMsg && (
@@ -875,10 +872,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-6">
-                <StepHint step={1} />
-              </div>
-
               <div className="br-rise-3 mt-8 grid grid-cols-1 gap-14 lg:grid-cols-2">
                 <QuestionsColumn questions={workspace.questions} language={workspace.questionLanguage} />
                 <RisksColumn risks={workspace.risks} />
@@ -952,7 +945,6 @@ export default function HomePage() {
 
               {activeTab === 'questions' && (
                 <div className="space-y-5">
-                  <StepHint step={2} />
                   <QuestionList
                     questions={workspace.questions}
                     language={workspace.questionLanguage}
@@ -982,10 +974,10 @@ export default function HomePage() {
                   />
 
                   <section className="br-sheet p-6">
-                    <h2>Paste the client&apos;s answers</h2>
+                    <h2>Got answers back? Paste them here</h2>
                     <p className="mt-1 text-[13px] text-[var(--mute)]">
-                      When the client sends their answers back (on WhatsApp or by email), paste them
-                      here. The 8 boxes, risks and brand section update.
+                      When the client replies on WhatsApp or by email, paste their reply here and press
+                      the button. Step 1 updates with their answers.
                     </p>
 
                     <form onSubmit={handleApplyReply} className="mt-4 space-y-3" noValidate>
@@ -1009,11 +1001,11 @@ export default function HomePage() {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="text-xs text-[var(--mute)]">
                           {workspace.baseline
-                            ? `Scope baseline set (${workspace.baseline.revisionId}). New features will be flagged.`
-                            : 'Tip: set a scope baseline in History once the core scope settles.'}
+                            ? `Agreed plan saved (${workspace.baseline.revisionId}). Anything new the client asks for will be flagged.`
+                            : 'Tip: once you both agree on the plan, save it in History. Anything new after that gets flagged.'}
                         </span>
                         <button type="submit" disabled={isCheckingReply} className="br-btn">
-                          {isCheckingReply ? 'Checking reply…' : 'Update brief from reply'}
+                          {isCheckingReply ? 'Reading the reply…' : 'Update with these answers'}
                           <span aria-hidden="true">→</span>
                         </button>
                       </div>
@@ -1057,7 +1049,6 @@ export default function HomePage() {
                 />
               )}
 
-              {activeTab === 'proposal' && <StepHint step={3} />}
               {activeTab === 'proposal' && (
                 <ProposalView
                   workspace={workspace}
@@ -1145,8 +1136,8 @@ export default function HomePage() {
 
           {workspace && (
             <p className="no-print mt-10 text-center text-xs text-[var(--mute)]">
-              Check before sending to your client. BriefReady never invents scope the client did not
-              state.
+              Read it through before you send anything. BriefReady only uses what the client actually
+              wrote.
             </p>
           )}
         </div>
