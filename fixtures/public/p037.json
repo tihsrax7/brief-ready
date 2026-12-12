@@ -1,0 +1,25 @@
+{
+  "id": "p037",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/wordpress-company-introduction-website",
+  "title": "WordPress Company Introduction Website",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "WordPress Company Introduction Website\nBudget: $30-250 USD, Paid on delivery\n\nI want to create a company introduction website in WordPress using a free theme. The main purpose is to showcase my company services and contact details clearly.\n\nThe website should include these pages:\n- Home\n- About Us\n- Services\n\nPlease set up the selected free theme, customize it to suit a business website, and ensure the layout is responsive, clean, and easy to update through WordPress.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

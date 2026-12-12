@@ -1,0 +1,4778 @@
+{
+  "runOn": "2026-12-11",
+  "mode": "ai",
+  "summary": {
+    "posts": 54,
+    "total": 432,
+    "exact": 251,
+    "exactRate": 0.5810185185185185,
+    "gaps": 265,
+    "gapsCaught": 220,
+    "gapCatchRate": 0.8301886792452831,
+    "confirmedItems": 386,
+    "quoted": 386,
+    "quotedRate": 1,
+    "falseConfirmed": 45,
+    "overCautious": 100,
+    "medianMs": 2844,
+    "byDecision": {
+      "purpose": {
+        "exact": 34,
+        "total": 54,
+        "rate": 0.6296296296296297
+      },
+      "pages": {
+        "exact": 33,
+        "total": 54,
+        "rate": 0.6111111111111112
+      },
+      "features": {
+        "exact": 20,
+        "total": 54,
+        "rate": 0.37037037037037035
+      },
+      "content_owner": {
+        "exact": 42,
+        "total": 54,
+        "rate": 0.7777777777777778
+      },
+      "deadline": {
+        "exact": 49,
+        "total": 54,
+        "rate": 0.9074074074074074
+      },
+      "budget": {
+        "exact": 5,
+        "total": 54,
+        "rate": 0.09259259259259259
+      },
+      "hosting_domain": {
+        "exact": 43,
+        "total": 54,
+        "rate": 0.7962962962962963
+      },
+      "done_criteria": {
+        "exact": 25,
+        "total": 54,
+        "rate": 0.46296296296296297
+      }
+    },
+    "confusion": {
+      "CONFIRMED": {
+        "CONFIRMED": 67,
+        "UNCLEAR": 95,
+        "MISSING": 5
+      },
+      "UNCLEAR": {
+        "CONFIRMED": 29,
+        "UNCLEAR": 28,
+        "MISSING": 28
+      },
+      "MISSING": {
+        "CONFIRMED": 16,
+        "UNCLEAR": 8,
+        "MISSING": 156
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "p001",
+      "mode": "ai",
+      "ms": 3323,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Straightforward informational site for business",
+          "quote": "straightforward informational site created for my business",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Pages specified: three pages",
+          "quote": "three pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Contact Us page",
+          "quote": "Contact page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integrations",
+          "quote": "complex integrations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Completion ideally within a week",
+          "quote": "within a week",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $10-100 USD",
+          "quote": "$10-100 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Stated budget: $100",
+          "quote": "$100",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Ready to deploy on standard shared hosting",
+          "quote": "ready to deploy on standard shared hosting",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: no e-commerce",
+          "quote": "no e-commerce",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Excluded: booking engines",
+          "quote": "booking engines",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Home page",
+          "quote": "• Home",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "About Us page",
+          "quote": "• About Us",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "You mentioned “within a week”. What exact date do you need the site live by?",
+        "You mentioned “complex integrations”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p002",
+      "mode": "ai",
+      "ms": 1960,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "UNCLEAR",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Business website that presents services or products clearly and helps earn money",
+          "quote": "business website that presents my services or products clearly and is designed to help me earn money",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: ₹750-1250 INR / hour",
+          "quote": "₹750-1250 INR / hour",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Revenue-focused business website",
+          "quote": "Revenue-Focused Business Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Clear path toward becoming customers",
+          "quote": "give visitors a clear path toward becoming customers",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "UNCLEAR",
+          "text": "Pages and content sections structured to support business goals",
+          "quote": "pages and content sections structured to support my business goals",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive website that works well on desktop and mobile",
+          "quote": "responsive website that works well on desktop and mobile",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “give visitors a clear path toward becoming customers”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "You mentioned “pages and content sections structured to support my business goals”. Which exact pages or sections should be included?"
+      ]
+    },
+    {
+      "id": "p003",
+      "mode": "ai",
+      "ms": 5780,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Personal Portfolio Website",
+          "quote": "Create a Personal Portfolio Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Sections for profile, work, skills, and contact information",
+          "quote": "clear sections for my profile, work, skills, and contact information",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive across desktop and mobile devices",
+          "quote": "responsive, and easy to navigate across desktop and mobile devices",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p004",
+      "mode": "ai",
+      "ms": 2093,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Professional website that presents business and services",
+          "quote": "professional website that presents my business and services clearly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Business Website to Showcase Work",
+          "quote": "Business Website to Showcase Work",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Photos or examples of past work",
+          "quote": "photos or examples of past work",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Customer enquiries encouragement",
+          "quote": "encourages customer enquiries",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p005",
+      "mode": "ai",
+      "ms": 1458,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "CONFIRMED",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Website design and color refresh",
+          "quote": "Refresh Website Design and Colors",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "CONFIRMED",
+          "text": "December 2026 website changes",
+          "quote": "December 2026",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p006",
+      "mode": "ai",
+      "ms": 2976,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "WordPress website for domain and hosting business",
+          "quote": "WordPress website for my domain and hosting business",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Home page",
+          "quote": "Home page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Contact page",
+          "quote": "Contact page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): Hosting Website Design",
+          "quote": "Hosting Website Design",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Hosting plans page",
+          "quote": "Hosting plans page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "About Us page",
+          "quote": "About Us page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Showcase hosting plans clearly",
+          "quote": "showcase hosting plans clearly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Collect customer enquiries",
+          "quote": "collect customer enquiries",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Responsive and user-friendly",
+          "quote": "responsive, user-friendly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Easy to update through WordPress",
+          "quote": "easy for me to update through WordPress",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "You mentioned “professional”. Can you share 1 or 2 example websites whose look and feel you like?"
+      ]
+    },
+    {
+      "id": "p007",
+      "mode": "ai",
+      "ms": 2101,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "IELTS practice website for students preparing on their own",
+          "quote": "IELTS practice website focused first on writing and speaking practice, designed primarily for students preparing on their own",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "Budget: ₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "IELTS Writing Practice Website",
+          "quote": "IELTS Writing Practice Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "IELTS writing practice by responding to questions and receiving feedback",
+          "quote": "practise IELTS writing by responding to questions and receiving feedback",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Core website flow including practice prompts",
+          "quote": "practice prompts",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Answer-writing interface",
+          "quote": "an answer-writing interface",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feedback delivery",
+          "quote": "feedback delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Check this: speaking practice",
+          "quote": "speaking practice",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Deferred: recorded spoken answers with feedback",
+          "quote": "recorded spoken answers with feedback",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Deferred to a later phase: sample questions with model answers",
+          "quote": "sample questions with model answers",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “speaking practice”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p008",
+      "mode": "ai",
+      "ms": 2327,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Project purpose: need a professional company services website",
+          "quote": "need a professional company services website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Contact form and company email",
+          "quote": "A contact form and company email",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Hosting/domain: registered domain",
+          "quote": "registered domain",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Company services website",
+          "quote": "Build Company Services Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides complete website content",
+          "quote": "complete website content I will provide",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "About us and services",
+          "quote": "About us and services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Contact option for visitors to send a general message",
+          "quote": "A contact option for visitors to send a general message",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Purchase and register domain name",
+          "quote": "purchase and register the domain name",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Set up hosting/server access",
+          "quote": "set up hosting/server access",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Create company email",
+          "quote": "create the company email",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Include domain, hosting, and email setup costs within overall project fee",
+          "quote": "include all required domain, hosting, and email setup costs within one overall project fee",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 11,
+      "confirmedQuoted": 11,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "You mentioned “need a professional company services website”. Could you share a bit more about the main goal and target audience?"
+      ]
+    },
+    {
+      "id": "p009",
+      "mode": "ai",
+      "ms": 2227,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Confirmation message display after submission",
+          "quote": "display a clear confirmation message to let the user know their registration was received",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Event Registration Survey Website",
+          "quote": "Event Registration Survey Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Sign-up survey website to register people for an event or service",
+          "quote": "sign-up survey website to register people for an event or service",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Participant's name collection",
+          "quote": "name",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Email address collection",
+          "quote": "email address",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Phone number collection",
+          "quote": "phone number",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive and polished website with a working sign-up form and confirmation flow",
+          "quote": "responsive, polished website with a working sign-up form and confirmation flow",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "You mentioned “Paid on delivery”. What exact date do you need the site live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p010",
+      "mode": "ai",
+      "ms": 1900,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: create a comprehensive school website",
+          "quote": "create a comprehensive school website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Events calendar and term dates",
+          "quote": "Events calendar and term dates",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Contact details, location, and staff information",
+          "quote": "Contact details, location, and staff information",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Unclear done criteria: after launch",
+          "quote": "after launch",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "School news and events website",
+          "quote": "School News and Events Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "School news and announcements",
+          "quote": "School news and announcements",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Content management system for school office staff to update news and events easily",
+          "quote": "allowing our school office staff to update news and events easily",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p011",
+      "mode": "ai",
+      "ms": 2975,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "AI integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: No user registration required",
+          "quote": "No user registration required",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Relative timeline (needs exact date): 1–2 weeks",
+          "quote": "1–2 weeks",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Hosting/domain mentioned (ownership/setup unclear): hosting",
+          "quote": "Configure hosting, domain, SSL and basic SEO",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Done criteria: mobile-responsive",
+          "quote": "mobile-responsive",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Health, rehabilitation and human performance website for [BUSINESS]",
+          "quote": "health, rehabilitation and human performance website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides website design, branding, written content, graphics and assessment application",
+          "quote": "website design, branding, written content, graphics and functional React/TypeScript assessment application are already prepared",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Mobile-responsive website implementation",
+          "quote": "simple, attractive, mobile-responsive website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Integrate 18-KPI assessment application with radar chart, personalised recommendations and seven-day starter program",
+          "quote": "Integrate the existing 18-KPI assessment application, including the radar chart, personalised recommendations and seven-day starter program",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "E-book and workbook sales using third-party commerce solution",
+          "quote": "Enable e-book and workbook sales using an established third-party commerce solution such as Payhip or other",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Enquiry forms for personal consultations, training and workshops",
+          "quote": "Create simple enquiry forms for personal consultations, training and workshops",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "You mentioned “1–2 weeks”. What exact date do you need the site live by?",
+        "You mentioned “AI integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p012",
+      "mode": "ai",
+      "ms": 5572,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build Our Handmade Shop",
+          "quote": "Build Our Handmade Shop",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Create and maintain product listings",
+          "quote": "create and maintain product listings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $2-8 USD / hour",
+          "quote": "$2-8 USD / hour",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Online shop and brand partnership for handmade novelty items",
+          "quote": "build a fun, creative shop with a committed partner",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client has photos and prices for most items",
+          "quote": "Most items already have photos and prices",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Set up and manage an online shop such as Etsy or Shopify",
+          "quote": "set up and manage an online shop such as Etsy or Shopify",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Respond to customers",
+          "quote": "respond to customers",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Coordinate shipping orders",
+          "quote": "coordinate shipping orders",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Support promoting products through Facebook, Instagram, or TikTok",
+          "quote": "support promoting products through Facebook, Instagram, or TikTok",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Arranging local markets, craft fairs, and pop-up events",
+          "quote": "arranging local markets, craft fairs, and pop-up events",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “set up and manage an online shop such as Etsy or Shopify”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p013",
+      "mode": "ai",
+      "ms": 1752,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Website built for my book based on existing layout",
+          "quote": "website built for my book, based on the layout I have already designed",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Integration",
+          "quote": "Integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Book Sales Website",
+          "quote": "Book Sales Website Integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: integrate with FLIPhtml5",
+          "quote": "integrate with FLIPhtml5",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: Lulu",
+          "quote": "Lulu",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: customers can purchase print and digital versions of the book",
+          "quote": "customers can purchase print and digital versions of the book",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: automated process that does not require my involvement",
+          "quote": "automated process that does not require my involvement",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p014",
+      "mode": "ai",
+      "ms": 6690,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need my website",
+          "quote": "need my website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $200-450 AUD",
+          "quote": "$200-450 AUD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Modern Homepage Redesign",
+          "quote": "Modern Homepage Redesign",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Homepage redesign",
+          "quote": "website homepage redesigned",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Learn about the business and services",
+          "quote": "help visitors learn about the business and services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Find out about business takeover",
+          "quote": "find out about business takeover",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides content and a brief",
+          "quote": "I will provide the content",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Polished, responsive homepage design that is easy to scan and ready for implementation",
+          "quote": "polished, responsive homepage design that is easy to scan and ready for implementation",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "You mentioned “Modern Homepage Redesign”. Could you share a bit more about the main goal and target audience?"
+      ]
+    },
+    {
+      "id": "p015",
+      "mode": "ai",
+      "ms": 2615,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Shopify store built for physical products that need shipping",
+          "quote": "Shopify store built for physical products that need shipping",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product pages",
+          "quote": "product pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $15-25 AUD / hour",
+          "quote": "$15-25 AUD / hour",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides product photos and descriptions",
+          "quote": "My product photos and descriptions are ready to add",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Store design and setup",
+          "quote": "store design and setup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Product pages and collections",
+          "quote": "product pages and collections",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Polished, mobile-friendly, and ready for review and launch",
+          "quote": "polished, mobile-friendly, and ready for me to review and launch",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Do you already have a domain name and hosting provider, or should we set those up?",
+        "You mentioned “$15-25 AUD / hour”. Do you have an approximate budget range you are comfortable with?"
+      ]
+    },
+    {
+      "id": "p016",
+      "mode": "ai",
+      "ms": 1437,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Professional website for selling services",
+          "quote": "create a professional site for selling my services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): booking system",
+          "quote": "A booking system where customers can choose date and time",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Online payment",
+          "quote": "payment gateway",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Hourly budget ₹400-750 INR / hour",
+          "quote": "₹400-750 INR / hour",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Service listings with detailed descriptions",
+          "quote": "Service listings with detailed descriptions",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 1,
+      "confirmedQuoted": 1,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “A booking system where customers can choose date and time”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p017",
+      "mode": "ai",
+      "ms": 2933,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Admin-only accessible web app with clean and practical dashboard",
+          "quote": "accessible only by me, with a clean and practical dashboard that helps me manage daily operations in one place",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment and finance tracking for deposits, outstanding balances, cash, card, and bank-transfer payments",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Private transportation management system for VIP Black truck company",
+          "quote": "private transportation management system for my VIP Black truck company",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "iPhone/iPad app and a website",
+          "quote": "iPhone/iPad app and a website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Booking management including guest names and contact details",
+          "quote": "booking management, including guest names and contact details",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Hotel or villa pickup locations",
+          "quote": "hotel or villa pickup locations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Airport arrivals and departures",
+          "quote": "airport arrivals and departures",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Flight numbers and arrival times",
+          "quote": "flight numbers and arrival times",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Passenger and luggage counts",
+          "quote": "passenger and luggage counts",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Assigning drivers",
+          "quote": "assigning drivers",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 11,
+      "confirmedQuoted": 11,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “accessible only by me, with a clean and practical dashboard that helps me manage daily operations in one place”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p018",
+      "mode": "ai",
+      "ms": 2849,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Professional website aimed at helping people book therapy appointments",
+          "quote": "professional website aimed at helping people book therapy appointments",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "Secure login for privacy",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Appointment booking",
+          "quote": "facilitate the booking of in-person, video, and phone sessions",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR, Paid on delivery",
+          "quote": "₹1500-12500 INR, Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Psychology Therapy Booking Website",
+          "quote": "Psychology Therapy Booking Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "User-friendly interface for easy navigation",
+          "quote": "User-friendly interface for easy navigation",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Options for in-person, video, and phone sessions",
+          "quote": "Options for in-person, video, and phone sessions",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Input fields for name and contact details, preferred date and time, and reason for seeking support",
+          "quote": "Input fields for name and contact details, preferred date and time, and reason for seeking support",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive design for mobile and desktop users",
+          "quote": "Responsive design for mobile and desktop users",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "SEO optimization to increase visibility",
+          "quote": "SEO optimization to increase visibility",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Secure login for privacy”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p019",
+      "mode": "ai",
+      "ms": 3101,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "WhatsApp integration",
+          "quote": "WhatsApp integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Availability calendar updated by staff",
+          "quote": "availability calendar will be updated by our staff after each booking inquiry",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Photo and video gallery",
+          "quote": "photo and video gallery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Full ownership of domain and source code with all credentials provided",
+          "quote": "retain full ownership of the domain and source code, with all credentials provided upon completion",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Fully mobile responsive",
+          "quote": "fully mobile responsive",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Secure booking website",
+          "quote": "Secure Booking Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Replacement website for previous site with security issues",
+          "quote": "replace our previous site, which faced security issues",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Custom design",
+          "quote": "custom design",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 14,
+      "confirmedQuoted": 14,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p020",
+      "mode": "ai",
+      "ms": 1987,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Physical Product Store",
+          "quote": "Build a Physical Product Store",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): online payments",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Product catalog",
+          "quote": "clear product catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget €250-750 EUR",
+          "quote": "€250-750 EUR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Browse products capability",
+          "quote": "",
+          "quoteInPost": false
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Cart functionality",
+          "quote": "add items to their cart",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Works well on desktop and mobile devices",
+          "quote": "works well on desktop and mobile devices",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Paid on delivery”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p021",
+      "mode": "ai",
+      "ms": 2204,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Fashion Directory Website",
+          "quote": "Build a Fashion Directory Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: search",
+          "quote": "search",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget £20-250 GBP",
+          "quote": "£20-250 GBP",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Domain will be provided",
+          "quote": "domain will be provided",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Theme setup and configuration",
+          "quote": "fully set up and configured into a complete, working website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides the list of directory names",
+          "quote": "I will provide the list of directory names",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Populating and organizing directory content",
+          "quote": "populating and organizing the directory content as needed",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "All theme areas and features completed, configured, and tested",
+          "quote": "All areas and features included with the theme should be completed, configured correctly, and tested to ensure they work as intended",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Google-ready with SEO setup and search-engine-friendly structure",
+          "quote": "Google-ready, with appropriate SEO setup, search-engine-friendly structure",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Build with WordPress",
+          "quote": "build with wordpress",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 8,
+      "confirmedQuoted": 8,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p022",
+      "mode": "ai",
+      "ms": 1556,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Not-for-profit website to share information about organization and work",
+          "quote": "create a not-for-profit website. The primary purpose of the site is to share information about our organization and its work",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget €750-1500 EUR",
+          "quote": "€750-1500 EUR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Information about a voluntary charter for maritime shipping",
+          "quote": "Information about a voluntary charter for maritime shipping",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Sign-up option to become a signatory to our charter",
+          "quote": "Sign-up option to become a signatory to our charter",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p023",
+      "mode": "ai",
+      "ms": 5666,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "UNCLEAR",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Store for US Currency",
+          "quote": "Store for US Currency",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Search and filters by country, year, and price",
+          "quote": "search and filters by country, year, and price",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product catalog",
+          "quote": "product catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Shopify website to sell collectible old currency and coins online",
+          "quote": "Shopify website built to sell collectible old currency and coins online",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery payment option",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Item pages with clear photos and detailed condition notes",
+          "quote": "Each item page needs clear, high-quality photos and detailed condition notes",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "UNCLEAR",
+          "text": "Client adds inventory and product pictures",
+          "quote": "I can add inventory, Pics and etc.. for products",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "You mentioned “I can add inventory, Pics and etc.. for products”. When will those assets be ready, and who will provide the written copy?"
+      ]
+    },
+    {
+      "id": "p024",
+      "mode": "ai",
+      "ms": 1653,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $10-30 USD",
+          "quote": "$10-30 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Product Updates Page Design",
+          "quote": "Product Updates Page Design",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Read product updates and new features",
+          "quote": "read product updates and new features",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Simple list of updates",
+          "quote": "simple list",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Newest update displayed first",
+          "quote": "newest update displayed first",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive page design and implementation",
+          "quote": "responsive page design and implementation",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “simple list”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p025",
+      "mode": "ai",
+      "ms": 2309,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Event registration form added to existing website",
+          "quote": "event registration form added to my existing website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Event Registration Form Setup",
+          "quote": "Event Registration Form Setup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Attendees submit name, email address, and phone number",
+          "quote": "submit their name, email address, and phone number",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Receive a confirmation after registering",
+          "quote": "receive a confirmation after registering",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Easy to use",
+          "quote": "easy to use",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Works well on desktop and mobile",
+          "quote": "works well on desktop and mobile",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Integrated cleanly with current website",
+          "quote": "integrated cleanly with the current website",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 6,
+      "confirmedQuoted": 6,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “integrated cleanly with the current website”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p026",
+      "mode": "ai",
+      "ms": 8172,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "UNCLEAR",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: store for international selling and shipping",
+          "quote": "store for international selling and shipping",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Smooth checkout experience",
+          "quote": "smooth checkout experience",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Supplier integration",
+          "quote": "supplier integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Product listings",
+          "quote": "product listings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget €30-250 EUR",
+          "quote": "€30-250 EUR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Worldwide Shopify Dropshipping Store",
+          "quote": "Worldwide Shopify Dropshipping Store",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Shopify store built from scratch",
+          "quote": "Shopify store built from scratch",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Dropshipping supplier that fulfills each order directly to customers",
+          "quote": "dropshipping supplier that fulfills each order directly to customers",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Product setup",
+          "quote": "product setup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Clear navigation",
+          "quote": "clear navigation",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "UNCLEAR",
+          "text": "Essential pages",
+          "quote": "essential pages",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “smooth checkout experience”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "You mentioned “essential pages”. Which exact pages or sections should be included?"
+      ]
+    },
+    {
+      "id": "p027",
+      "mode": "ai",
+      "ms": 2567,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Creative portfolio website for showcasing design work to potential clients",
+          "quote": "portfolio website that showcases my design and creative work to potential clients",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Projects and case studies display",
+          "quote": "projects and case studies front and center",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive website",
+          "quote": "responsive website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Intuitive navigation",
+          "quote": "intuitive navigation",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Layout that supports project imagery and case study content",
+          "quote": "layout that supports strong project imagery and case study content",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Easy to update with new creative projects",
+          "quote": "easy for me to update as I add new creative projects",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p028",
+      "mode": "ai",
+      "ms": 3932,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Vague urgency (not a date): Urgent",
+          "quote": "Urgent",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $2-5 AUD / hour",
+          "quote": "$2-5 AUD / hour",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "WordPress website style refresh",
+          "quote": "WordPress Style Refresh",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "ASAP deadline",
+          "quote": "ASAP",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Design updates for colors, fonts, and visual style",
+          "quote": "design updates to my WordPress website, focused on refreshing the colors, fonts, and overall visual style",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "You mentioned “Urgent”. What exact date do you need the site live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p029",
+      "mode": "ai",
+      "ms": 1905,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: Build a Company Website",
+          "quote": "Build a Company Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Onsite work in Hyderabad at client's location",
+          "quote": "work at my client’s location",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: ₹1000-4000 INR",
+          "quote": "₹1000-4000 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Company or service website",
+          "quote": "company or service website from scratch",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Work smoothly across desktop and mobile devices",
+          "quote": "work smoothly across desktop and mobile devices",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "CONFIRMED",
+          "text": "Client provides claude subscription",
+          "quote": "We will provide you claude subscription",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “work at my client’s location”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p030",
+      "mode": "ai",
+      "ms": 7373,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Professional and corporate-style website for an IT consulting service",
+          "quote": "create a professional and corporate-style website for my IT consulting service",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Highlight Software Development and System Integration service",
+          "quote": "Software Development and System Integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Showcase services and expertise",
+          "quote": "showcase our services and expertise",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Cloud, Data, and AI Solutions service",
+          "quote": "Cloud, Data, and AI Solutions",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Data Governance, Data Quality, Master Data Management service",
+          "quote": "Data Governance, Data Quality, Master Data Management",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Data Engineering, Data Analytics service",
+          "quote": "Data Engineering, Data Analytics",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Business Intelligence service",
+          "quote": "Business Intelligence",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Managed Data Services service",
+          "quote": "Managed Data Services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Highlight Application Development service",
+          "quote": "Application Development",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p031",
+      "mode": "ai",
+      "ms": 4451,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Shopfront website for apparel store to sell products online",
+          "quote": "create a shopfront website for my apparel store. The site needs to be user-friendly and visually appealing, with the primary goal of selling products online",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Checkout",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "Budget: ₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Product Customization: choose size and color options before adding items to cart",
+          "quote": "Product Customization: Customers should be able to choose size and color options before adding items to their cart",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 2,
+      "confirmedQuoted": 2,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p032",
+      "mode": "ai",
+      "ms": 2548,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Website for biogas and bioenergy company",
+          "quote": "website for my biogas and bioenergy company that strengthens our credibility and showcases our project experience",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Biogas company website design",
+          "quote": "Biogas Company Website Design",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Biogas plants and installations project presentation",
+          "quote": "Biogas plants and installations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Waste-to-energy and recycling projects presentation",
+          "quote": "Waste-to-energy and recycling projects",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Renewable energy projects for farms or businesses presentation",
+          "quote": "Renewable energy projects for farms or businesses",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Polished, responsive website design with clear project presentation, strong visual hierarchy, and easy-to-navigate structure",
+          "quote": "polished, responsive website design with clear project presentation, strong visual hierarchy, and an easy-to-navigate structure",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p033",
+      "mode": "ai",
+      "ms": 8399,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Party ticketing website to sell tickets and manage guest entry",
+          "quote": "comprehensive party ticketing website. The platform's primary purpose is to sell tickets and manage guest entry at the door",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Sell tickets for events",
+          "quote": "Sell tickets for my events",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Manage guest entry using a name check list",
+          "quote": "Manage guest entry using a name check list",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Collect guest information: name, email, phone number, Instagram ID",
+          "quote": "Collect guest information: name, email, phone number, Instagram ID",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p034",
+      "mode": "ai",
+      "ms": 2121,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "React Website for Business Showcase",
+          "quote": "React Website for Business Showcase",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "React and Tailwind CSS tech stack",
+          "quote": "built with React and Tailwind CSS",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Portfolio or past work presentation format",
+          "quote": "present my portfolio or past work in a polished, easy-to-browse format",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Call to action for contacting for a quote",
+          "quote": "guide visitors toward contacting me for a quote",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Responsive and optimized for desktop and mobile devices",
+          "quote": "responsive, visually professional, and optimized for a smooth experience across desktop and mobile devices",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p035",
+      "mode": "ai",
+      "ms": 2109,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: build an album printing website",
+          "quote": "build an album printing website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "build an album printing website similar to [login to view URL]",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹35000-50000 INR",
+          "quote": "₹35000-50000 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Custom Photo Album Design Website",
+          "quote": "Custom Photo Album Design Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "User-friendly online editor for album design",
+          "quote": "user-friendly online editor that lets customers design every page of their printed photo album themselves",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Photo upload and album customization including photos, page layouts, cover style, size, paper type, text, captions, and backgrounds",
+          "quote": "upload photos and fully customize their albums, including photos and page layouts, cover style, size, paper type, text, captions, and backgrounds",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Add, crop, rotate, and move photos",
+          "quote": "Add, crop, rotate, and move photos",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Add text, captions, and stickers",
+          "quote": "Add text, captions, and stickers",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Choose backgrounds, frames, and page layouts",
+          "quote": "Choose backgrounds, frames, and page layouts",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Design review and submit for printing",
+          "quote": "review their design, and submit it for printing",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “build an album printing website similar to [login to view URL]”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p036",
+      "mode": "ai",
+      "ms": 2200,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Simple E-commerce website for physical products (radios)",
+          "quote": "straightforward e-commerce website for me",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment gateway",
+          "quote": "payment gateway",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Cash on delivery",
+          "quote": "Cash on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Domain name already owned",
+          "quote": "I already have the domain name",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Sell physical products (specifically radios)",
+          "quote": "physical products (specifically radios) that require delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "User-friendly interface for customers to place orders",
+          "quote": "User-friendly interface for customers to place orders",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Bank transfer or mobile wallet",
+          "quote": "Bank transfer or mobile wallet",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Delivery charge setup with one fixed fee for every order",
+          "quote": "Delivery charge setup with one fixed fee for every order",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment gateway”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p037",
+      "mode": "ai",
+      "ms": 6802,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Company introduction website",
+          "quote": "create a company introduction website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $30-250 USD",
+          "quote": "$30-250 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Showcase company services",
+          "quote": "showcase my company services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Display contact details",
+          "quote": "contact details clearly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Home page",
+          "quote": "Home",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "About Us page",
+          "quote": "About Us",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Services page",
+          "quote": "services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive layout",
+          "quote": "responsive",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "You mentioned “clean”. Can you share 1 or 2 example websites whose look and feel you like?"
+      ]
+    },
+    {
+      "id": "p038",
+      "mode": "ai",
+      "ms": 12036,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Messaging System for secure in-app chat",
+          "quote": "Messaging System: Secure in-app chat for members to connect",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: mobile app",
+          "quote": "mobile app",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Matrimony platform tailored for a specific community",
+          "quote": "complete matrimony platform tailored for a specific community",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "User Profiles with photos and personal information",
+          "quote": "User Profiles: Detailed profiles with photos and personal information",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Matching Algorithm with smart suggestions",
+          "quote": "Matching Algorithm: Smart suggestions based on user preferences and community values",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Community Access with open sign-up and administrator verification",
+          "quote": "Community Access: Open sign-up with administrator verification for added security",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p039",
+      "mode": "ai",
+      "ms": 2844,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Professional website that clearly presents information about my business and services",
+          "quote": "professional website that clearly presents information about my business and services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Home, About, Services, and Contact pages",
+          "quote": "Home, About, Services, and Contact pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Send a contact form directly through the website",
+          "quote": "send a contact form directly through the website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Business Information Website Design",
+          "quote": "Business Information Website Design",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Works well on desktop and mobile devices",
+          "quote": "works well on desktop and mobile devices",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Visitors should be able to call",
+          "quote": "call",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Visitors should be able to email",
+          "quote": "email",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 7,
+      "confirmedQuoted": 7,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Who will provide the text copy, photos, and logo?",
+        "You mentioned “professional website that clearly presents information about my business and services”. Could you share a bit more about the main goal and target audience?"
+      ]
+    },
+    {
+      "id": "p040",
+      "mode": "ai",
+      "ms": 6128,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "MISSING",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Website or app that shares information about my business",
+          "quote": "website or app that shares information about my business",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Business Information Website",
+          "quote": "Business Information Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Present the business clearly, be easy to navigate, and work well for visitors across devices",
+          "quote": "present the business clearly, be easy to navigate, and work well for visitors across devices",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which specific features or actions should the site include?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p041",
+      "mode": "ai",
+      "ms": 2243,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Custom Hotel Management Software",
+          "quote": "Custom Hotel Management Software",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Hotel management software customised for complete hotel operations",
+          "quote": "hotel management software customised for complete hotel operations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "End-to-end management support",
+          "quote": "support end-to-end management rather than focusing only on bookings, guest billing, or housekeeping",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 4,
+      "confirmedQuoted": 4,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p042",
+      "mode": "ai",
+      "ms": 5341,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Website for IELTS learners to practice listening and reading sections",
+          "quote": "website for IELTS learners to practice individual listening and reading sections",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: $1500-3000 USD, Paid on delivery",
+          "quote": "$1500-3000 USD, Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "IELTS Practice Website",
+          "quote": "Build IELTS Practice Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Listening practice audio that plays only once",
+          "quote": "listening practice must use audio that can be played only once like the real test",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Show correct answers with short explanations after completion",
+          "quote": "show the correct answers with short explanations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Clear, easy-to-use practice experience reflecting IELTS-style listening and reading exercises",
+          "quote": "provide a clear, easy-to-use practice experience that reflects IELTS-style listening and reading exercises",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p043",
+      "mode": "ai",
+      "ms": 3284,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Lightweight catalog website to showcase sanitaryware and bathroom fittings",
+          "quote": "lightweight catalog website to showcase our sanitaryware and bathroom fittings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integration",
+          "quote": "integration",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalog",
+          "quote": "catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "WhatsApp chat for product questions and quotes",
+          "quote": "WhatsApp chat for product questions and quotes",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Sanitaryware Showroom Marketing Website",
+          "quote": "Sanitaryware Showroom Marketing Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Generate local customer inquiries and drive showroom visits",
+          "quote": "generate local customer inquiries and drive showroom visits",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Bathroom sanitaryware such as toilets and basins",
+          "quote": "Bathroom sanitaryware such as toilets and basins",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Faucets, showers, and bathroom accessories",
+          "quote": "Faucets, showers, and bathroom accessories",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Tiles, vanities, and complete bathroom sets",
+          "quote": "Tiles, vanities, and complete bathroom sets",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Phone calls to the showroom",
+          "quote": "Phone calls to the showroom",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 17,
+      "confirmedQuoted": 17,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “integration”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p044",
+      "mode": "ai",
+      "ms": 2609,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "UNCLEAR",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Visually captivating site for café balancing modern minimalism with classic warmth",
+          "quote": "visually captivating site for [BUSINESS] that balances modern minimalism with classic warmth",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Full-screen menu with drink or dish paired with photo and price",
+          "quote": "menu",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Photo Gallery",
+          "quote": "Photo Gallery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Location",
+          "quote": "Location",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Google Map",
+          "quote": "Google Map",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: enquiry form",
+          "quote": "enquiry form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Smooth scroll, gentle hover reveals, and subtle parallax effects",
+          "quote": "Smooth scroll, gentle hover reveals, and subtle parallax effects",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Fully responsive from mobile to large desktop",
+          "quote": "Every element must remain fully responsive, gliding seamlessly from mobile to large desktop without losing quality or performance",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "About Us page with short brand story and team snapshot",
+          "quote": "About Us – a short brand story and team snapshot",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Photo Gallery page",
+          "quote": "Photo Gallery – fast-loading, visually rich, mobile-friendly",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 13,
+      "confirmedQuoted": 13,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “clean HTML5, CSS3 (Flexbox/Grid), and JavaScript for animations”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "You mentioned “Contact & Location – Google Map embed, hours, phone, and a simple enquiry form”. Which exact pages or sections should be included?"
+      ]
+    },
+    {
+      "id": "p045",
+      "mode": "ai",
+      "ms": 2677,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "CONFIRMED",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Up to 7 pages brochure-style website",
+          "quote": "up to 7 pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Home page",
+          "quote": "Home page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Short enquiry form",
+          "quote": "short enquiry form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: Contact form",
+          "quote": "Contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "CONFIRMED",
+          "text": "Setup on existing hosting",
+          "quote": "setup on my existing hosting",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Unclear done criteria: after launch",
+          "quote": "after launch",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Local Service Info Website",
+          "quote": "Local Service Info Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Website to show information about business and services",
+          "quote": "show information about my business and services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Home page that instantly states value",
+          "quote": "Home page that instantly states my value",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Dedicated sections for each service",
+          "quote": "dedicated sections for each service",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 17,
+      "confirmedQuoted": 17,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “clean”. Can you share 1 or 2 example websites whose look and feel you like?",
+        "You mentioned “₹1500-12500 INR”. Do you have an approximate budget range you are comfortable with?"
+      ]
+    },
+    {
+      "id": "p046",
+      "mode": "ai",
+      "ms": 5355,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "CONFIRMED",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Online store for physical products",
+          "quote": "launch an online store for physical products that ship nationwide",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): admin panel",
+          "quote": "admin panel",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Payment gateway",
+          "quote": "check out securely",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Shipping and tracking integration verified with a sample order",
+          "quote": "Shipping and tracking integration verified with a sample order",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: catalog",
+          "quote": "catalog",
+          "quoteInPost": true
+        },
+        {
+          "decision": "deadline",
+          "status": "UNCLEAR",
+          "text": "Vague urgency (not a date): right away",
+          "quote": "right away",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Responsive design for mobile and desktop",
+          "quote": "Responsive design is a must so the catalog looks good on mobile and desktop",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Storefront design",
+          "quote": "storefront design",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Back-office tools",
+          "quote": "back-office tools that keep orders moving smoothly",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Add items to a cart",
+          "quote": "add items to a cart",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 13,
+      "confirmedQuoted": 13,
+      "topQuestions": [
+        "You mentioned “right away”. What exact date do you need the site live by?",
+        "You mentioned “admin panel”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p047",
+      "mode": "ai",
+      "ms": 2592,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Online store for physical products that will ship nationwide",
+          "quote": "online store for physical products that will ship nationwide",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Pages specified: single-page",
+          "quote": "single-page",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): dashboard",
+          "quote": "pass the order straight into the back-office dashboard so I can print packing slips and create shipping labels in one place",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Catalogue browsing",
+          "quote": "visitors browse the catalogue",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: product pages",
+          "quote": "product pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹600-1500 INR",
+          "quote": "₹600-1500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Full Ecommerce Store Setup for physical products",
+          "quote": "Full Ecommerce Store Setup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Order-confirmation email",
+          "quote": "trigger the usual order-confirmation email",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Category and product pages",
+          "quote": "category and product pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Real-time shipping rate calculation and order tracking links for customers",
+          "quote": "Real-time shipping rate calculation and order tracking links for customers",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Basic SEO settings (meta tags, sitemap)",
+          "quote": "Basic SEO settings (meta tags, sitemap)",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p048",
+      "mode": "ai",
+      "ms": 1634,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "UNCLEAR",
+        "features": "CONFIRMED",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget £20-250 GBP",
+          "quote": "£20-250 GBP",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "UK Auto Glass Repair Website",
+          "quote": "UK Auto Glass Repair Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Website for local business in the UK providing automobile window and windscreen repair service",
+          "quote": "",
+          "quoteInPost": false
+        },
+        {
+          "decision": "pages",
+          "status": "UNCLEAR",
+          "text": "Simple website",
+          "quote": "Simple website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Point of contact directed to changeable contact details",
+          "quote": "point of contact directed to changeable contact details",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 3,
+      "confirmedQuoted": 3,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Simple website”. Which exact pages or sections should be included?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p049",
+      "mode": "ai",
+      "ms": 7432,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "UNCLEAR",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): Appointment Booking",
+          "quote": "Appointment Booking",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): dashboard",
+          "quote": "dashboard where they can pick an available time slot, confirm the booking",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: Payment processing is not required right now",
+          "quote": "Payment processing is not required right now",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): signup",
+          "quote": "signup",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Automated email or SMS reminder",
+          "quote": "receive an automated email or SMS reminder",
+          "quoteInPost": true
+        },
+        {
+          "decision": "content_owner",
+          "status": "UNCLEAR",
+          "text": "Partial or unscheduled content ownership (copywriting unresolved): I will provide logo",
+          "quote": "I will provide logo, color palette, and copy",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹12500-37500 INR",
+          "quote": "₹12500-37500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Deployed on client domain",
+          "quote": "deployed on my domain",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Startup Appointment Booking Website",
+          "quote": "Startup Appointment Booking Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "User registration and account creation",
+          "quote": "lets new visitors create an account",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Appointment scheduling with team",
+          "quote": "schedule appointments with my team",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Admin area with daily, weekly, and monthly calendars for appointment management",
+          "quote": "admin area that shows daily, weekly, and monthly calendars so I can approve, reschedule, or cancel any appointment",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “Appointment Booking”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p050",
+      "mode": "ai",
+      "ms": 2375,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "UNCLEAR",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Home",
+          "quote": "Home",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: About",
+          "quote": "About",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Services",
+          "quote": "Services",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Named page: Contact",
+          "quote": "Contact",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "payment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Travel agency website and marketing video",
+          "quote": "",
+          "quoteInPost": false
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "pages",
+          "status": "UNCLEAR",
+          "text": "4 pages: Home, About Us, Services, and Contact",
+          "quote": "",
+          "quoteInPost": false
+        },
+        {
+          "decision": "done_criteria",
+          "status": "CONFIRMED",
+          "text": "Fast loading and perfect mobile display",
+          "quote": "Every page should load fast, display perfectly on mobile",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: allow me to swap images or text without touching code—use WordPress, Webflow, or another lightweight CMS you’re comfortable with",
+          "quote": "allow me to swap images or text without touching code—use WordPress, Webflow, or another lightweight CMS you’re comfortable with",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "30-second marketing video showcasing key destinations",
+          "quote": "A 30-second marketing video that showcases our key destinations",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “payment”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "You mentioned “four-page website... Pages: Home, About Us, Services, and Contact”. Which exact pages or sections should be included?"
+      ]
+    },
+    {
+      "id": "p051",
+      "mode": "ai",
+      "ms": 8202,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "MISSING"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: portal for project creation",
+          "quote": "portal for project creation",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): admin panel",
+          "quote": "dashboard",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "2D & 3D view integration for each unit/floor plan",
+          "quote": "2D & 3D view integration for each unit/floor plan",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Registration complete updates",
+          "quote": "Registration complete",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Responsive front-end for buyers with search, filters, and interactive status badges",
+          "quote": "Responsive front-end for buyers with search, filters, and interactive status badges",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Site visit booking for prospects",
+          "quote": "allow prospects to book site visits the moment a slot opens",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget ₹1500-12500 INR",
+          "quote": "₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Deployment to client hosting environment",
+          "quote": "deployment to my hosting environment",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Property Sales Status Website",
+          "quote": "Property Sales Status Website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Web platform for real-estate venture management and buyer status snapshot",
+          "quote": "web platform that lets me run every stage of a real-estate venture from one place while showing buyers a live snapshot of each unit’s status",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Availability updates",
+          "quote": "Availability",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 16,
+      "confirmedQuoted": 16,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “dashboard”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p052",
+      "mode": "ai",
+      "ms": 3007,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "UNCLEAR",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): login",
+          "quote": "login",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Simple CMS or admin panel for updates",
+          "quote": "set up a simple CMS or admin panel for non-technical updates",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Maximum budget ceiling: under 3",
+          "quote": "under 3",
+          "quoteInPost": true
+        },
+        {
+          "decision": "hosting_domain",
+          "status": "UNCLEAR",
+          "text": "Deployment to hosting or preferred cloud platform",
+          "quote": "handle deployment to my hosting or preferred cloud platform",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Website or app from scratch",
+          "quote": "Website/App Development From Scratch",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Exact format is still flexible",
+          "quote": "exact format is still flexible",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Discovery and planning with wireframes or mock-ups",
+          "quote": "Discovery & planning: convert my rough ideas and goals into wireframes or mock-ups",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Choose tech stack together",
+          "quote": "choose the tech stack together",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Design and UX interface",
+          "quote": "Design & UX: craft a clean, professional interface",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Front-end and back-end development",
+          "quote": "Development: build front-end and back-end",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 5,
+      "confirmedQuoted": 5,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “login”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    },
+    {
+      "id": "p053",
+      "mode": "ai",
+      "ms": 7923,
+      "decisions": {
+        "purpose": "UNCLEAR",
+        "pages": "CONFIRMED",
+        "features": "UNCLEAR",
+        "content_owner": "MISSING",
+        "deadline": "MISSING",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "UNCLEAR"
+      },
+      "found": [
+        {
+          "decision": "pages",
+          "status": "CONFIRMED",
+          "text": "Home, about, services, testimonials, and contact pages",
+          "quote": "home, about, services, testimonials, and contact pages",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: testimonials",
+          "quote": "testimonials",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Built-in contact form",
+          "quote": "Built-in contact form",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Feature: chat",
+          "quote": "chat",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget: ₹1500-12500 INR",
+          "quote": "Budget: ₹1500-12500 INR",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Informative Business Website Build",
+          "quote": "Informative Business Website Build",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "UNCLEAR",
+          "text": "Straightforward, professional business website",
+          "quote": "straightforward, professional business website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "done_criteria",
+          "status": "UNCLEAR",
+          "text": "Modern, responsive layout that looks great on desktop and mobile",
+          "quote": "Modern, responsive layout that looks great on desktop and mobile",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Excluded: no additional phone or chat buttons required",
+          "quote": "no additional phone or chat buttons required",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "User-friendly CMS such as WordPress, Webflow, or a comparable platform",
+          "quote": "user-friendly CMS such as WordPress, Webflow, or a comparable platform",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Fast loading times, basic on-page SEO, and SSL enabled for security",
+          "quote": "Fast loading times, basic on-page SEO, and SSL enabled for security",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 9,
+      "confirmedQuoted": 9,
+      "topQuestions": [
+        "What target date do you need the project to be live by?",
+        "You mentioned “user-friendly CMS such as WordPress, Webflow, or a comparable platform”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Who will provide the text copy, photos, and logo?"
+      ]
+    },
+    {
+      "id": "p054",
+      "mode": "ai",
+      "ms": 3030,
+      "decisions": {
+        "purpose": "CONFIRMED",
+        "pages": "MISSING",
+        "features": "UNCLEAR",
+        "content_owner": "CONFIRMED",
+        "deadline": "UNCLEAR",
+        "budget": "UNCLEAR",
+        "hosting_domain": "MISSING",
+        "done_criteria": "CONFIRMED"
+      },
+      "found": [
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Project purpose: need a complete website",
+          "quote": "need a complete website",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): payment",
+          "quote": "Payment gateway",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "UNCLEAR",
+          "text": "Feature (details needed): integrations",
+          "quote": "integrations",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Responsive storefront with product or service catalogue",
+          "quote": "A responsive storefront with product or service catalogue",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "UNCLEAR",
+          "text": "Budget $250-750 USD",
+          "quote": "$250-750 USD",
+          "quoteInPost": true
+        },
+        {
+          "decision": "purpose",
+          "status": "CONFIRMED",
+          "text": "Ecommerce website",
+          "quote": "Ecommerce Website Development",
+          "quoteInPost": true
+        },
+        {
+          "decision": "budget",
+          "status": "CONFIRMED",
+          "text": "Paid on delivery",
+          "quote": "Paid on delivery",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Sell products",
+          "quote": "sell products",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Handle online bookings",
+          "quote": "handle online bookings",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Front-end programming",
+          "quote": "front-end",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Back-end programming",
+          "quote": "back-end",
+          "quoteInPost": true
+        },
+        {
+          "decision": "features",
+          "status": "CONFIRMED",
+          "text": "Database setup",
+          "quote": "database",
+          "quoteInPost": true
+        }
+      ],
+      "confirmedCount": 15,
+      "confirmedQuoted": 15,
+      "topQuestions": [
+        "You mentioned “estimated timeline from design hand-off to launch”. What exact date do you need the site live by?",
+        "You mentioned “Payment gateway”. Could you share how that should work (for example, form, checkout, or specific details)?",
+        "Which pages or sections do you need (for example: Home, About, Contact)?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "p010",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/school-news-events-website",
+  "title": "School News and Events Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "School News and Events Website\nBudget: ₹12500-37500 INR, Paid on delivery\n\nI'm looking for a skilled web developer to create a comprehensive school website. The primary purpose of this site is to share school news, events, and crucial information with our community.\n\nKey Features:\n- School news and announcements\n- Events calendar and term dates\n- Contact details, location, and staff information\n\nThe site should be user-friendly, allowing our school office staff to update news and events easily after launch. Ideal candidates should have:\n- Experience in developing informational websites\n- Strong design skills for a clean, professional look\n- Knowledge of user-friendly content management systems\n\nSubmit your portfolio with relevant projects.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

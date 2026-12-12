@@ -1,0 +1,25 @@
+{
+  "id": "p017",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/app-development/vip-transportation-management-app",
+  "title": "VIP Transportation Management App",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "VIP Transportation Management App\nBudget: $250-750 USD, Paid on delivery\n\nI need a private transportation management system for my VIP Black truck company, available as an iPhone/iPad app and a website. The web app should be accessible only by me, with a clean and practical dashboard that helps me manage daily operations in one place.\n\nThe system must handle booking management, including guest names and contact details, hotel or villa pickup locations, airport arrivals and departures, flight numbers and arrival times, passenger and luggage counts, booking dates, and pickup times.\n\nI need to manage my fleet by assigning each booking to the appropriate Suburban or Ford Transit, assigning drivers, tracking vehicle availability, and preventing double bookings.\n\nThe app should also provide payment and finance tracking for deposits, outstanding balances, cash, card, and bank-transfer payments, as well as driver payments. I need clear daily and monthly revenue reports.\n\nFor guest communication, the system should automatically send booking confirmations, pickup reminders, driver and guest details, and digital booking receipts by text message and email. It should also allow me to receive and manage booking requests from hotel concierges.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

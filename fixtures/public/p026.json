@@ -1,0 +1,25 @@
+{
+  "id": "p026",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/dropshipping/build-worldwide-shopify-dropshipping",
+  "title": "Build Worldwide Shopify Dropshipping Store",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build Worldwide Shopify Dropshipping Store\nBudget: €30-250 EUR, Paid on delivery\n\nI need a Shopify store built from scratch and ready to start selling products worldwide.\n\nThe store will use products supplied and shipped by another company through a dropshipping supplier that fulfills each order directly to customers. I need a professional, easy-to-use storefront with product setup, clear navigation, essential pages, and a smooth checkout experience.\n\nPlease configure the store for international selling and shipping, including suitable supplier integration, product listings, payment and shipping settings, and a mobile-friendly design. The final store should be fully functional and ready for me to launch and begin receiving orders.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

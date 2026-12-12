@@ -1,0 +1,25 @@
+{
+  "id": "p053",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/informative-business-website-build-40781036",
+  "title": "Informative Business Website Build",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Informative Business Website Build\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI need a straightforward, professional business website that clearly presents my services and company background. The core objective is to give visitors a quick yet comprehensive view of who we are, what we do, and why they should choose us.\n\nKey requirements\n• Modern, responsive layout that looks great on desktop and mobile\n• Clean information architecture—home, about, services, testimonials, and contact pages\n• Built-in contact form so prospects can reach us instantly (no additional phone or chat buttons required)\n• Easy-to-update content through a user-friendly CMS such as WordPress, Webflow, or a comparable platform\n• Fast loading times, basic on-page SEO, and SSL enabled for security\n\nFeel free to use a proven theme or craft something custom, as long as the result is visually appealing, accessible, and simple for my team to maintain. Once the site is live, a short hand-over session or documentation will complete the project so we can handle routine edits ourselves.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

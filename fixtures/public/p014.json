@@ -1,0 +1,25 @@
+{
+  "id": "p014",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/graphic-design/modern-homepage-redesign-40860645",
+  "title": "Modern Homepage Redesign",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Modern Homepage Redesign\nBudget: $200-450 AUD, Paid on delivery\n\nI need my website homepage redesigned with a clean, modern, professional look that feels less cluttered and easier to navigate.\n\nThe main purpose of the updated homepage is to help visitors learn about the business and services and also find out about business takeover. I will provide the content, and I need it presented in a clear visual hierarchy with an entirely new visual style rather than retaining the current branding approach.\n\nPlease deliver a polished, responsive homepage design that is easy to scan and ready for implementation.\n\nDesign likes by client:\n[login to view URL]\n[login to view URL]\n[login to view URL]\n[login to view URL]\n\nWill provide a brief with content as well.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "CONFIRMED",
+      "features": "UNCLEAR",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

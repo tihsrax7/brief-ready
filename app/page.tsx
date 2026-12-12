@@ -672,6 +672,12 @@ export default function HomePage() {
                 <li><b className="serif mr-1.5 text-[20px]">2</b>Send them a link with short questions</li>
                 <li><b className="serif mr-1.5 text-[20px]">3</b>Send a quote for what is clear</li>
               </ol>
+              <a
+                href="/tested"
+                className="mt-5 inline-block border-b border-white/50 pb-0.5 text-[13.5px] text-white hover:border-white"
+              >
+                See how it did on real client requests →
+              </a>
             </div>
           )}
         </div>

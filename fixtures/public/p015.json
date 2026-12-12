@@ -1,0 +1,25 @@
+{
+  "id": "p015",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/shopify-development/build-shopify-storefront",
+  "title": "Build a Shopify Storefront",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build a Shopify Storefront\nBudget: $15-25 AUD / hour\n\nI have a product and brand idea and need a Shopify store built for physical products that need shipping. My product photos and descriptions are ready to add.\n\nPlease create the store design and setup, then build clear product pages and collections that match the brand and provide an easy shopping experience. The completed store should be polished, mobile-friendly, and ready for me to review and launch.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "UNCLEAR",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "UNCLEAR"
+    }
+  }
+}

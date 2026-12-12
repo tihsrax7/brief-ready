@@ -1,0 +1,25 @@
+{
+  "id": "p042",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/build-ielts-practice-website",
+  "title": "Build IELTS Practice Website",
+  "posted": "10 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build IELTS Practice Website\nBudget: $1500-3000 USD, Paid on delivery\n\nI need a website for IELTS learners to practice individual listening and reading sections.\n\nThe listening practice must use audio that can be played only once like the real test. After a learner completes a practice section, the website should show the correct answers with short explanations.\n\nThe finished site should provide a clear, easy-to-use practice experience that reflects IELTS-style listening and reading exercises.\n\nLike : [login to view URL]",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "MISSING",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

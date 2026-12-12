@@ -1,0 +1,25 @@
+{
+  "id": "p028",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-design/urgent-wordpress-style-refresh-40860232",
+  "title": "Urgent WordPress Style Refresh",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Urgent WordPress Style Refresh\nBudget: $2-5 AUD / hour\n\nI need ASAP design updates to my WordPress website, focused on refreshing the colors, fonts, and overall visual style. The changes should be applied cleanly and consistently across the site while preserving its existing functionality and layout.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "MISSING",
+      "deadline": "UNCLEAR",
+      "budget": "UNCLEAR",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

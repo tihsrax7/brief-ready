@@ -1,0 +1,25 @@
+{
+  "id": "p013",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/css/book-sales-website-integration",
+  "title": "Book Sales Website Integration",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Book Sales Website Integration\nBudget: $250-750 USD, Paid on delivery\n\nI need a simple website built for my book, based on the layout I have already designed. The site should integrate with FLIPhtml5 and Lulu so customers can purchase print and digital versions of the book with an automated process that does not require my involvement.\n\nThe website developer must have a working knowledge of FLIPhtml5 and Lulu.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "CONFIRMED",
+      "content_owner": "UNCLEAR",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "MISSING",
+      "done_criteria": "MISSING"
+    }
+  }
+}

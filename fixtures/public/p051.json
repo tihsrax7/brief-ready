@@ -1,0 +1,25 @@
+{
+  "id": "p051",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/web-development/property-sales-status-website",
+  "title": "Property Sales Status Website",
+  "posted": "about 1 to 2 months before 11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Property Sales Status Website\nBudget: ₹1500-12500 INR, Paid on delivery\n\nI need a web platform that lets me run every stage of a real-estate venture from one place while showing buyers a live snapshot of each unit’s status. The public-facing side must display real-time updates such as Availability, Price Changes, Scheduled Viewings, Sold Out, Mortgage in progress, Registration complete, 2D/3D floor views and even allow prospects to book site visits the moment a slot opens.\n\nBehind the scenes an admin panel should let me create new projects, upload plans, adjust pricing, and flip any status with a single click so the change is reflected instantly on the website. Because the core goal is project / venture management for property developments, the dashboard also needs a simple task tracker and resource view to keep my internal team aligned while we market and sell.\n\nKey deliverables\n• Responsive front-end for buyers with search, filters, and interactive status badges\n• Secure admin portal for project creation, inventory control, and live status toggles\n• Real-time notification mechanism (email, SMS or WhatsApp) triggered by any status change\n• 2D & 3D view integration for each unit/floor plan\n• Calendar feature so visitors can self-book site visits and receive confirmations\n• Clean, documented codebase and deployment to my hosting environment\n\nI’ll supply branding assets and sample data; you handle design, development, and basic SEO setup. Once the platform is live I should be able to manage new ventures without touching the code.",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "MISSING",
+      "features": "CONFIRMED",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "CONFIRMED",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}

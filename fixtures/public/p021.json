@@ -1,0 +1,25 @@
+{
+  "id": "p021",
+  "source": "public-post",
+  "sourceSite": "Freelancer",
+  "sourceUrl": "https://www.freelancer.in/projects/website-development/build-fashion-directory-website",
+  "title": "Build a Fashion Directory Website",
+  "posted": "11 Dec 2026",
+  "collectedOn": "2026-12-11",
+  "anonymised": "nothing personal in the post",
+  "language": "english",
+  "labelledBy": "Claude (build assistant), before running the app",
+  "text": "Build a Fashion Directory Website\nBudget: £20-250 GBP, Paid on delivery\n\nI need the provided fashion directory theme fully set up and configured into a complete, working website. I will provide the list of directory names; please handle the remaining setup, including populating and organizing the directory content as needed.\n\nAll areas and features included with the theme should be completed, configured correctly, and tested to ensure they work as intended. The finished site must be Google-ready, with appropriate SEO setup, search-engine-friendly structure, and all essential site pages and functionality in place.\n\nPlease deliver a polished, live-ready fashion directory website with the theme’s available features fully implemented and functioning properly.\n\n- build with wordpress\n- theme [login to view URL]\n- domain will be provided",
+  "expected": {
+    "decisions": {
+      "purpose": "CONFIRMED",
+      "pages": "UNCLEAR",
+      "features": "UNCLEAR",
+      "content_owner": "CONFIRMED",
+      "deadline": "MISSING",
+      "budget": "CONFIRMED",
+      "hosting_domain": "UNCLEAR",
+      "done_criteria": "CONFIRMED"
+    }
+  }
+}
