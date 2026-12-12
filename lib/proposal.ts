@@ -88,7 +88,7 @@ function quoteOf(req: Requirement): string | null {
 export function cleanTitle(statement: string): string {
   const once = (t: string) => t
     .replace(
-      /^(?:feature(?:\s*\([^)]*\))?|project\s+purpose|excluded|deferred(?:\s+to\s+a\s+later\s+phase)?|current\s+setup(?:,\s*not\s+a\s+request\s+yet)?|seen\s+on\s+another\s+site,\s*not\s+requested|check\s+this|competitor\s+features?\s+mentioned|hosting\s*\/\s*domain(?:\s+mentioned\s*\([^)]*\))?|hosting\s+and\s+domain|done\s+criteria|content\s+ownership|target\s+date)\s*:\s*/i,
+      /^(?:feature(?:\s*\([^)]*\))?|project\s+purpose|excluded|deferred(?:\s+to\s+a\s+later\s+phase)?|current\s+setup(?:,\s*not\s+a\s+request\s+yet)?|seen\s+on\s+another\s+site,\s*not\s+requested|check\s+this|competitor\s+features?\s+mentioned|hosting\s*\/\s*domain(?:\s+mentioned\s*\([^)]*\))?|hosting\s+and\s+domain|done\s+criteria|content\s+ownership|target\s+date|pages)\s*:\s*/i,
       '',
     )
     .trim();
