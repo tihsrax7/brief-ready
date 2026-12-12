@@ -66,7 +66,7 @@ working.
 
 ## Test results
 
-- **279 automated tests** pass (`npm test`), covering the rules, AI checks, Hinglish, the reply loop, the proposal,
+- **281 automated tests** pass (`npm test`), covering the rules, AI checks, Hinglish, the reply loop, the proposal,
   the client link, cloud security and the serious risk check.
 - **Long messages:** if a few AI items fail the checks, the good ones are kept instead of losing the whole AI answer
   (tested with a 3,999-character request).
