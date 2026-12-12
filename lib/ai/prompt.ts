@@ -24,6 +24,7 @@ COVERAGE RULES:
 - Return an item for EVERY decision the client touched, even vaguely: "ASAP" is a deadline item (UNCLEAR), "budget flexible" is a budget item (UNCLEAR).
 - List each separate feature as its own item (e.g. "menu", "location", "insta link" are three items).
 - Exclusions: "no X", "without X", "X not needed", "X nahi chahiye", "X ki zarurat nahi" are CONFIRMED exclusions labelled "Excluded: X". Never ask how an excluded thing should work.
+- Paying in person ("salon pe hi payment hoga", "pay at the shop", "cash on visit") is how the business works today, not a website feature. Do not return it as a feature.
 - Contradictions: if the client says two different things about the same decision (two budgets, two dates, wants X and also says no X, single page but lists several pages), return one item for EACH statement with its own quote. Do not pick one and drop the other.
 - Numbers: "4-5 pages" is about pages, "2-3 weeks" is a deadline, "10 products" is a feature. Only call something a budget when it is money (currency, k, lakh, or the word budget/price/cost).
 - A budget ceiling ("max 15k", "can't go above 15k", "15k tak") is labelled "Maximum budget 15k", never "Excluded".

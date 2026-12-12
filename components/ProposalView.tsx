@@ -387,7 +387,7 @@ export function ProposalView({
               {proposal.terms.map((t, i) => (
                 <li key={`${t.decisionKey}-${i}`}>
                   <span className="font-semibold">{t.label}:</span> {t.value}
-                  {t.quote && <span className="serif text-[#4d5a55] italic"> (“{t.quote}”)</span>}
+                  {t.quote && !t.value.includes(t.quote) && <span className="serif text-[#4d5a55] italic"> (“{t.quote}”)</span>}
                 </li>
               ))}
             </ul>

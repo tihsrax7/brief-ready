@@ -82,12 +82,14 @@ function quoteOf(req: Requirement): string | null {
 
 /** "Feature: menu" -> "Menu", "Deferred to a later phase: Payments" -> "Payments". */
 export function cleanTitle(statement: string): string {
-  const stripped = statement
+  const once = (t: string) => t
     .replace(
-      /^(?:feature(?:\s*\([^)]*\))?|project\s+purpose|excluded|deferred(?:\s+to\s+a\s+later\s+phase)?|current\s+setup(?:,\s*not\s+a\s+request\s+yet)?|seen\s+on\s+another\s+site,\s*not\s+requested|check\s+this|competitor\s+features?\s+mentioned)\s*:\s*/i,
+      /^(?:feature(?:\s*\([^)]*\))?|project\s+purpose|excluded|deferred(?:\s+to\s+a\s+later\s+phase)?|current\s+setup(?:,\s*not\s+a\s+request\s+yet)?|seen\s+on\s+another\s+site,\s*not\s+requested|check\s+this|competitor\s+features?\s+mentioned|hosting\s*\/\s*domain(?:\s+mentioned\s*\([^)]*\))?|hosting\s+and\s+domain|done\s+criteria|content\s+ownership|target\s+date)\s*:\s*/i,
       '',
     )
     .trim();
+  // Labels can carry two prefixes ("Hosting/domain mentioned (...): Hosting and domain: ...").
+  const stripped = once(once(statement));
   const page = /^named\s+page\s*:\s*(.+)$/i.exec(stripped);
   let text = stripped || statement;
   if (page?.[1]) {

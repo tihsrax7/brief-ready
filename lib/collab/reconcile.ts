@@ -242,6 +242,19 @@ export function formatStructuredAnswerLine(
 
   if (question.type === 'CURRENCY' && structured) {
     const cur = structured.currency ?? '₹';
+    // The client may type the amount in the free-text box instead of the number box.
+    if (structured.amount === undefined && structured.budgetMode !== 'RANGE') {
+      const typed = new Set(
+        [structured.text, typeof value === 'string' ? value : '']
+          .map((t) => (t ?? '').replace(/[₹$€£,\s]|rs\.?|inr/gi, ''))
+          .filter(Boolean),
+      );
+      const only = typed.size === 1 ? [...typed][0]!.match(/^(\d+(?:\.\d+)?)(k)?$/i) : null;
+      if (only) {
+        const n = Math.round(Number(only[1]) * (only[2] ? 1000 : 1));
+        if (Number.isFinite(n) && n > 0) structured = { ...structured, amount: n };
+      }
+    }
     if (structured.budgetMode === 'RANGE' && structured.amount !== undefined && structured.rangeMax !== undefined) {
       return {
         line: `${label}: ${cur}${structured.amount} to ${cur}${structured.rangeMax}.`,
@@ -284,7 +297,8 @@ export function formatStructuredAnswerLine(
 
   const str = String(value).trim().replace(/\s+/g, ' ');
   const extra = structured?.text?.trim().replace(/\s+/g, ' ');
-  const combined = [str, extra].filter(Boolean).join('. ');
+  // The typed text often is the value itself: never send it twice.
+  const combined = [str, extra && extra !== str ? extra : ''].filter(Boolean).join('. ');
   if (!combined || /^(?:not\s+decided|undecided|skip|unsure)$/i.test(combined)) {
     return { line: null, undecided: true };
   }

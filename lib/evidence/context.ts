@@ -46,7 +46,10 @@ function isSpanNegated(fullText: string, spanStart: number, spanEnd: number): bo
   return (
     SPAN_NEGATION_BEFORE.test(before) ||
     SPAN_NEGATION_AFTER.test(after) ||
-    /^\s*(?:no|without)\s+/i.test(own)
+    /^\s*(?:no|without)\s+/i.test(own) ||
+    // The quote may already end with the Hinglish "no" ("Payment nahi").
+    (/\s(?:nahi|nhi|nahin)\s*$/i.test(own) &&
+      !/\b(?:pata|malum|maloom|decide|confirm|sure|ki|ya|abhi)\s+(?:nahi|nhi|nahin)\s*$/i.test(own))
   );
 }
 
