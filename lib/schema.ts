@@ -101,7 +101,7 @@ export const ReviewSchema = z.object({
   warnings: z.array(z.string()),
 });
 
-const AiRawItemSchema = z
+export const AiRawItemSchema = z
   .object({
     id: z.string().min(1).max(80),
     decision: ItemDecisionSchema,
@@ -130,3 +130,37 @@ export const AiExtractionSchema = z.object({
 });
 
 export type AiExtraction = z.infer<typeof AiExtractionSchema>;
+
+export const AI_MAX_ITEMS = 40;
+
+/**
+ * Reads the model's answer one item at a time. Long messages (near 4000 characters)
+ * can produce more than 40 items, an over-long label, or one item with an empty quote.
+ * Throwing the whole answer away for that dropped good reviews to rules-only, so a bad
+ * item is skipped instead, and only the first 40 good items are kept.
+ * Returns null when the answer has no items list at all.
+ */
+export function parseAiExtractionLenient(
+  output: unknown,
+): { items: Item[]; dropped: number; truncated: number } | null {
+  if (!output || typeof output !== 'object' || !Array.isArray((output as { items?: unknown }).items)) {
+    return null;
+  }
+  const raw = (output as { items: unknown[] }).items;
+  const items: Item[] = [];
+  let dropped = 0;
+  let truncated = 0;
+  for (const entry of raw) {
+    const parsed = AiRawItemSchema.safeParse(entry);
+    if (!parsed.success) {
+      dropped += 1;
+      continue;
+    }
+    if (items.length >= AI_MAX_ITEMS) {
+      truncated += 1;
+      continue;
+    }
+    items.push(parsed.data);
+  }
+  return { items, dropped, truncated };
+}
