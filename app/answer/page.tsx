@@ -411,7 +411,8 @@ export default function AnswerPage() {
                     </div>
 
                     <p className="mt-1.5 text-[17px] leading-snug font-semibold">{q.text}</p>
-                    {q.whyItMatters && (
+                    {/* The reasons are written in English, so a Hinglish page leaves them out. */}
+                    {q.whyItMatters && lang !== 'hinglish' && (
                       <p className="mt-1 text-[12.5px] text-[var(--mute)]">
                         Why this matters: {q.whyItMatters}
                       </p>
