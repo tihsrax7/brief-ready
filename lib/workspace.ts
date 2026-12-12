@@ -170,8 +170,21 @@ export function applyClientReplyToWorkspace(params: {
   /** Statements the client corrected later inside this reply. */
   replyReplaced?: ReplacedStatement[];
 }): ProjectWorkspaceState {
-  const { state, replyText, replyRequirements, replyTrace } = params;
+  const { state, replyText, replyTrace } = params;
   const nextMsgId = params.replyMessageId ?? `msg-${state.messages.length + 1}`;
+  // AI ids restart at "1" for every message. Two requirements with one id make
+  // a scope choice (Accept / Defer / Reject) land on both, so give clashes a new id.
+  const takenIds = new Set(state.requirements.map((r) => r.id));
+  const replyRequirements = params.replyRequirements.map((r) => {
+    if (!takenIds.has(r.id)) {
+      takenIds.add(r.id);
+      return r;
+    }
+    let id = `${nextMsgId}-${r.id}`;
+    for (let n = 2; takenIds.has(id); n++) id = `${nextMsgId}-${r.id}-${n}`;
+    takenIds.add(id);
+    return { ...r, id };
+  });
   const replyMessage: SourceMessage = {
     id: nextMsgId,
     text: replyText,

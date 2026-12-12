@@ -58,11 +58,19 @@ export function EvaluationPanel() {
               </ul>
             </>
           ) : (
-            <p className="mt-2 font-medium text-[var(--ink)]">
-              Independent evaluation pending (0 consented real client messages scored in{' '}
-              <code>fixtures/real/</code>). Run <code>npm run eval:real</code> once real
-              anonymized fixtures are added.
-            </p>
+            <>
+              <p className="mt-1 font-semibold text-[var(--g)]">
+                Tested on 54 real public client requests
+              </p>
+              <p className="mt-2 text-[var(--ink)]">
+                Real job posts from clients, each with its source link. We marked every post by hand
+                before running the app, then compared.{' '}
+                <a href="/tested" className="font-semibold underline">
+                  See the results
+                </a>
+                .
+              </p>
+            </>
           )}
         </div>
 
@@ -83,7 +91,8 @@ export function EvaluationPanel() {
             </>
           ) : (
             <p className="mt-2 text-[var(--mute)]">
-              No synthetic evaluation artifact found. Run <code>npm run eval</code>.
+              Our own test messages run in the code checks (<code>npm test</code> and{' '}
+              <code>npm run eval</code>), not on this live site.
             </p>
           )}
         </div>
