@@ -1,4 +1,6 @@
+import { detectSeriousRisks } from './rules/serious-risks';
 import type {
+  SeriousRisk,
   DecisionKey,
   ProjectWorkspaceState,
   ProposalExtraLine,
@@ -52,6 +54,8 @@ export type Proposal = {
   stillToConfirm: Array<{ decisionKey: DecisionKey; label: string }>;
   totals: { now: number; assumption: number; total: number; unpriced: number };
   budget: BudgetCheck;
+  /** Serious risks in the client's words. While any is open, the quote is on hold. */
+  onHold: SeriousRisk[];
 };
 
 export const EMPTY_PROPOSAL_INPUTS: ProposalInputs = {
@@ -121,7 +125,10 @@ function money(n: number): number {
 }
 
 export function buildProposal(
-  workspace: Pick<ProjectWorkspaceState, 'requirements' | 'decisions'> & { replaced?: ReplacedStatement[] },
+  workspace: Pick<ProjectWorkspaceState, 'requirements' | 'decisions'> & {
+    replaced?: ReplacedStatement[];
+    messages?: Array<{ id: string; text: string }>;
+  },
   inputs: ProposalInputs = EMPTY_PROPOSAL_INPUTS,
 ): Proposal {
   const lines: ProposalLine[] = [];
@@ -188,6 +195,20 @@ export function buildProposal(
     });
   }
 
+  // Lines taken from a serious-risk sentence are never priced as normal work.
+  const onHold = detectSeriousRisks(workspace.messages ?? []).filter((r) => r.kind !== 'checks_switched_off');
+  if (onHold.length > 0) {
+    const heldText = onHold.map((r) => r.quote.toLowerCase());
+    for (const line of lines) {
+      if (line.addedByYou || !line.quote || line.group === 'excluded') continue;
+      const q = line.quote.toLowerCase();
+      if (heldText.some((h) => h.includes(q))) {
+        line.group = 'excluded';
+        line.note = 'On hold: part of a serious risk above. Settle it with the client before pricing.';
+      }
+    }
+  }
+
   // Freelancer's own wording for an assumption replaces the default text.
   for (const line of lines) {
     const custom = inputs.notes[line.key];
@@ -251,6 +272,7 @@ export function buildProposal(
     stillToConfirm,
     totals: { now: money(now), assumption: money(assumption), total, unpriced },
     budget: budgetCheck(workspace.requirements, total),
+    onHold,
   };
 }
 
@@ -295,6 +317,13 @@ export function proposalToText(proposal: Proposal, inputs: ProposalInputs, proje
   if (inputs.clientName) out.push(`For: ${inputs.clientName}`);
   if (inputs.freelancerName) out.push(`From: ${inputs.freelancerName}`);
   out.push('');
+  if (proposal.onHold.length > 0) {
+    out.push('ON HOLD: these must be settled before any price is final');
+    for (const r of proposal.onHold) {
+      out.push(`- ${r.title} (you said: "${r.quote}"). ${r.ask}`);
+    }
+    out.push('');
+  }
 
   const now = proposal.lines.filter((l) => l.group === 'now');
   if (now.length > 0) {

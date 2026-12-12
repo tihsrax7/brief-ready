@@ -260,6 +260,37 @@ export type AmbiguityScenario = {
   userProposedAlternativeId?: string;
 };
 
+/** A request that could hurt people or break the law if built as asked. Never Confirmed scope. */
+export type SeriousRiskKind =
+  | 'adult_content'
+  | 'no_age_check'
+  | 'no_identity_check'
+  | 'no_consent_check'
+  | 'no_reporting'
+  | 'no_moderation'
+  | 'tracking_without_consent'
+  | 'hide_from_payment_provider'
+  | 'copied_legal_text'
+  | 'legal_left_to_builder'
+  | 'copyright_undecided'
+  | 'checks_switched_off';
+
+export type SeriousRisk = {
+  id: string;
+  kind: SeriousRiskKind;
+  title: string;
+  /** Why this matters, in plain words. */
+  why: string;
+  /** What to ask the client. */
+  ask: string;
+  askHinglish: string;
+  /** The client's own words, copied exactly. */
+  quote: string;
+  messageId: string;
+  /** A deceptive ask: the builder should not agree to it at all. */
+  doNotAgree?: boolean;
+};
+
 export type ReadinessState =
   | 'NOT_READY'
   | 'NEEDS_CLARIFICATION'

@@ -63,6 +63,7 @@ function recomputeDerivedWorkspace(
     risks,
     ambiguities,
     scopeChanges: partial.scopeChanges,
+    messages: partial.messages,
   });
   const questions = buildSmartQuestions({
     decisions,

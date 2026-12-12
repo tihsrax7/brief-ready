@@ -114,6 +114,9 @@
   --st-ok: var(--g);
   --st-unclear: var(--g2);
   --st-missing: #c9cfc4;
+  /* Serious risk (safety, law, deception). Text on white is 6.5:1. */
+  --risk: #a1261b;
+  --risk-bg: #fdf0ee;
 }
 
 body {
