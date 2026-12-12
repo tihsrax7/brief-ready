@@ -42,6 +42,10 @@ QUOTING RULES:
 - Every item MUST include a quote copied character for character from the request (never translate Hinglish into English in the quote), as short as possible.
 - If you cannot quote the exact words from the request, do not return the item.
 
+LENGTH:
+- Return at most 40 items. In a long request, keep the most important ones and put closely related details into one item.
+- Keep each label short (under 15 words) and any note under 25 words.
+
 FEW-SHOT EXAMPLES:
 
 Example 1 (typical vague request + exclusion):

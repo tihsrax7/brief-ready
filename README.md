@@ -1,6 +1,6 @@
 # BriefReady
 
-**Clarify the scope before you quote.**
+**Know what your client wants before you start the work.**
 
 Live app: **https://brief-ready-ten-red.vercel.app**
 Tested on 54 real client requests: **https://brief-ready-ten-red.vercel.app/tested**
@@ -11,17 +11,17 @@ Team **-0Degree**: Harshita Zope (team lead), Smit Patil, Diya Kothari.
 
 ## What it does
 
-Freelancers get project requests like *"Bakery ki site chahiye, budget 20k max, Friday tak possible hai kya?"*.
+Freelancers, small teams and agencies get project requests like *"Bakery ki site chahiye, budget 20k max, Friday tak possible hai kya?"*.
 They quote a price, then find out later what the client really meant. BriefReady sits in between.
 
 1. **Check.** Paste the client's message (English or Hinglish). BriefReady fills 8 boxes that every website job
    needs: purpose, pages, features, who gives text and photos, deadline, budget, domain and hosting, and when the job
    counts as done. Each box is marked **Confirmed**, **Unclear** or **Missing**, and every Confirmed box shows the
    client's exact words as proof.
-2. **Ask client.** Only the open points become short, plain questions. Send them as a link the client answers on
+2. **Ask the client.** Only the open points become short, plain questions. Send them as a link the client answers on
    their phone, in English or Hinglish. Answers come back into the brief and close the open points.
-3. **Proposal.** A quote-ready proposal in three parts: *Quote now* (clear work), *Priced on an assumption*
-   (still unclear, the assumption is written down) and *Not in this quote* (ruled out or later). You type every
+3. **Proposal.** A quote-ready proposal in three parts: *Clear work*, *Priced on a guess*
+   (still unclear, the guess is written down) and *Not included* (ruled out or later). You type every
    price. BriefReady never guesses a price and never adds scope the client did not say.
 
 AI reads the message, but code checks it. An AI answer only counts if its quote is really in the message and the
@@ -32,7 +32,7 @@ working.
 
 | Promise | Where to see it |
 | --- | --- |
-| **Client answer link**: the client answers on a phone, no app or account needed | Step 2 "Ask client", then "Preview what the client sees". Two kinds: a plain link (answers come back on WhatsApp, nothing is stored) and a secure cloud link (answers sync into the brief by themselves). |
+| **Client answer link**: the client answers on a phone, no app or account needed | Step 2 "Ask the client", then "See what the client sees". Two kinds: a plain link (answers come back on WhatsApp, nothing is stored) and a secure cloud link (answers sync into the brief by themselves). |
 | **Real-world testing on 50+ real client messages** | `/tested` page and `docs/PUBLIC_POSTS_TESTING.md`. 54 real public client requests, marked by hand before the app was run. |
 | **Quote-ready proposal export** | Step 3 "Proposal": copy for WhatsApp or email, print or save as PDF, or (with cloud sync) send a locked, dated version the client can approve. |
 
@@ -143,14 +143,14 @@ docs/           architecture, testing write-ups, limits
 ## Limits, said plainly
 
 - The checks are careful rules plus AI, not full language understanding. Long, tangled sentences can still be
-  misread; that is why every point shows its quote so the freelancer can check it.
+  misread; that is why every point shows its quote so the user can check it.
 - The free Gemini tier can be busy. The app then falls back to rules only and says so.
 - Our 54 real requests are public job posts, not private client chats, and all are in English.
 - More in `docs/KNOWN_LIMITATIONS.md`.
 
 ## What comes next
 
-- Learn from the freelancer's corrections so the same mistake is not repeated
+- Learn from the user's corrections so the same mistake is not repeated
 - WhatsApp Business integration, so client replies arrive without copy and paste
 - More project types beyond websites (apps, logos, video), each with its own decision boxes
 - Fuller Hindi script (Devanagari) support and more Indian languages

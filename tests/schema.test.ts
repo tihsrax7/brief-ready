@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AiExtractionSchema, ItemSchema } from '@/lib/schema';
+import { AiExtractionSchema, ItemSchema, parseAiExtractionLenient } from '@/lib/schema';
 
 describe('schema quote rules', () => {
   it('rejects a CONFIRMED item with a null quote', () => {
@@ -56,5 +56,28 @@ describe('schema quote rules', () => {
     });
 
     expect(result.items[0]?.source).toBe('ai');
+  });
+});
+
+describe('long AI answers (3999-character message fell back to rules-only, 12 Dec)', () => {
+  const good = (i: number) => ({ id: `i${i}`, decision: 'features', status: 'CONFIRMED', label: `Feature ${i}`, quote: `thing ${i}` });
+
+  it('keeps the first 40 good items when the model returns more', () => {
+    const out = parseAiExtractionLenient({ items: Array.from({ length: 55 }, (_, i) => good(i)) });
+    expect(out?.items).toHaveLength(40);
+    expect(out?.truncated).toBe(15);
+  });
+
+  it('skips one bad item instead of throwing the whole answer away', () => {
+    const out = parseAiExtractionLenient({
+      items: [good(1), { ...good(2), quote: '' }, { ...good(3), label: 'x'.repeat(400) }, good(4)],
+    });
+    expect(out?.items.map((i) => i.id)).toEqual(['i1', 'i4']);
+    expect(out?.dropped).toBe(2);
+  });
+
+  it('returns null when there is no items list', () => {
+    expect(parseAiExtractionLenient({ nope: [] })).toBeNull();
+    expect(parseAiExtractionLenient(null)).toBeNull();
   });
 });

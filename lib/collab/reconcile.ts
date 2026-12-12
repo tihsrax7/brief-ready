@@ -169,7 +169,7 @@ export function buildClarificationQuestions(params: {
         text:
           sq.language === 'hinglish'
             ? 'Online payments ke liye kaunsi currency aur gateway (jaise Razorpay ya Stripe) chahiye?'
-            : 'Which currencies and payment provider (for example Razorpay or Stripe) are required for online payments?',
+            : 'For online payments, which currency, and which payment service (for example Razorpay or Stripe)?',
         type: 'TEXT',
         required: false,
         requirementIds: sq.linkedRequirementIds,
@@ -184,7 +184,7 @@ export function buildClarificationQuestions(params: {
         ],
         status: 'OPEN',
         whyItMatters:
-          'Only needed if customers pay directly on the website; determines gateway integration and fees.',
+          'Only needed if customers pay on the website. It decides the payment service and its fees.',
         language: sq.language,
         allowsUndecided: true,
       });
@@ -216,7 +216,7 @@ export function buildClarificationQuestions(params: {
           },
         ],
         status: 'OPEN',
-        whyItMatters: 'Clarifies whether automated refund workflows are in Phase 1 scope.',
+        whyItMatters: 'So we know if refunds need to work on the site from day one.',
         language: sq.language,
         allowsUndecided: true,
       });

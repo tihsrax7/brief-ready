@@ -37,7 +37,7 @@ describe('Phase 9: Smart Clarification Engine', () => {
     expect(orderingQ?.resolvesRiskIds.length).toBeGreaterThan(0);
 
     const msg = questionsToClientMessage(smart, { mode: 'concise', language: 'en' });
-    expect(msg).toContain('Before I send the quote');
+    expect(msg).toContain('quick questions so we get it right');
     expect(msg).toContain('1. ');
   });
 

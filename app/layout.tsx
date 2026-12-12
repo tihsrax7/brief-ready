@@ -22,7 +22,7 @@ const manrope = localFont({
 export const metadata: Metadata = {
   title: 'BriefReady — Turn vague client requests into verified briefs',
   description:
-    'One-page tool for freelancers to review vague client requests, verify every claim against exact quotes, and generate polite clarification questions.',
+    'Paste a vague client message. BriefReady shows what is clear, vague or missing and writes simple questions to send back. For freelancers, small teams and agencies.',
 };
 
 export default function RootLayout({

@@ -58,7 +58,7 @@ export function CollabBar({
   useEffect(() => {
     const unsub = subscribeAuthState((user) => {
       setUid(user?.uid ?? null);
-      setUserEmail(user?.email ?? (user?.isAnonymous ? 'Guest session' : null));
+      setUserEmail(user?.email ?? (user?.isAnonymous ? 'Guest' : null));
     });
     return unsub;
   }, []);
@@ -91,7 +91,7 @@ export function CollabBar({
     if (!workspace) return;
     const token = await getCurrentIdToken();
     if (!token) {
-      setMsg('Sign in first to enable cloud collaboration.');
+      setMsg('Please sign in first.');
       return;
     }
     setBusy(true);
@@ -110,14 +110,14 @@ export function CollabBar({
       });
       const data = await res.json().catch(() => ({}) as { error?: string; project?: { id: string } });
       if (!res.ok || !data.project) {
-        setMsg(data.error ?? 'Cloud sync is not working right now. Your work is still saved in this browser.');
+        setMsg(data.error ?? 'Online saving is not working right now. Your work is still safe on this device.');
         return;
       }
       onEnableConnected(data.project.id);
       await refreshProjects();
-      setMsg('Connected project created. Client answers can now sync automatically.');
+      setMsg('Done. Client answers will now come in here by themselves.');
     } catch {
-      setMsg('Could not turn on cloud sync. Check your internet and try again.');
+      setMsg('Could not connect. Check your internet and try again.');
     } finally {
       setBusy(false);
     }
@@ -160,12 +160,12 @@ export function CollabBar({
       });
       if (!res.ok) {
         const data = await res.json();
-        setMsg(data.error ?? 'Could not delete connected project.');
+        setMsg(data.error ?? 'Could not delete the online copy.');
         return;
       }
       onDisconnectOrDeleted();
       await refreshProjects();
-      setMsg('Cloud project deleted. Local browser copy remains intact.');
+      setMsg('Online copy deleted. Your copy on this device is still here.');
     } catch {
       setMsg('Could not delete the cloud copy. Check your internet and try again.');
     } finally {
@@ -183,23 +183,23 @@ export function CollabBar({
           <p className="font-semibold text-[var(--ink)]">
             {connectedProjectId ? (
               <>
-                <span className="text-[var(--g)]">Cloud sync is on</span>
+                <span className="text-[var(--g)]">Signed in · client answers come in here</span>
                 <span className="sr-only"> ({connectedStatus ?? 'ACTIVE'})</span>
               </>
             ) : (
               <>
-                <span>Saved in this browser only</span>
+                <span>Sign in (optional)</span>
               </>
             )}
           </p>
           <p className="text-[12px] text-[var(--mute)]">
             {connectedProjectId
-              ? `Synced under ${userEmail ?? 'signed-in account'}${lastSyncedAt ? ` · last checked ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}`
-              : 'Optional: sign in to keep briefs across devices and let clients send pictures.'}
+              ? `Saved online under ${userEmail ?? 'your account'}${lastSyncedAt ? ` · last checked ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}`
+              : 'Sign in to open your work on any device, and to let clients send their answers and pictures straight here.'}
           </p>
           {clientConfigured && !uid && (
             <p className="text-[12px] text-[var(--g)]">
-              Demo: press <strong>Try as guest</strong> to sign in instantly. No email or password needed.
+              Just trying it out? Press <strong>Try as guest</strong>. No email or password needed.
             </p>
           )}
         </div>
@@ -207,7 +207,7 @@ export function CollabBar({
         <div className="flex flex-wrap items-center gap-2">
           {!clientConfigured ? (
             <span className="border border-dashed border-[var(--line)] px-2.5 py-1 text-[12px] text-[var(--mute)]">
-              Cloud sync is off. Your work is saved in this browser.
+              Online saving is not set up. Your work stays on this device.
             </span>
           ) : !uid ? (
             <>
@@ -269,7 +269,7 @@ export function CollabBar({
                   onClick={handleEnableCloud}
                   className="br-btn px-3 py-1.5 text-[12px]"
                 >
-                  {busy ? 'Connecting…' : 'Enable cloud collaboration'}
+                  {busy ? 'Connecting…' : 'Let client answers come in here'}
                 </button>
               )}
               {projects.length > 0 && (
@@ -281,7 +281,7 @@ export function CollabBar({
                   }}
                   className="br-input py-1 text-[12px]"
                 >
-                  <option value="">Switch connected project ({projects.length})</option>
+                  <option value="">Open another saved project ({projects.length})</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title} ({p.clarityConfirmed}/8 · {p.status})
@@ -296,7 +296,7 @@ export function CollabBar({
                   onClick={handleDeleteCloudProject}
                   className="br-btn-ghost px-3 py-1.5 text-[12px]"
                 >
-                  Delete cloud project
+                  Delete online copy
                 </button>
               )}
               <button

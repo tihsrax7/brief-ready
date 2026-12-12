@@ -29,13 +29,13 @@ type ProposalViewProps = {
 };
 
 const GROUPS: Array<{ id: ProposalGroup; title: string; hint: string }> = [
-  { id: 'now', title: 'Quote now', hint: 'The client asked for these clearly.' },
+  { id: 'now', title: 'Clear work', hint: 'The client asked for these clearly. Add your price.' },
   {
     id: 'assumption',
-    title: 'Priced on an assumption',
-    hint: 'Still unclear. The assumption is written into the quote so the client can correct it.',
+    title: 'Priced on a guess',
+    hint: 'The client was vague here. Write what you assume, so they can correct you.',
   },
-  { id: 'excluded', title: 'Not in this quote', hint: 'Ruled out, later phase, or only seen on another site.' },
+  { id: 'excluded', title: 'Not included', hint: 'The client said no, wants it later, or only mentioned it on another site.' },
 ];
 
 const CURRENCIES = ['₹', '$', '€', '£'];
@@ -122,7 +122,7 @@ export function ProposalView({
     if (!connectedProjectId) return;
     const token = await getCurrentIdToken();
     if (!token) {
-      setStatus('Sign in first to issue a versioned proposal.');
+      setStatus('Please sign in first (Try as guest works).');
       return;
     }
     setIssuing(true);
@@ -154,7 +154,7 @@ export function ProposalView({
       );
       const data = await res.json();
       if (!res.ok) {
-        setStatus(data.error ?? 'Could not create proposal snapshot.');
+        setStatus(data.error ?? 'Could not save the proposal. Please try again.');
         return;
       }
       if (onRefreshSync) await onRefreshSync();
@@ -162,7 +162,7 @@ export function ProposalView({
         `Proposal v${data.proposal.version} (${data.proposal.status}) saved with SHA-256 hash ${data.proposal.integrityHash.slice(0, 12)}.`,
       );
     } catch {
-      setStatus('Could not create the client proposal link. Check your internet and try again.');
+      setStatus('Could not make the link. Check your internet and try again.');
     } finally {
       setIssuing(false);
     }
@@ -191,7 +191,7 @@ export function ProposalView({
       );
       const data = await res.json();
       if (!res.ok) {
-        setStatus(data.error ?? 'Could not create proposal link.');
+        setStatus(data.error ?? 'Could not make the link. Please try again.');
         return;
       }
       const url =
@@ -200,7 +200,7 @@ export function ProposalView({
           : data.sharePath;
       setShareUrl(url);
       if (onRefreshSync) await onRefreshSync();
-      setStatus('Client proposal review link ready.');
+      setStatus('Link ready. Send it to your client.');
     } finally {
       setIssuing(false);
     }
@@ -213,15 +213,15 @@ export function ProposalView({
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--ink)] pb-4">
         <div>
           <p className="text-[12px] tracking-[0.12em] text-[var(--mute)] uppercase">
-            Quote-ready proposal
-            {proposal.stillToConfirm.length > 0 ? ' · Preliminary (open items remain)' : ''}
+            Your proposal
+            {proposal.stillToConfirm.length > 0 ? ' · Draft (some points still open)' : ''}
           </p>
           <h2 id="proposal-heading" className="serif text-[30px] leading-tight font-semibold">
             {projectTitle}
           </h2>
           <p className="mt-1 max-w-[62ch] text-[13px] text-[var(--mute)]">
-            Every line keeps the client&apos;s own words. You type every price; BriefReady never
-            guesses one.
+            Each line shows the client&apos;s own words. You type every price. BriefReady never
+            makes one up.
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
@@ -402,11 +402,11 @@ export function ProposalView({
         <div className="border-t-2 border-[var(--ink)] pt-3">
           <dl className="space-y-1 text-[15px]">
             <div className="flex justify-between gap-4">
-              <dt>Quote now</dt>
+              <dt>Clear work</dt>
               <dd className="tabular-nums">{formatAmount(proposal.totals.now, cur)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt>On an assumption</dt>
+              <dt>Priced on a guess</dt>
               <dd className="tabular-nums">{formatAmount(proposal.totals.assumption, cur)}</dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-[var(--line)] pt-2 text-[20px] font-semibold">
@@ -439,7 +439,7 @@ export function ProposalView({
         <div className="mt-7 border-t border-[var(--line)] pt-5">
           <h3 className="serif text-[22px] font-semibold">When is it done?</h3>
           <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">
-            Checks the client already agreed to are ticked. Tick a suggested check to add it to the quote.
+            What must work before the job is finished. Things the client already said are ticked. Tick a suggestion to add it.
           </p>
           <ul className="mt-3 space-y-2 text-[13.5px]">
             {acceptanceItems.map((item) => {
@@ -458,7 +458,7 @@ export function ProposalView({
                   />
                   <label htmlFor={`prop-ac-${item.id}`}>
                     <span className="mr-1.5 border border-[var(--line)] px-1.5 py-0.5 text-[10.5px] tracking-[0.06em] text-[var(--mute)] uppercase">
-                      {/CONFIRM/i.test(item.kind) ? 'Client said' : /PROPOSED/i.test(item.kind) ? 'Suggested' : 'Needs a clear check'}
+                      {/CONFIRM/i.test(item.kind) ? 'Client said' : /PROPOSED/i.test(item.kind) ? 'Suggested' : 'Needs a clear test'}
                     </span>
                     {item.statement}
                   </label>
@@ -474,10 +474,10 @@ export function ProposalView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="serif text-[22px] font-semibold">
-                Send the quote for the client to approve
+                Send the proposal to the client
               </h3>
               <p className="text-[12.5px] text-[var(--mute)]">
-                Each quote you send is locked and dated, so you and the client always see the same version.
+                Each version you send is saved with a date, so you and the client always see the same one.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -487,7 +487,7 @@ export function ProposalView({
                 onClick={() => issueSnapshot(false)}
                 className="br-btn-ghost px-3 py-1.5 text-[12.5px]"
               >
-                Save draft snapshot
+                Save a draft
               </button>
               <button
                 type="button"
@@ -495,7 +495,7 @@ export function ProposalView({
                 onClick={() => issueSnapshot(true)}
                 className="br-btn px-4 py-1.5 text-[12.5px]"
               >
-                {issuing ? 'Saving…' : 'Issue proposal for client review'}
+                {issuing ? 'Saving…' : 'Make a link for the client'}
               </button>
             </div>
           </div>
@@ -509,7 +509,7 @@ export function ProposalView({
                   type="button"
                   onClick={async () => {
                     await navigator.clipboard.writeText(shareUrl);
-                    setStatus('Proposal approval link copied.');
+                    setStatus('Link copied.');
                   }}
                   className="br-btn-ghost px-3 py-1 text-[12px]"
                 >
@@ -521,7 +521,7 @@ export function ProposalView({
                   rel="noopener noreferrer"
                   className="br-btn px-3 py-1 text-[12px]"
                 >
-                  Open client proposal view
+                  See what the client sees
                 </a>
               </div>
             </div>
@@ -555,7 +555,7 @@ export function ProposalView({
                         onClick={() => createApprovalLink(snap.id)}
                         className="br-btn-ghost px-3 py-1 text-[12px]"
                       >
-                        Create client approval link
+                        Make a link for the client
                       </button>
                     )}
                   </li>

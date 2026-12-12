@@ -148,9 +148,9 @@ export function whatsappShareUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-/** The message the freelancer sends with the link. */
+/** The message sent to the client with the link. */
 export function linkInviteText(url: string, language: QuestionLanguage, count: number): string {
   return language === 'hinglish'
-    ? `Quote final karne se pehle bas ${count} chhote sawaal hain, aur aapke brand aur pasand ki websites ke baare mein. Is link pe 2 minute mein jawab de dijiye: ${url}`
-    : `Before I finalise the quote, I have ${count} quick questions, plus a spot to share your brand and websites you like. It takes about 2 minutes: ${url}`;
+    ? `Aapke project ka sahi plan banane ke liye ${count} chhote sawaal hain. Saath mein apne brand aur pasand ki websites ke baare mein bhi bata sakte hain. Is link pe 2 minute lagenge: ${url}`
+    : `To plan your project properly, we have ${count} quick questions. You can also tell us about your brand and websites you like. It takes about 2 minutes: ${url}`;
 }

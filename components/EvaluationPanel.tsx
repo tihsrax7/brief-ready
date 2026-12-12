@@ -17,8 +17,8 @@ export function EvaluationPanel() {
   if (error) {
     return (
       <section className="br-sheet p-5 text-sm">
-        <h3 className="serif text-xl font-semibold">Accuracy &amp; Reliability Evaluation</h3>
-        <p className="mt-1 text-[var(--mute)]">Could not load evaluation artifacts.</p>
+        <h3 className="serif text-xl font-semibold">How accurate is BriefReady?</h3>
+        <p className="mt-1 text-[var(--mute)]">Could not load the test results.</p>
       </section>
     );
   }
@@ -26,8 +26,8 @@ export function EvaluationPanel() {
   if (!summary) {
     return (
       <section className="br-sheet p-5 text-sm">
-        <h3 className="serif text-xl font-semibold">Accuracy &amp; Reliability Evaluation</h3>
-        <p className="mt-1 text-[var(--mute)]">Loading benchmark artifacts…</p>
+        <h3 className="serif text-xl font-semibold">How accurate is BriefReady?</h3>
+        <p className="mt-1 text-[var(--mute)]">Loading test results…</p>
       </section>
     );
   }
@@ -36,7 +36,7 @@ export function EvaluationPanel() {
     <section className="br-sheet space-y-4 p-6" aria-labelledby="eval-dashboard-heading">
       <div>
         <h3 id="eval-dashboard-heading" className="serif text-[24px] font-semibold">
-          Accuracy &amp; Reliability Dashboard
+          How accurate is BriefReady?
         </h3>
         <p className="mt-1 text-[13px] text-[var(--mute)]">{summary.automatedTestNote}</p>
       </div>

@@ -46,7 +46,7 @@ export function QuestionList({
       await navigator.clipboard.writeText(formatted);
       setCopyStatus(`Copied ${messageMode} client message`);
     } catch {
-      setCopyStatus('Copy failed — please copy manually');
+      setCopyStatus('Could not copy. Please select the text and copy it yourself.');
     }
   }
 
@@ -55,7 +55,7 @@ export function QuestionList({
       await navigator.clipboard.writeText(text);
       setCopyStatus(`Copied question ${idx + 1}`);
     } catch {
-      setCopyStatus('Copy failed — please copy manually');
+      setCopyStatus('Could not copy. Please select the text and copy it yourself.');
     }
   }
 
@@ -75,7 +75,7 @@ export function QuestionList({
             Questions for the client ({editableQuestions.length})
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Most important first. You can edit or remove any question. Answered ones disappear.
+            Most important first. Change the wording or remove any question. Answered ones go away by themselves.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export function QuestionList({
               className="min-h-9 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900"
             >
               <option value="concise">Short message</option>
-              <option value="detailed">With reasons</option>
+              <option value="detailed">With a reason for each</option>
             </select>
           </div>
 
@@ -128,7 +128,7 @@ export function QuestionList({
 
       {editableQuestions.length === 0 ? (
         <p className="mt-2 rounded border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
-          Every decision is clear. No questions needed, but you can still send the link to ask about their brand and inspos.
+          All 8 points are clear, so there is nothing to ask. You can still send the link to ask about their brand and the look they like.
         </p>
       ) : (
         <ol className="mt-2 space-y-2.5">

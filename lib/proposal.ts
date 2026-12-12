@@ -298,7 +298,7 @@ export function proposalToText(proposal: Proposal, inputs: ProposalInputs, proje
 
   const now = proposal.lines.filter((l) => l.group === 'now');
   if (now.length > 0) {
-    out.push('IN THIS QUOTE');
+    out.push('INCLUDED');
     for (const l of now) {
       out.push(`- ${l.title}: ${price(l)}${l.quote ? ` (you said: "${l.quote}")` : ''}`);
     }
@@ -306,7 +306,7 @@ export function proposalToText(proposal: Proposal, inputs: ProposalInputs, proje
   }
   const assumed = proposal.lines.filter((l) => l.group === 'assumption');
   if (assumed.length > 0) {
-    out.push('PRICED ON AN ASSUMPTION (please confirm)');
+    out.push('PRICED ON A GUESS (please check)');
     for (const l of assumed) {
       out.push(`- ${l.title}: ${price(l)}${l.quote ? ` (you said: "${l.quote}")` : ''}`);
       if (l.note) out.push(`  ${l.note}`);
@@ -315,7 +315,7 @@ export function proposalToText(proposal: Proposal, inputs: ProposalInputs, proje
   }
   const excluded = proposal.lines.filter((l) => l.group === 'excluded');
   if (excluded.length > 0) {
-    out.push('NOT IN THIS QUOTE');
+    out.push('NOT INCLUDED');
     for (const l of excluded) out.push(`- ${l.title}${l.note ? `: ${l.note}` : ''}`);
     out.push('');
   }

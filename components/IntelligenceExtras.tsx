@@ -32,11 +32,11 @@ export function IntelligenceExtras({ workspace }: { workspace: ProjectWorkspaceS
     <div className="space-y-5">
       <section className="br-sheet p-5" aria-labelledby="dep-intel-heading">
         <h3 id="dep-intel-heading" className="serif text-[22px] font-semibold">
-          Requirement Dependency Intelligence ({dependencies.length})
+          What else these features need ({dependencies.length})
         </h3>
         <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">
-          Downstream technical decisions implied by requested features. Excluded and deferred items
-          suppress active follow-ups automatically.
+          Some features bring extra choices with them (for example, online payment needs a payment service).
+          Items the client ruled out or moved to later are skipped.
         </p>
         {dependencies.length === 0 ? (
           <p className="mt-2 text-[13px] text-[var(--mute)]">
@@ -77,7 +77,7 @@ export function IntelligenceExtras({ workspace }: { workspace: ProjectWorkspaceS
 
       <section className="br-sheet p-5" aria-labelledby="feasibility-heading">
         <h3 id="feasibility-heading" className="serif text-[22px] font-semibold">
-          Technical Feasibility Warnings ({feasibility.length})
+          Things that may not fit together ({feasibility.length})
         </h3>
         {feasibility.length === 0 ? (
           <p className="mt-2 text-[13px] text-[var(--mute)]">
@@ -102,11 +102,11 @@ export function IntelligenceExtras({ workspace }: { workspace: ProjectWorkspaceS
 
       <section className="br-sheet p-5" aria-labelledby="acceptance-intel-heading">
         <h3 id="acceptance-intel-heading" className="serif text-[22px] font-semibold">
-          Acceptance Criteria Separation ({acceptance.length})
+          What “done” means ({acceptance.length})
         </h3>
         <p className="mt-0.5 text-[12.5px] text-[var(--mute)]">
-          Subjective quality words never auto-confirm definition of done; proposed tests require
-          explicit adoption and client agreement.
+          Words like “modern” or “fast” can’t prove the work is done. Suggested tests count only after you and
+          the client agree on them.
         </p>
         <ul className="mt-3 space-y-1.5 text-[13px]">
           {acceptance.map((ac) => (
