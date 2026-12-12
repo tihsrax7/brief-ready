@@ -688,6 +688,11 @@ export default function HomePage() {
               >
                 See how it did on real client requests →
               </a>
+              <p className="mt-4 max-w-2xl text-[12.5px] leading-relaxed text-white/80">
+                <b className="font-semibold text-white">Demo access:</b> no sign-up needed. Tap Try an example, or
+                paste any message. For cloud sync and client links, press <b>Try as guest</b> in the sign-in bar
+                below the message box.
+              </p>
             </div>
           )}
         </div>
