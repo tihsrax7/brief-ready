@@ -1,4 +1,4 @@
-import { AI_MAX_ITEMS, parseAiExtractionLenient } from '../schema';
+import { parseAiExtractionLenient } from '../schema';
 import type { Item } from '../types';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt';
 
@@ -57,7 +57,6 @@ export const EXTRACTION_RESPONSE_SCHEMA: Record<string, unknown> = {
   properties: {
     items: {
       type: 'ARRAY',
-      maxItems: AI_MAX_ITEMS,
       items: {
         type: 'OBJECT',
         properties: {

@@ -111,3 +111,11 @@ describe('rules-only page lists', () => {
     expect(pages[0]?.evidence[0]?.quote).toBe('Home, services, gallery aur booking page');
   });
 });
+
+import { EXTRACTION_RESPONSE_SCHEMA } from '../lib/ai/extract';
+
+describe('Gemini response schema', () => {
+  it('uses no maxItems (live Gemini answered 400 INVALID_ARGUMENT with it); the parser caps items instead', () => {
+    expect(JSON.stringify(EXTRACTION_RESPONSE_SCHEMA)).not.toContain('maxItems');
+  });
+});
