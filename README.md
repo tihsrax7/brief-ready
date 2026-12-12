@@ -45,7 +45,7 @@ working.
 
 ## Main features
 
-- 8 decision boxes with Confirmed / Unclear / Missing tags, a split bar and a "ready to quote" meter
+- 8 decision boxes with Confirmed / Unclear / Missing tags, a split bar and a readiness meter
 - Every Confirmed point backed by the client's exact words
 - English and Hinglish (Hindi typed in English letters), common typos and shorthand ("pls", "websit", "hostng")
 - Catches clashes ("budget 20k" and later "30k"), corrections ("Actually we need checkout"), ranges ("25-30k"),
