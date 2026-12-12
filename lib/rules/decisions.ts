@@ -144,6 +144,20 @@ function detectPages(request: string, messageId: string): Requirement[] {
     }
   }
 
+  // A list that ends in "page(s)": "Home, services, gallery aur booking page".
+  const PAGE_WORD =
+    /\b(?:home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|products|gallery|careers|testimonials|events|courses)\b/gi;
+  for (const m of request.matchAll(/((?:[A-Za-z]+\s*,\s*)+[A-Za-z]+\s+(?:aur|and|&)\s+([a-z]+)\s+pages?)\b/gi)) {
+    const q = m[1]!;
+    if ((q.match(PAGE_WORD) ?? []).length < 3) continue;
+    const last = `${m[2]} ${/pages$/i.test(q) ? 'pages' : 'page'}`.toLowerCase();
+    seenQuotes.add(last);
+    seenQuotes.add(q.toLowerCase());
+    reqs.push(
+      buildVerifiedRuleReq(`rules-pages-${reqs.length + 1}`, 'pages', 'CONFIRMED', `Pages: ${q}`, q, request, messageId),
+    );
+  }
+
   const namedPagesPattern =
     /\b(?:home|about|contact|menu|services|pricing|faq|team|portfolio|shop|blog|booking|checkout|adopt|volunteer|privacy|terms)\s+pages?\b/gi;
   for (const match of request.matchAll(namedPagesPattern)) {
