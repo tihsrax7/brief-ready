@@ -13,15 +13,15 @@ export type GuidePage =
 const PAGE_GUIDE: Record<GuidePage, { title: string; text: string }> = {
   overview: {
     title: 'Step 1 of 3 · Check the message',
-    text: 'See what your client has made clear, what is vague and what they did not mention. Then go to step 2 to ask about the gaps.',
+    text: 'Here is what your client told you: what is clear, what is vague and what is missing. Next, ask them about the gaps in step 2.',
   },
   questions: {
     title: 'Step 2 of 3 · Ask the client',
-    text: 'Send these questions to your client as a link or a message. When they reply, paste their answers at the bottom of this page.',
+    text: 'Send these friendly questions as a link your client can answer on their phone. When they reply, paste their answers at the bottom.',
   },
   proposal: {
     title: 'Step 3 of 3 · Make your proposal',
-    text: 'Type your price for each piece of work. Clear work goes in as it is. Vague work shows your guess, so the client can correct it.',
+    text: 'Turn the clear parts into a proposal. Add your price for each piece of work. Vague parts show your guess, so the client can correct it.',
   },
   history: {
     title: 'History',

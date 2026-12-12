@@ -1,6 +1,6 @@
 # BriefReady
 
-**Know what your client wants before you start the work.**
+**Turn a messy client message into a clear plan.**
 
 Live app: **https://brief-ready-ten-red.vercel.app**
 Tested on 54 real client requests: **https://brief-ready-ten-red.vercel.app/tested**
@@ -50,6 +50,10 @@ working.
 - English and Hinglish (Hindi typed in English letters), common typos and shorthand ("pls", "websit", "hostng")
 - Catches clashes ("budget 20k" and later "30k"), corrections ("Actually we need checkout"), ranges ("25-30k"),
   "no login" exclusions and "baad mein" (later) items
+- Serious risk check: unsafe, illegal or deceptive asks (for example an adult site with no age or consent checks,
+  or hiding the business type from a payment company) are flagged in red with the client's words, and the price is
+  put on hold until they are settled
+- Plain, friendly wording for non-technical users; every page opens with one line on what to do there
 - Short client questions with tap-to-pick answers, plus "Describe your brand" and "Drop your inspos" (favourite
   websites, styles, colours, pictures)
 - Client replies close open points; risks update with them
@@ -62,8 +66,10 @@ working.
 
 ## Test results
 
-- **270 automated tests** pass (`npm test`), covering the rules, AI checks, Hinglish, the reply loop, the proposal,
-  the client link and cloud security.
+- **279 automated tests** pass (`npm test`), covering the rules, AI checks, Hinglish, the reply loop, the proposal,
+  the client link, cloud security and the serious risk check.
+- **Long messages:** if a few AI items fail the checks, the good ones are kept instead of losing the whole AI answer
+  (tested with a 3,999-character request).
 - **54 real client requests** (public Freelancer.in posts, marked by hand first), live AI + rules:
   - 83% of open points caught
   - 100% of Confirmed points backed by the client's exact words

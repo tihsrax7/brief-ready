@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1 — Warmer wording (2026-12-12)
+- New home headline "Turn a messy client message into a clear plan", a friendlier intro, and warmer page guides, empty states, client page greeting ("Hi!" / "Namaste!") and link message, in English and Hinglish.
+- Tests: 279.
+
 ## 3.1.0 — Plain wording on every page (2026-12-12)
 - Home says plainly what BriefReady is and who it is for (freelancers, small teams and agencies). Removed the 3-step line and the "Free · no login" badge.
 - Every page starts with one line saying what the page is for and what to do there (steps 1 to 3, the "More" pages, `/tested`).

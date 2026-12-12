@@ -42,12 +42,12 @@ const STYLE_WORDS = new Set([
 // Plain, short words a small-business owner understands on a phone screen.
 const MISSING_QUESTIONS: Record<DecisionKey, string> = {
   deadline: 'By which date do you need the website ready?',
-  features: 'What should visitors be able to do on your site? (For example: order, book, call you, or fill a form)',
-  pages: 'Which pages should the site have? (For example: Home, About, Menu, Contact)',
+  features: 'What would you like visitors to do on your site? (For example: order, book, call you, or fill a form)',
+  pages: 'Which pages would you like? (For example: Home, About, Menu, Contact)',
   content_owner: 'Who will give us the text, photos and logo for the site?',
-  purpose: 'What is the website for, and who is it for?',
+  purpose: 'What is the website for, and who will visit it?',
   hosting_domain: 'Do you already have a web address (like yourshop.com) and hosting, or should we set them up for you?',
-  budget: 'What budget do you have in mind? A rough range is fine.',
+  budget: 'What budget do you have in mind? A rough range is perfectly fine.',
   done_criteria: 'What must work before you are happy to call the website finished?',
 };
 

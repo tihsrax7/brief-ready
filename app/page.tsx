@@ -673,18 +673,17 @@ export default function HomePage() {
           ) : (
             <div className="br-rise max-w-3xl pt-10">
               <h1 className="serif text-[44px] leading-[1.04] font-medium sm:text-[56px]">
-                Know what your client wants
+                Turn a messy client message
                 <br />
-                <i className="opacity-70">before you start the work.</i>
+                <i className="opacity-70">into a clear plan.</i>
               </h1>
               <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/90">
-                Clients often send short, vague messages like “I need a website, simple and modern,
-                ASAP”. BriefReady helps freelancers, small teams and agencies turn that message into a
-                clear plan.
+                “Need a website, simple and modern, ASAP.” Sound familiar? Paste a message like that
+                below. In seconds you will see what your client made clear, what is vague and what they
+                forgot, plus friendly questions to send back.
               </p>
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">
-                Paste the client’s message below. You will see what they made clear, what is vague and
-                what they left out, plus simple questions you can send them.
+                Made for freelancers, small teams and agencies. Works in English and Hinglish.
               </p>
               <a
                 href="/tested"
@@ -737,7 +736,7 @@ export default function HomePage() {
 
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <p className="text-[13px] text-[var(--mute)]">
-                      New here? Tap <b className="text-[var(--ink)]">Try an example</b> to see a finished check.
+                      First time here? Tap <b className="text-[var(--ink)]">Try an example</b> to see a finished check in one click.
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <button type="button" onClick={loadSavedDemo} className="br-btn-ghost">
@@ -985,10 +984,10 @@ export default function HomePage() {
                   />
 
                   <section className="br-sheet p-6">
-                    <h2>Got answers back? Paste them here</h2>
+                    <h2>Got a reply? Paste it here</h2>
                     <p className="mt-1 text-[13px] text-[var(--mute)]">
-                      When the client replies on WhatsApp or by email, paste their reply here and press
-                      the button. Step 1 updates with their answers.
+                      When your client answers on WhatsApp or by email, paste their reply here. Step 1
+                      updates by itself, and answered questions disappear.
                     </p>
 
                     <form onSubmit={handleApplyReply} className="mt-4 space-y-3" noValidate>

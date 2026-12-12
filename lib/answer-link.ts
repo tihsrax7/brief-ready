@@ -151,6 +151,6 @@ export function whatsappShareUrl(text: string): string {
 /** The message sent to the client with the link. */
 export function linkInviteText(url: string, language: QuestionLanguage, count: number): string {
   return language === 'hinglish'
-    ? `Aapke project ka sahi plan banane ke liye ${count} chhote sawaal hain. Saath mein apne brand aur pasand ki websites ke baare mein bhi bata sakte hain. Is link pe 2 minute lagenge: ${url}`
-    : `To plan your project properly, we have ${count} quick questions. You can also tell us about your brand and websites you like. It takes about 2 minutes: ${url}`;
+    ? `Namaste! Aapka project bilkul sahi banane ke liye ${count} chhote sawaal hain. Apne brand aur pasand ki websites bhi share kar sakte hain. Bas 2 minute lagenge: ${url}`
+    : `Hi! To get your project just right, we have ${count} quick questions. You can also share your brand and websites you love. It takes about 2 minutes: ${url}`;
 }

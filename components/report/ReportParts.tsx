@@ -115,7 +115,7 @@ export const READINESS_LABELS: Record<ReadinessState, string> = {
 export function headlineFor(confirmed: number): { lead: string; rest: string } {
   const open = 8 - confirmed;
   if (confirmed >= 8) {
-    return { lead: 'All 8 points are clear.', rest: 'You can plan the work.' };
+    return { lead: 'All 8 points are clear.', rest: 'You are ready to plan the work.' };
   }
   const lead =
     confirmed === 0
@@ -527,7 +527,7 @@ export function inShortText(params: {
   }
   parts.push(
     params.readiness === 'NOT_READY' || params.readiness === 'NEEDS_CLARIFICATION'
-      ? 'Wait for the client’s answers before you give a price.'
+      ? 'Get the client’s answers first, then set your price.'
       : 'You have what you need to plan the work.',
   );
   return parts.join(' ');
