@@ -507,9 +507,9 @@ export default function AnswerPage() {
                               className="br-input"
                             >
                               <option value="FIXED">Fixed budget</option>
-                              <option value="MAX">Maximum ceiling</option>
-                              <option value="RANGE">Budget range</option>
-                              <option value="UNDECIDED">Not decided</option>
+                              <option value="MAX">{q.language === 'hinglish' ? 'Isse zyada nahi (max)' : 'Maximum ceiling'}</option>
+                              <option value="RANGE">{q.language === 'hinglish' ? 'Budget range (kam se zyada)' : 'Budget range'}</option>
+                              <option value="UNDECIDED">{q.language === 'hinglish' ? 'Abhi decide nahi hua' : 'Not decided'}</option>
                             </select>
                             <div className="flex gap-2">
                               <select
@@ -529,7 +529,7 @@ export default function AnswerPage() {
                                 type="number"
                                 min={0}
                                 inputMode="numeric"
-                                placeholder={val.budgetMode === 'RANGE' ? 'Min' : 'Amount'}
+                                placeholder={val.budgetMode === 'RANGE' ? 'Min' : q.language === 'hinglish' ? 'Amount (jaise 25000)' : 'Amount'}
                                 value={val.amount ?? ''}
                                 onChange={(e) =>
                                   updatePortalAnswer(q.id, {

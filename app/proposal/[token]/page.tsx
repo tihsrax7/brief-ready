@@ -168,7 +168,7 @@ export default function ClientProposalPage({
                             <p className="text-[15px] font-semibold">{item.title}</p>
                             {item.quote && (
                               <p className="serif text-[15px] text-[#4d5a55] italic">
-                                Your note: “{item.quote}”
+                                You said: “{item.quote}”
                               </p>
                             )}
                             {item.note && (

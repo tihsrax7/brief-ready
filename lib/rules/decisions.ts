@@ -207,6 +207,10 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
   for (const m of request.matchAll(/\bpages?\s*(?:chahiye\s*)?(?::|for|like|including|such\s+as)\s*[A-Za-z0-9,&\s]+?(?=[.!?\n]|$)/gi)) {
     pageListRanges.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
   }
+  // Lists that end in "page(s)": "Home, services, gallery aur booking page".
+  for (const m of request.matchAll(/(?:^|(?<=[.!?\n]))[^.!?\n]*?\b(?:aur|and|&)\s+[a-z]+\s+pages?\b/gi)) {
+    if ((m[0].match(/,/g) ?? []).length >= 1) pageListRanges.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
+  }
   const occupied: Array<[number, number]> = [];
 
   const overlaps = (start: number, end: number) =>
@@ -255,6 +259,15 @@ function detectFeatures(request: string, messageId: string): Requirement[] {
         occupied.push([start, end]);
         // "payment karunga" / "payment de dunga" is the client paying us, not a feature.
         if (/pay/i.test(match[0]) && /^\s*(?:karunga|karungi|karenge|kar\s+dunga|kar\s+denge|de\s+dunga|de\s+denge|dunga|denge|milega|milegi|after|on\s+delivery\s+of)/i.test(request.slice(end, end + 20))) {
+          continue;
+        }
+        // "Salon pe hi payment hoga" / "pay at the shop" / "cash on visit" means paying offline, not a website feature.
+        if (
+          /^payments?$/i.test(match[0]) &&
+          (/\b(?:salon|shop|dukaan|dukan|store|counter|clinic|studio|office|ghar)\s+(?:pe|par|mein|me)\s+(?:hi\s+)?$/i.test(request.slice(Math.max(0, start - 30), start)) ||
+            /^\s*(?:hoga|hogi|lenge|le\s+lenge)\b/i.test(request.slice(end, end + 12)) && /\b(?:pe|par)\s+(?:hi\s+)?$/i.test(request.slice(Math.max(0, start - 8), start)) ||
+            /^\s+(?:in\s+person|at\s+the\s+(?:shop|salon|store|counter|clinic)|offline|in\s+cash)\b/i.test(request.slice(end, end + 25)))
+        ) {
           continue;
         }
         // verifyCandidateToRequirement inspects local clause context:

@@ -1,102 +1,166 @@
 # BriefReady
 
-**BriefReady is the requirements firewall between a vague client request and project execution.**
+**Clarify the scope before you quote.**
 
-*AI proposes. Evidence constrains. Rules validate. Humans decide.*
+Live app: **https://brief-ready-ten-red.vercel.app**
+Tested on 54 real client requests: **https://brief-ready-ten-red.vercel.app/tested**
 
-Freelancers frequently receive incomplete or ambiguous project requests over WhatsApp or email. BriefReady transforms unstructured client messages and follow-up replies into an evidence-grounded, editable project brief—separating **source-supported scope**, **explicit exclusions**, **unclear/tentative items**, and **missing decisions**, while surfacing **scope risks**, **implementation ambiguities**, and **readiness blockers**.
-
----
-
-## Core Capabilities
-
-- **Evidence Integrity Engine (`lib/evidence/`):** Verifies not just quote existence after Unicode/whitespace normalization (`lib/verify/quote.ts`), but also local clause polarity (negation/exclusions), tentative/deferred wording, conditionals, open questions, and numeric/currency consistency.
-- **Normalization & Conflict Engine (`lib/normalize.ts`, `lib/conflicts.ts`):** Maps requirements to semantic keys (`feature.whatsapp_ordering`, `deliverable.page.menu`, `constraint.budget.maximum`) so compatible additions coexist while genuine contradictions surface with side-by-side evidence.
-- **Versioned Client Reply Loop (`lib/versions.ts`, `lib/workspace.ts`):** Maintains immutable `SourceMessage[]` history across multiple consecutive replies, tracks `ProjectRevision` diffs, and flags post-baseline scope expansion.
-- **Scope Risk Intelligence (`lib/risks.ts`):** Explains *why* unresolved items matter and clears risks automatically once resolved.
-- **Ambiguity Impact Simulator (`lib/ambiguity.ts`):** Shows hypothetical implementation paths (e.g., WhatsApp Ordering vs. Order Request Form vs. Full E-commerce) without promoting unconfirmed options into scope.
-- **Clarity Score & Readiness Gate (`lib/readiness.ts`):** Preserves the transparent `n / 8` Clarity Score alongside `NOT_READY`, `NEEDS_CLARIFICATION`, `READY_FOR_REVIEW`, and `READY_FOR_APPROVAL`.
-- **Adaptive Project Templates & Hinglish (`lib/templates.ts`, `lib/rules/hinglish.ts`):** Supports 9 project categories and common Romanized Hinglish request patterns while keeping original quotes intact.
-- **Live Trust Inspector (`lib/trace.ts`):** Reports real post-execution pipeline stages, timings, candidate rejections, and includes a controlled test-fixture demonstration mode.
-- **Interactive Client Clarification Portal & Auto-Sync (`app/answer/page.tsx`, `lib/collab/`):** Supports both zero-server stateless `#a=` WhatsApp links and opt-in Connected Mode with scoped expiring tokens, typed/conditional questions, idempotent submissions, and automatic workspace revision sync.
-- **Quote-Ready Proposals, Integrity Hashing & Scope Acknowledgment (`lib/proposal.ts`, `lib/collab/proposal-lifecycle.ts`, `app/proposal/[token]/page.tsx`):** Separates confirmed scope, assumptions, exclusions, and deferred items; uses freelancer-entered pricing with integer minor-unit totals; issues immutable SHA-256 verified snapshots; records explicit client scope acknowledgment; and tracks post-acknowledgment scope changes.
-- **Dependency, Feasibility & Acceptance Intelligence (`lib/dependencies.ts`, `lib/feasibility.ts`, `lib/acceptance.ts`):** Surfaces downstream feature dependencies, categorized architectural/security feasibility warnings, and separates subjective quality words from measurable acceptance checks.
-- **Brand and Inspiration ("Drop your inspos") (`lib/creative.ts`, `components/answer/CreativeSection.tsx`, `components/BrandPanel.tsx`):** Every client link also asks "Describe your product and brand" and ends with "Drop your inspos": website links, pictures of websites they like, style chips, ready colour palettes or their own colour, and taps on the freelancer's past work. With the plain WhatsApp link the answers come back as labelled lines ("Websites I like: ...") that BriefReady reads back into the brief without passing them through the scope rules; pictures go in the WhatsApp chat or as a Drive/Photos folder link. With cloud sync the client can also upload pictures: each is shrunk in the browser to a JPEG of at most 300 KB (longest side 1280 px), checked again on the server (JPG/PNG/WebP only), limited to 3 brand pictures and 3 inspo pictures per link, and stored in Firestore under the project.
-- **Simple 3-step workspace:** 1 Check (the 8 decision boxes with Confirmed / Unclear / Missing tags and a split bar, top questions, top risks with risk dots, brand panel), 2 Ask client (link, questions, paste answers), 3 Proposal. Deeper checks sit under "More". Short plain-language questions in English and Hinglish, with tap-to-pick answers for domain/hosting and text/photos that the rules recognise when they come back.
-- **Theme tokens (`app/globals.css`):** All colours, the header band and the page pattern are tokens in `:root`, so a new palette can be swapped in without touching components.
-- **Professional Exports (`lib/brief.ts`, `lib/export.ts`):** Plain Text, Markdown, JSON, and print-ready PDF styles keeping `"To be confirmed"` intact for unconfirmed fields.
+Team **-0Degree**: Harshita Zope (team lead), Smit Patil, Diya Kothari.
 
 ---
 
-## Architecture Overview
+## What it does
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Mermaid diagrams and module boundaries.
+Freelancers get project requests like *"Bakery ki site chahiye, budget 20k max, Friday tak possible hai kya?"*.
+They quote a price, then find out later what the client really meant. BriefReady sits in between.
+
+1. **Check.** Paste the client's message (English or Hinglish). BriefReady fills 8 boxes that every website job
+   needs: purpose, pages, features, who gives text and photos, deadline, budget, domain and hosting, and when the job
+   counts as done. Each box is marked **Confirmed**, **Unclear** or **Missing**, and every Confirmed box shows the
+   client's exact words as proof.
+2. **Ask client.** Only the open points become short, plain questions. Send them as a link the client answers on
+   their phone, in English or Hinglish. Answers come back into the brief and close the open points.
+3. **Proposal.** A quote-ready proposal in three parts: *Quote now* (clear work), *Priced on an assumption*
+   (still unclear, the assumption is written down) and *Not in this quote* (ruled out or later). You type every
+   price. BriefReady never guesses a price and never adds scope the client did not say.
+
+AI reads the message, but code checks it. An AI answer only counts if its quote is really in the message and the
+quote really says what the label claims. If the AI is down or out of free quota, rule-based checks keep the app
+working.
+
+## The 3 improvements promised in Round 2
+
+| Promise | Where to see it |
+| --- | --- |
+| **Client answer link**: the client answers on a phone, no app or account needed | Step 2 "Ask client", then "Preview what the client sees". Two kinds: a plain link (answers come back on WhatsApp, nothing is stored) and a secure cloud link (answers sync into the brief by themselves). |
+| **Real-world testing on 50+ real client messages** | `/tested` page and `docs/PUBLIC_POSTS_TESTING.md`. 54 real public client requests, marked by hand before the app was run. |
+| **Quote-ready proposal export** | Step 3 "Proposal": copy for WhatsApp or email, print or save as PDF, or (with cloud sync) send a locked, dated version the client can approve. |
+
+## Demo access (for judges)
+
+- **No sign-up needed.** Open the live app and tap **Try an example**, or paste any client message.
+- For cloud sync, secure client links and proposal approval, press **Try as guest (no sign-up)** in the sign-in bar
+  under the message box. Each guest gets their own empty workspace.
+- Everything else works with no login at all; work is saved in your browser.
+
+## Main features
+
+- 8 decision boxes with Confirmed / Unclear / Missing tags, a split bar and a "ready to quote" meter
+- Every Confirmed point backed by the client's exact words
+- English and Hinglish (Hindi typed in English letters), common typos and shorthand ("pls", "websit", "hostng")
+- Catches clashes ("budget 20k" and later "30k"), corrections ("Actually we need checkout"), ranges ("25-30k"),
+  "no login" exclusions and "baad mein" (later) items
+- Short client questions with tap-to-pick answers, plus "Describe your brand" and "Drop your inspos" (favourite
+  websites, styles, colours, pictures)
+- Client replies close open points; risks update with them
+- Proposal with prices you type, terms, done-checks, and versions locked with a SHA-256 hash; the client can
+  acknowledge the scope
+- History of every version and what changed, scope-change tracking after the client approves
+- Optional cloud sync (Firebase): sign in with Google, email or as a guest
+- Work saved in the browser, so a refresh never loses it
+- Privacy: emails and phone numbers are hidden before anything is sent to the AI
+
+## Test results
+
+- **270 automated tests** pass (`npm test`), covering the rules, AI checks, Hinglish, the reply loop, the proposal,
+  the client link and cloud security.
+- **54 real client requests** (public Freelancer.in posts, marked by hand first), live AI + rules:
+  - 83% of open points caught
+  - 100% of Confirmed points backed by the client's exact words
+  - 58% same mark as the hand mark on all 8 decisions
+  - median 2.8 seconds per message
+- Weak spots are listed honestly on `/tested` and in `docs/PUBLIC_POSTS_TESTING.md`. All 54 posts are in English;
+  Hinglish is covered by our own test set.
+
+## Tech stack
+
+| Part | What we use |
+| --- | --- |
+| App | Next.js 15 (App Router), React 19, TypeScript (strict) |
+| Styling | Tailwind CSS 4; all colours are theme tokens in `app/globals.css` |
+| AI | Google Gemini (free tier), called from the server only; Zod checks every AI answer |
+| Checks | Our own rules: quote matching, negation and "later" detection, numbers and currency, Hinglish |
+| Cloud (optional) | Firebase Authentication + Cloud Firestore through the server Admin SDK |
+| Tests | Vitest, ESLint, GitHub Actions CI |
+| Hosting | Vercel |
+
+Architecture diagrams: `docs/ARCHITECTURE.md` and `docs/ROUND_3_ARCHITECTURE.md`.
 
 ```text
-Request / Reply -> Input Validation & Optional PII Masking
-  -> [AI Candidate Extraction (optional) | Rules-Only Fallback]
-  -> Zod Schema Validation -> Exact-Offset Quote Localization
-  -> Clause Context & Numeric Bounds Verification
-  -> Deterministic & Hinglish Rules -> Normalization & Conflict Engine
-  -> Risks + Ambiguity Simulator + Readiness Gate + Smart Questions + Brief
+Client message
+  -> input checks + hide emails and phone numbers
+  -> AI reads it (optional)  |  rules read it (always)
+  -> every AI answer checked: is the quote real, does it say what the label claims?
+  -> 8 decisions + clashes + risks + questions
+  -> client link -> answers -> brief updates -> proposal
 ```
 
----
+## How to run it
 
-## Tech Stack
+You need **Node.js 22** and npm.
 
-- **Framework:** Next.js `15.5.29` (App Router), React `19.1.0`, TypeScript `5.8.3` (strict mode)
-- **Styling:** Tailwind CSS `4.1.4`
-- **Validation:** Zod `3.24.2`
-- **AI:** Google Gemini REST API (`gemini-3.5-flash-lite`, free tier, server-side only, optional; rules-only fallback)
-- **Optional Cloud Collaboration:** Firebase Authentication + Cloud Firestore via `firebase-admin` (server-side only) and `firestore.rules` (deny-by-default)
-- **Testing & Eval:** Vitest `3.1.2`, `tsx` `4.19.3`, ESLint `9.25.0`
+```bash
+git clone https://github.com/tihsrax7/brief-ready.git
+cd brief-ready
+npm install
+cp .env.example .env.local   # optional, see below
+npm run dev
+```
 
----
+Open http://localhost:3000.
 
-## Local Setup & Commands
+**It runs with no keys at all.** With an empty `.env.local` the app uses rule-based checks only and saves work in
+the browser. To turn on the extras, fill these in `.env.local`:
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-2. **Configure environment (optional):**
-   ```bash
-   cp .env.example .env.local
-   ```
-   - `GEMINI_API_KEY`: Optional server-side Google Gemini key (free from https://aistudio.google.com/apikey). If omitted, BriefReady runs seamlessly in **`RULES_ONLY`** mode.
-   - `AI_DAILY_LIMIT` / `AI_PER_MINUTE_LIMIT`: Caps on Gemini calls (defaults 200 per day, 8 per minute). When reached, the app falls back to rules-only mode.
-   - `GEMINI_MODEL`: Model ID (defaults to `gemini-3.5-flash-lite`).
-   - `AI_DISABLED`: Set `true` to force deterministic rules-only mode.
-   - **Optional Connected Mode (Firebase):** Set `GOOGLE_APPLICATION_CREDENTIALS` (or `FIREBASE_SERVICE_ACCOUNT_JSON`) + `FIREBASE_PROJECT_ID` on the server, and `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` for client sign-in. Leave blank to run in 100% Local-Only Mode.
-3. **Run development server:**
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000`.
-4. **Verification commands:**
-   - `npm test` — Run all Vitest unit, integration, security, regression, and acceptance tests.
-   - `npm run eval` — Run the synthetic benchmark harness and write `eval-results.md` + `docs/EVALUATION_RESULTS.md`.
-   - `npm run eval:real` — Run the real-world evaluation harness over `fixtures/real/*.json` (`docs/REAL_WORLD_TESTING.md`).
-   - `npm run eval:public` — Score BriefReady on 54 real public client requests in `fixtures/public/` (results page `/tested`, write-up `docs/PUBLIC_POSTS_TESTING.md`).
-   - `npm run lint` — Run ESLint.
-   - `npx tsc --noEmit` — Strict TypeScript check.
-   - `npm run build` — Build production bundle.
+- **AI:** `GEMINI_API_KEY` (free key from https://aistudio.google.com/apikey). Optional limits:
+  `AI_DAILY_LIMIT` (default 200) and `AI_PER_MINUTE_LIMIT` (default 8).
+- **Cloud sync:** `FIREBASE_SERVICE_ACCOUNT_JSON` and `FIREBASE_PROJECT_ID` on the server, plus
+  `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` and `NEXT_PUBLIC_FIREBASE_PROJECT_ID`.
+  Turn on Email, Google and Anonymous sign-in in Firebase Authentication.
 
----
+Other commands:
 
-## Privacy, Security & Limitations
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run all tests |
+| `npm run lint` | Lint |
+| `npx tsc --noEmit` | Type check |
+| `npm run build` then `npm start` | Production build |
+| `npm run eval:public` | Re-score the 54 real requests (`fixtures/public/`) |
+| `npm run eval` | Run the made-up benchmark set |
 
-- **Hybrid Persistence (Local by Default):** In Local Mode (default), BriefReady stores zero user accounts, database rows, or request logs (`console.log` is absent from `app/`, `components/`, and `lib/`). Connected Mode is strictly opt-in, authenticates owners via Firebase ID tokens, hashes share tokens (`SHA-256`), enforces expiration and revocation server-side, and allows full project deletion.
-- **Server-Side Keys:** `GEMINI_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`, and `FIREBASE_SERVICE_ACCOUNT_JSON` stay server-side only.
-- **Optional PII Masking:** Masks common emails and Indian/international phone numbers (`[EMAIL_1]`, `[PHONE_1]`) before external AI calls when enabled.
-- **External Provider Note:** When hybrid AI mode is enabled with an API key, the masked request text is sent to the Google Gemini API. On Gemini's free tier, Google may use submitted content to improve its products, and the UI says so under the input box.
-- **Known Limitations:** Clause heuristics are conservative and not full NLU; Hinglish rules cover Romanized Hindi patterns; local evaluation uses synthetic/self-written fixtures until real anonymized data is collected. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+## Project layout
 
----
+```text
+app/            pages: home (/), client link (/answer), proposal (/proposal/[token]), /tested, API routes
+components/     UI: decision grid, questions, client link panel, proposal, history, sign-in bar
+lib/            the engine: ai/, rules/, evidence/, collab/ (cloud), proposal.ts, answer-link.ts
+tests/          Vitest tests
+fixtures/       made-up examples and the 54 real public requests
+docs/           architecture, testing write-ups, limits
+```
 
-## Team & Disclosures
+## Limits, said plainly
 
-- **Team -0Degree:** Harshita Zope, Smit Patil, Diya Kothari (see [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md)).
-- **AI Assistance Disclosure:** AI coding assistants were used to accelerate engineering, refactoring, test authoring, and documentation under team supervision and automated verification gates. Runtime AI extraction uses Google Gemini strictly as an untrusted candidate extractor constrained by deterministic verification code.
-- **Libraries & Licenses:** Built on Next.js (MIT), React (MIT), Tailwind CSS (MIT), Zod (MIT), Vitest (MIT).
+- The checks are careful rules plus AI, not full language understanding. Long, tangled sentences can still be
+  misread; that is why every point shows its quote so the freelancer can check it.
+- The free Gemini tier can be busy. The app then falls back to rules only and says so.
+- Our 54 real requests are public job posts, not private client chats, and all are in English.
+- More in `docs/KNOWN_LIMITATIONS.md`.
+
+## What comes next
+
+- Learn from the freelancer's corrections so the same mistake is not repeated
+- WhatsApp Business integration, so client replies arrive without copy and paste
+- More project types beyond websites (apps, logos, video), each with its own decision boxes
+- Fuller Hindi script (Devanagari) support and more Indian languages
+- Saved price templates and payment milestones in the proposal
+
+## Team and disclosure
+
+- **-0Degree**: Harshita Zope (team lead: frontend, rules engine, security), Smit Patil (backend, AI pipeline,
+  quote checker), Diya Kothari (research, documentation, presentation). See `docs/CONTRIBUTIONS.md`.
+- AI coding assistants helped with code, tests and documents under the team's review, with every change checked by
+  the automated tests. At runtime, Gemini is treated as an untrusted helper: its answers only count after our code
+  checks them.
+- Open-source libraries: Next.js, React, Tailwind CSS, Zod, Firebase, Vitest (all MIT or Apache 2.0).
