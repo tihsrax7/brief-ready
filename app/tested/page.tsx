@@ -279,7 +279,11 @@ export default function TestedPage() {
               Try it on your own message
             </Link>
           </div>
-          <h1 className="serif pt-10 text-[42px] leading-[1.05] font-medium sm:text-[54px]">
+          <p className="br-page-guide mt-7">
+            <b>What this page is</b>
+            <span>Proof that BriefReady works. We ran it on real client requests and compared its answers with marks written by hand.</span>
+          </p>
+          <h1 className="serif pt-6 text-[42px] leading-[1.05] font-medium sm:text-[54px]">
             Tested on {posts.length} real
             <br />
             <i className="opacity-70">client requests.</i>
@@ -372,7 +376,7 @@ export default function TestedPage() {
             ))}
           </ul>
           <p className="mt-6 max-w-3xl text-[13px] leading-relaxed text-[var(--mute)]">
-            About budget: BriefReady marks every price range as Vague on purpose, because a freelancer still needs one
+            About budget: BriefReady marks every price range as Vague on purpose, because whoever does the work still needs one
             final number before quoting. Our hand marks called a posted range Clear. If a range counts as Vague, budget
             agrees on {aiRangeSummary.byDecision.budget.exact} of {posts.length} posts and the overall match becomes{' '}
             {pct(aiRangeSummary.exactRate)}. We show the stricter number above.

@@ -85,10 +85,10 @@ export function BriefEditor({ generatedBrief, workspace }: BriefEditorProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Editable Project Brief{proBrief ? ` — ${proBrief.projectCategory}` : ''}
+            Full brief{proBrief ? ` — ${proBrief.projectCategory}` : ''}
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Source-supported scope is separated from exclusions, proposals, and unconfirmed items.
+            What the client clearly asked for, kept apart from what they said no to, your own suggestions, and what is still open.
           </p>
         </div>
 
@@ -215,10 +215,10 @@ export function BriefEditor({ generatedBrief, workspace }: BriefEditorProps) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="rounded border border-slate-200 bg-slate-50 p-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-800">
-              Explicit Exclusions ({proBrief.explicitExclusions.length})
+              Not wanted ({proBrief.explicitExclusions.length})
             </h3>
             {proBrief.explicitExclusions.length === 0 ? (
-              <p className="mt-1.5 text-xs text-slate-600">No explicit exclusions stated.</p>
+              <p className="mt-1.5 text-xs text-slate-600">The client did not rule anything out.</p>
             ) : (
               <ul className="mt-1.5 space-y-1 text-xs text-slate-900">
                 {proBrief.explicitExclusions.map((e) => (
@@ -232,10 +232,10 @@ export function BriefEditor({ generatedBrief, workspace }: BriefEditorProps) {
 
           <div className="rounded border border-slate-200 bg-slate-50 p-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-800">
-              Pending / Conditional / Tentative ({proBrief.conditionalOrPending.length})
+              Maybe or later ({proBrief.conditionalOrPending.length})
             </h3>
             {proBrief.conditionalOrPending.length === 0 ? (
-              <p className="mt-1.5 text-xs text-slate-600">No pending or conditional items.</p>
+              <p className="mt-1.5 text-xs text-slate-600">Nothing is a maybe.</p>
             ) : (
               <ul className="mt-1.5 space-y-1 text-xs text-slate-900">
                 {proBrief.conditionalOrPending.map((e) => (
@@ -250,7 +250,7 @@ export function BriefEditor({ generatedBrief, workspace }: BriefEditorProps) {
           {proBrief.userProposals.length > 0 && (
             <div className="rounded border border-sky-200 bg-sky-50 p-3 md:col-span-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-sky-950">
-                Freelancer Proposals / Manual Overrides (Not Client-Confirmed)
+                Your own suggestions (the client has not confirmed these)
               </h3>
               <ul className="mt-1.5 space-y-1 text-xs text-sky-950">
                 {proBrief.userProposals.map((p) => (

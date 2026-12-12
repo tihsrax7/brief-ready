@@ -20,11 +20,10 @@ export function RiskPanel({ risks }: RiskPanelProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Scope Risk Intelligence ({filtered.length})
+            Risks ({filtered.length})
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Qualitative planning risks derived from unresolved requirements. Risks clear
-            automatically once confirmed.
+            Each risk comes from something vague or missing. It goes away by itself once the client answers.
           </p>
         </div>
 

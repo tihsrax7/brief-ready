@@ -36,15 +36,15 @@ export function analyzeScopeRisks(params: {
       id: `risk-${conflict.id}`,
       type: `CONFLICT_${conflict.type}`,
       severity: 'CRITICAL',
-      title: `Unresolved conflict on ${conflict.decisionKey.replace('_', ' ')}`,
+      title: `The client said two different things about ${conflict.decisionKey.replace('_', ' ')}`,
       explanation: conflict.explanation,
       requirementIds: [conflict.previousRequirement.id, conflict.incomingRequirement.id],
       affectedDecisions: [conflict.decisionKey],
       possibleConsequences: [
-        'Building against conflicting assumptions can trigger rework or budget disputes.',
+        'If you build on the wrong one, you may have to redo work or argue about the price.',
       ],
-      clarificationQuestion: `We have two differing notes on ${conflict.decisionKey.replace('_', ' ')}. Which one should we follow?`,
-      resolutionCondition: 'Resolve the conflict by confirming which statement holds.',
+      clarificationQuestion: `You told us two different things about ${conflict.decisionKey.replace('_', ' ')}. Which one is right?`,
+      resolutionCondition: 'The client says which one is right.',
     });
   }
 
@@ -54,16 +54,16 @@ export function analyzeScopeRisks(params: {
       id: 'risk-scope-expansion',
       type: 'SCOPE_EXPANSION',
       severity: 'HIGH',
-      title: `Post-baseline scope expansion (${scopeChanges.length} new ${scopeChanges.length === 1 ? 'item' : 'items'})`,
-      explanation: `New work was requested after setting the working baseline: ${scopeChanges.map((s) => `"${s.quote}"`).join(', ')}.`,
+      title: `New work added after you agreed the plan (${scopeChanges.length} ${scopeChanges.length === 1 ? 'item' : 'items'})`,
+      explanation: `The client asked for more after you saved the agreed plan: ${scopeChanges.map((s) => `"${s.quote}"`).join(', ')}.`,
       requirementIds: scopeChanges.map((s) => s.requirementId),
       affectedDecisions: ['features', 'budget', 'deadline'],
       possibleConsequences: [
-        'Adding new capabilities after baseline may invalidate the previously agreed budget and timeline.',
+        'Extra work can change the agreed price and finish date.',
       ],
       clarificationQuestion:
-        'Since these features were added after our initial scope baseline, should we update the timeline and budget or defer them to a later phase?',
-      resolutionCondition: 'Client confirms whether new scope is included with revised constraints or deferred.',
+        'These are new since we agreed the plan. Should we add them now (price and date will change) or keep them for later?',
+      resolutionCondition: 'The client says now or later.',
     });
   }
 
@@ -73,15 +73,15 @@ export function analyzeScopeRisks(params: {
       id: 'risk-undefined-purpose',
       type: 'UNDEFINED_SCOPE',
       severity: 'CRITICAL',
-      title: 'Undefined core project purpose',
-      explanation: 'The primary goal or target deliverable of the project is not clearly confirmed.',
+      title: 'The main goal is not clear',
+      explanation: 'We do not know yet what the project is for or who it is for.',
       requirementIds: reqIdsFor(requirements, 'purpose'),
       affectedDecisions: ['purpose', 'pages', 'features'],
       possibleConsequences: [
-        'Design and technical architecture choices may miss the client’s actual business goal.',
+        'The work may not match what the client really needs.',
       ],
-      clarificationQuestion: 'What is the main goal of this project and who is the primary audience?',
-      resolutionCondition: 'Client confirms the core deliverable and audience.',
+      clarificationQuestion: 'What is this project for, and who will use it?',
+      resolutionCondition: 'The client says what it is for and who will use it.',
     });
   }
 
@@ -102,16 +102,16 @@ export function analyzeScopeRisks(params: {
       id: 'risk-undefined-payment-ordering',
       type: 'AMBIGUOUS_CORE_FUNCTIONALITY',
       severity: 'CRITICAL',
-      title: 'Undefined ordering or payment workflow',
-      explanation: `The client mentioned "${target.evidence[0]?.quote ?? target.statement}" without specifying whether customers pay online, submit an order request form, or order via WhatsApp.`,
+      title: 'How people order or pay is not clear',
+      explanation: `The client mentioned "${target.evidence[0]?.quote ?? target.statement}" but did not say if customers pay online, fill an order form, or order on WhatsApp.`,
       requirementIds: [target.id],
       affectedDecisions: ['features', 'budget', 'deadline', 'hosting_domain'],
       possibleConsequences: [
-        'Full e-commerce payment processing requires backend order handling, security checks, and substantially more testing than a WhatsApp button or request form.',
+        'Online payment is much more work (and costs more) than a WhatsApp button or a simple order form.',
       ],
       clarificationQuestion:
-        'Should customers pay directly on the website, submit an order inquiry form, or send orders through WhatsApp?',
-      resolutionCondition: 'Client confirms the ordering and payment model.',
+        'Should customers pay on the website, fill an order form, or order on WhatsApp?',
+      resolutionCondition: 'The client picks how people order and pay.',
     });
   }
 
@@ -121,18 +121,18 @@ export function analyzeScopeRisks(params: {
       id: 'risk-missing-pages',
       type: 'MISSING_DELIVERABLES',
       severity: 'HIGH',
-      title: 'Unconfirmed page count and deliverables',
+      title: 'The list of pages is not clear',
       explanation:
         decisions.pages === 'MISSING'
-          ? 'No page count or specific page list was provided.'
-          : 'Page scope is approximate or open-ended.',
+          ? 'The client did not say which pages they need.'
+          : 'The client gave only a rough idea of the pages.',
       requirementIds: reqIdsFor(requirements, 'pages'),
       affectedDecisions: ['pages', 'content_owner', 'deadline', 'budget'],
       possibleConsequences: [
-        'Uncapped page expectations often cause scope creep during design and content handoff.',
+        'Without a fixed list, the number of pages can keep growing.',
       ],
-      clarificationQuestion: 'Which exact pages or sections should be included in the initial launch?',
-      resolutionCondition: 'Client confirms the exact page list or count.',
+      clarificationQuestion: 'Which pages should the first version have?',
+      resolutionCondition: 'The client gives the list of pages.',
     });
   }
 
@@ -142,16 +142,16 @@ export function analyzeScopeRisks(params: {
       id: 'risk-missing-done-criteria',
       type: 'UNDEFINED_ACCEPTANCE_CRITERIA',
       severity: 'HIGH',
-      title: 'Undefined acceptance criteria ("done" state)',
-      explanation: 'There is no confirmed definition of what checks or approvals mark the project complete.',
+      title: 'Nobody has said when the work counts as done',
+      explanation: 'There is no agreed list of what must work before the project is finished.',
       requirementIds: reqIdsFor(requirements, 'done_criteria'),
       affectedDecisions: ['done_criteria'],
       possibleConsequences: [
-        'Final sign-off and milestone payment can stall when completion expectations differ.',
+        'Final approval and payment can get stuck if you each expect something different.',
       ],
       clarificationQuestion:
-        'What specific checks (for example: mobile responsiveness, test order flow, staging sign-off) will mark the project ready to launch?',
-      resolutionCondition: 'Client confirms measurable acceptance criteria.',
+        'What should be working before you say it is finished? (For example: works on phones, a test order goes through)',
+      resolutionCondition: 'The client lists what must work.',
     });
   }
 
@@ -166,17 +166,17 @@ export function analyzeScopeRisks(params: {
       id: 'risk-unconfirmed-deadline',
       type: 'UNCONFIRMED_DEADLINE',
       severity,
-      title: isUrgent ? 'Urgent wording without concrete launch date' : 'Unconfirmed target deadline',
+      title: isUrgent ? 'They want it fast but gave no date' : 'No finish date yet',
       explanation: isUrgent
-        ? `Client used urgent wording ("${quote}") without giving a calendar launch date.`
-        : 'No fixed calendar launch date has been confirmed.',
+        ? `The client wrote "${quote}" but did not give a date.`
+        : 'No finish date has been agreed.',
       requirementIds: reqIdsFor(requirements, 'deadline'),
       affectedDecisions: ['deadline'],
       possibleConsequences: [
-        'Mismatched timeline expectations can force rushed cuts or missed launch events.',
+        'If you expect different dates, work gets rushed or a launch day is missed.',
       ],
-      clarificationQuestion: 'What exact calendar date do you need the project live by?',
-      resolutionCondition: 'Client confirms a calendar date.',
+      clarificationQuestion: 'By which date do you need it ready?',
+      resolutionCondition: 'The client gives a date.',
     });
   }
 
@@ -188,17 +188,17 @@ export function analyzeScopeRisks(params: {
       id: 'risk-unconfirmed-budget',
       type: hasCurrencyIssue ? 'CURRENCY_AMBIGUOUS' : 'UNCONFIRMED_BUDGET',
       severity: 'HIGH',
-      title: hasCurrencyIssue ? 'Budget currency or bound ambiguous' : 'Unconfirmed budget constraint',
+      title: hasCurrencyIssue ? 'The budget amount or currency is not clear' : 'No budget yet',
       explanation: hasCurrencyIssue
-        ? `Client stated "${budgetReq?.evidence[0]?.quote}" without confirming the exact currency or firm ceiling.`
-        : 'No confirmed budget or ceiling has been established.',
+        ? `Client stated "${budgetReq?.evidence[0]?.quote}" but did not give the currency or a top limit.`
+        : 'The client has not shared a budget.',
       requirementIds: reqIdsFor(requirements, 'budget'),
       affectedDecisions: ['budget', 'features'],
       possibleConsequences: [
-        'Proposal effort may target the wrong complexity tier if budget expectations are mismatched.',
+        'You may plan something much bigger or smaller than the client can pay for.',
       ],
-      clarificationQuestion: 'What budget range and currency are you working with for this release?',
-      resolutionCondition: 'Client confirms budget figure/ceiling and currency.',
+      clarificationQuestion: 'What budget do you have in mind? A rough range is fine.',
+      resolutionCondition: 'The client shares an amount or range.',
     });
   }
 
@@ -208,15 +208,15 @@ export function analyzeScopeRisks(params: {
       id: 'risk-content-ownership',
       type: 'MISSING_CONTENT_OWNERSHIP',
       severity: 'MEDIUM',
-      title: 'Incomplete content and asset ownership',
-      explanation: 'It is not yet confirmed who will supply all written copy, photos, and branding assets (and when).',
+      title: 'Who gives the text and photos is not clear',
+      explanation: 'We do not know yet who will give the text, photos and logo, or when.',
       requirementIds: reqIdsFor(requirements, 'content_owner'),
       affectedDecisions: ['content_owner', 'deadline'],
       possibleConsequences: [
-        'Missing copy or photos frequently delay launches even when development finishes on time.',
+        'Late text or photos often delay the launch, even when the work is ready.',
       ],
-      clarificationQuestion: 'Who will provide the written text, photos, and logo, and when will they be ready?',
-      resolutionCondition: 'Client confirms owners for both copy and visual assets.',
+      clarificationQuestion: 'Who will send the text, photos and logo, and when?',
+      resolutionCondition: 'The client says who sends the text and the photos.',
     });
   }
 
@@ -226,15 +226,15 @@ export function analyzeScopeRisks(params: {
       id: 'risk-hosting-domain',
       type: 'MISSING_HOSTING_RESPONSIBILITY',
       severity: 'MEDIUM',
-      title: 'Hosting or domain setup unresolved',
-      explanation: 'Domain ownership, hosting provider, or account access has not been fully confirmed.',
+      title: 'Website name and hosting not sorted',
+      explanation: 'We do not know if the client already has a website name (domain) and hosting.',
       requirementIds: reqIdsFor(requirements, 'hosting_domain'),
       affectedDecisions: ['hosting_domain'],
       possibleConsequences: [
-        'Deployment and recurring hosting billing responsibilities can become ambiguous at launch.',
+        'At launch day, nobody may know who sets it up or who pays the yearly bill.',
       ],
-      clarificationQuestion: 'Do you already have a domain and hosting account, or should we set one up under your account?',
-      resolutionCondition: 'Client confirms domain and hosting setup.',
+      clarificationQuestion: 'Do you already have a website name (domain) and hosting, or should we set them up for you?',
+      resolutionCondition: 'The client says if they have them.',
     });
   }
 
@@ -250,15 +250,15 @@ export function analyzeScopeRisks(params: {
       id: 'risk-conditional-features',
       type: 'CONDITIONAL_OR_TENTATIVE_FEATURES',
       severity: 'MEDIUM',
-      title: `${conditionalReqs.length} conditional or tentative ${conditionalReqs.length === 1 ? 'feature' : 'features'} pending`,
-      explanation: `Features such as ${conditionalReqs.map((r) => `"${r.evidence[0]?.quote ?? r.statement}"`).join(', ')} depend on budget, later phases, or confirmation.`,
+      title: `${conditionalReqs.length} ${conditionalReqs.length === 1 ? 'feature is' : 'features are'} only a maybe`,
+      explanation: `Features such as ${conditionalReqs.map((r) => `"${r.evidence[0]?.quote ?? r.statement}"`).join(', ')} are a maybe: they depend on budget, a later phase, or a yes from the client.`,
       requirementIds: conditionalReqs.map((r) => r.id),
       affectedDecisions: ['features', 'budget'],
       possibleConsequences: [
-        'Leaving conditional features unclarified can cause confusion over whether they belong in Phase 1.',
+        'Nobody knows if these are part of the first version.',
       ],
-      clarificationQuestion: 'Should these optional or tentative items be included in Phase 1 or saved for a later phase?',
-      resolutionCondition: 'Client confirms Phase 1 inclusion or deferral.',
+      clarificationQuestion: 'Should these be in the first version, or saved for later?',
+      resolutionCondition: 'The client says now or later.',
     });
   }
 

@@ -80,11 +80,11 @@ export function HistoryPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Version History, Proposals & Scope Baseline
+            History of this project
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Every client message creates an immutable revision. Working baselines stay distinct from
-            client-acknowledged proposals.
+            Each client message is saved as a new version. Once you both agree on the plan, save it here.
+            Anything the client asks for after that is shown as new work.
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export function HistoryPanel({
           onClick={onSetBaseline}
           className="min-h-9 rounded-md border border-slate-400 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-50"
         >
-          {baseline ? 'Update working baseline' : 'Set current scope as baseline'}
+          {baseline ? 'Save the agreed plan again' : 'Save this as the agreed plan'}
         </button>
       </div>
 
@@ -126,7 +126,7 @@ export function HistoryPanel({
       {proposals.length > 0 && (
         <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
           <h3 className="font-semibold uppercase tracking-wide text-slate-800">
-            Proposal Snapshots ({proposals.length})
+            Proposals sent ({proposals.length})
           </h3>
           <ul className="mt-1.5 space-y-1">
             {proposals.map((p) => (
@@ -143,7 +143,7 @@ export function HistoryPanel({
       {scopeDiffs.length > 0 && (
         <div className="space-y-2 rounded border border-amber-300 bg-amber-50 p-3 text-xs">
           <h3 className="font-semibold uppercase tracking-wide text-amber-950">
-            Changes vs. Latest Proposal Baseline ({scopeDiffs.length})
+            Changes since the last proposal ({scopeDiffs.length})
           </h3>
           {scopeDiffs.map((diff) => {
             const reqId = diff.id.replace(/^diff-/, '');
@@ -212,7 +212,7 @@ export function HistoryPanel({
       {scopeChanges.length > 0 && (
         <div className="space-y-2 rounded border border-amber-300 bg-amber-50 p-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-950">
-            Post-Baseline Scope Changes Detected ({scopeChanges.length})
+            New work asked for after the agreed plan ({scopeChanges.length})
           </h3>
           {scopeChanges.map((sc) => (
             <div key={sc.id} className="rounded border border-amber-200 bg-white p-2.5 text-xs">
@@ -237,7 +237,7 @@ export function HistoryPanel({
       {responses.length > 0 && (
         <div className="rounded border border-slate-200 bg-slate-50 p-3 text-xs">
           <h3 className="font-semibold uppercase tracking-wide text-slate-800">
-            Structured Client Portal Answers ({responses.length})
+            Answers from the client link ({responses.length})
           </h3>
           <ul className="mt-1.5 space-y-1">
             {responses.map((r) => (

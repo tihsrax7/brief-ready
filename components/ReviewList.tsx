@@ -68,7 +68,7 @@ export function ReviewList({
     <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-slate-900">
-          Verified Requirements ({filteredItems.length})
+          What the client asked for ({filteredItems.length})
         </h2>
         <div className="flex flex-wrap gap-1" role="group" aria-label="Filter requirements">
           {(['ALL', 'CONFIRMED', 'EXCLUSIONS', 'UNCLEAR', 'MISSING'] as const).map((tab) => (
@@ -100,7 +100,7 @@ export function ReviewList({
       {openConflicts.length > 0 && (
         <div className="mt-3 space-y-2 rounded border border-rose-300 bg-rose-50 p-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-rose-950">
-            Open Conflicts ({openConflicts.length})
+            Answers that disagree ({openConflicts.length})
           </h3>
           {openConflicts.map((c) => (
             <div key={c.id} className="rounded border border-rose-200 bg-white p-2.5 text-xs">

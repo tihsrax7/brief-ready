@@ -22,7 +22,7 @@ export function messageNotes(request: string): string[] {
     /\b(?:the|a|an|our|my|your|their|and|or|with|for|to|of|that|which|who|in|on|at|from|by|is|are|will|shows?|like|ke|ki|ka|aur|se|mein)$/i.test(text)
   ) {
     notes.push(
-      'This message looks cut off at the end. Ask the client to resend the full message before you quote.',
+      'This message looks cut off at the end. Ask the client to send the full message again.',
     );
   }
 

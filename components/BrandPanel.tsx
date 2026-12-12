@@ -82,9 +82,9 @@ export function BrandPanel({
     <section aria-labelledby="brand-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ink)] pb-2.5">
         <h2 id="brand-heading" className="serif text-[27px] font-semibold">
-          Brand and inspiration
+          Their brand and the look they like
         </h2>
-        <span className="text-[12.5px] text-[var(--mute)]">From the client&apos;s answer page</span>
+        <span className="text-[12.5px] text-[var(--mute)]">Sent by the client from your link</span>
       </div>
 
       {empty ? (

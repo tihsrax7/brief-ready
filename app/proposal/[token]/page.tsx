@@ -13,7 +13,7 @@ type ProposalPortalData = {
 };
 
 const ACK_STATEMENT =
-  'I have reviewed the scope, deliverables, exclusions and pricing shown in this proposal.';
+  'I have read the work, the prices and what is not included in this proposal.';
 
 export default function ClientProposalPage({
   params,
@@ -107,7 +107,7 @@ export default function ClientProposalPage({
                 {data.projectTitle} — Proposal v{proposal.version}
               </h1>
               <p className="mt-2 text-[14px] text-white/80">
-                Review deliverables, exclusions, constraints, and total before acknowledging scope.
+                This is the work, the price and what is not included. Please read it, then tick the box at the bottom to say you have seen it.
               </p>
             </>
           )}
@@ -117,11 +117,11 @@ export default function ClientProposalPage({
       <main className="mx-auto -mt-6 max-w-[760px] px-5 pb-16">
         {loading ? (
           <p role="status" className="br-sheet p-6 text-[16px]">
-            Loading proposal…
+            Loading the proposal…
           </p>
         ) : error || !data || !proposal ? (
           <p role="alert" className="br-sheet p-6 text-[16px]">
-            {error ?? 'Proposal unavailable.'}
+            {error ?? 'This proposal could not be opened. Please ask for a new link.'}
           </p>
         ) : (
           <div className="br-sheet space-y-6 p-6 sm:p-8">
@@ -130,7 +130,7 @@ export default function ClientProposalPage({
                 <p className="font-semibold">
                   Version v{proposal.version} · Status:{' '}
                   <span className="text-[var(--g)]">
-                    {ackResult ? 'ACKNOWLEDGED' : proposal.status}
+                    {ackResult ? 'READ BY YOU' : proposal.status}
                   </span>
                 </p>
                 <p className="text-[12px] text-[var(--mute)]">
@@ -149,10 +149,10 @@ export default function ClientProposalPage({
               const items = proposal.items.filter((i) => i.group === group);
               const title =
                 group === 'now'
-                  ? 'Included Scope & Deliverables'
+                  ? 'What is included'
                   : group === 'assumption'
-                    ? 'Priced on an Assumption (Please Verify)'
-                    : 'Explicit Exclusions (Not in This Quote)';
+                    ? 'Priced on a guess (please check)'
+                    : 'Not included';
               return (
                 <section key={group}>
                   <h2 className="serif border-b border-[var(--line)] pb-1 text-[22px] font-semibold">
@@ -220,7 +220,7 @@ export default function ClientProposalPage({
 
             {proposal.pendingClarifications.length > 0 && (
               <p className="border-l-2 border-[var(--ink)] bg-[var(--g4)] px-3 py-2 text-[13px]">
-                <strong>Preliminary items still to confirm:</strong>{' '}
+                <strong>Still to be confirmed:</strong>{' '}
                 {proposal.pendingClarifications.join(', ')}.
               </p>
             )}
@@ -245,7 +245,7 @@ export default function ClientProposalPage({
                 className="border border-[var(--g)] bg-[var(--g4)] p-4 text-[14px]"
               >
                 <p className="font-semibold text-[var(--g)]">
-                  ✓ Scope Acknowledged (Proposal v{ackResult.proposalVersion})
+                  ✓ Thank you. You have read proposal v{ackResult.proposalVersion}
                 </p>
                 <p className="mt-1 text-[13px]">{ackResult.acknowledgmentText}</p>
                 <p className="mt-1 font-mono text-[11.5px] text-[var(--mute)]">
@@ -260,7 +260,7 @@ export default function ClientProposalPage({
             ) : (
               <div className="space-y-4 border border-[var(--line)] bg-[var(--g4)]/40 p-4">
                 <p className="text-[12.5px] text-[var(--mute)]">
-                  Note: This is a scope review and acknowledgment record (not a legally verified e-signature).
+                  Note: this only records that you have read the proposal. It is not a legal signature.
                 </p>
                 <label className="flex items-start gap-2.5 text-[14px] font-medium">
                   <input
@@ -272,7 +272,7 @@ export default function ClientProposalPage({
                   <span>{ACK_STATEMENT}</span>
                 </label>
                 <label className="block text-[13px]">
-                  <span className="text-[var(--mute)]">Optional note for the freelancer</span>
+                  <span className="text-[var(--mute)]">Any note for them? (optional)</span>
                   <input
                     type="text"
                     maxLength={400}
@@ -293,7 +293,7 @@ export default function ClientProposalPage({
                   onClick={submitAcknowledgment}
                   className="br-btn w-full justify-center"
                 >
-                  {submitting ? 'Recording acknowledgment…' : 'Acknowledge Proposal Scope'}
+                  {submitting ? 'Saving…' : 'I have read this proposal'}
                 </button>
               </div>
             )}
