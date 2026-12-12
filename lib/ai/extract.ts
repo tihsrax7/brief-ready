@@ -1,4 +1,4 @@
-import { AiExtractionSchema } from '../schema';
+import { AI_MAX_ITEMS, parseAiExtractionLenient } from '../schema';
 import type { Item } from '../types';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt';
 
@@ -57,6 +57,7 @@ export const EXTRACTION_RESPONSE_SCHEMA: Record<string, unknown> = {
   properties: {
     items: {
       type: 'ARRAY',
+      maxItems: AI_MAX_ITEMS,
       items: {
         type: 'OBJECT',
         properties: {
@@ -249,12 +250,17 @@ export async function extractItemsDetailed(
         { signal: controller.signal },
       );
       const output = await Promise.race([apiPromise, timeoutPromise]);
-      const parsed = AiExtractionSchema.safeParse(output);
-      if (!parsed.success) {
+      const parsed = parseAiExtractionLenient(output);
+      // Fail only when nothing usable came back: no items list, or every item was bad.
+      if (!parsed || (parsed.items.length === 0 && parsed.dropped > 0)) {
         console.error('[ai] Gemini answer failed schema validation');
         return { ok: false, failure: 'invalid', code: output === null ? 'EMPTY_ANSWER' : 'SCHEMA' };
       }
-      return { ok: true, items: parsed.data.items };
+      if (parsed.dropped > 0 || parsed.truncated > 0) {
+        // Counts only, never request text.
+        console.warn(`[ai] kept ${parsed.items.length} items, skipped ${parsed.dropped} bad, ${parsed.truncated} over cap`);
+      }
+      return { ok: true, items: parsed.items };
     } catch (error) {
       if (error instanceof QuotaError) return { ok: false, failure: 'quota' };
       if (timedOut) return { ok: false, failure: 'timeout' };
