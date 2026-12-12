@@ -590,6 +590,11 @@ export default function HomePage() {
                 >
                   {moreVisible ? 'Less ▴' : 'More ▾'}
                 </button>
+                {moreVisible && (
+                  <a href="/tested" className="br-nav-link">
+                    Real-world test
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={startNewRequest}
