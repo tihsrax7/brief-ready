@@ -1,6 +1,6 @@
 # BriefReady
 
-**Know what your client wants before you start the work.**
+**Turn a messy client message into a clear plan.**
 
 Live app: **https://brief-ready-ten-red.vercel.app**
 Tested on 54 real client requests: **https://brief-ready-ten-red.vercel.app/tested**

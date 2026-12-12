@@ -89,8 +89,8 @@ export function BrandPanel({
 
       {empty ? (
         <p className="py-4 text-sm text-[var(--mute)]">
-          Nothing yet. When the client answers your link, their brand, pictures, favourite websites
-          and colours show up here.
+          Nothing here yet. Once your client answers your link, their brand, photos, favourite websites
+          and colours appear here.
           {pastWork.length === 0 && ' Tip: add links to your own past websites in step 2, so the client can pick the ones they like.'}
         </p>
       ) : (

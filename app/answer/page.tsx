@@ -22,16 +22,16 @@ const TEXT = {
   en: {
     intro: (who: string | undefined, project?: string) => {
       const what = project ? `your ${project.charAt(0).toLowerCase()}${project.slice(1)}` : 'your project';
-      return who ? `${who} has a few short questions about ${what}.` : `A few short questions about ${what}`;
+      return who ? `Hi! ${who} has a few quick questions about ${what}.` : `Hi! A few quick questions about ${what}`;
     },
     skip: (who: string | undefined) =>
-      `Your answers help ${who ?? 'the person or team working on it'} understand exactly what you need, so the plan and the price are right. It takes about 2 minutes. Skip anything you are not sure about.`,
+      `Your answers help ${who ?? 'the person or team working on it'} build exactly what you have in mind, at the right price. It takes about 2 minutes, and you can skip anything you are not sure about.`,
     progress: (done: number, total: number) => `${done} of ${total} answered`,
     sending: 'Sending pictures…',
     orWrite: 'Or write your own answer',
     write: 'Your answer',
     preview: 'What will be sent',
-    nothing: 'Answer at least one question, or tell us about your brand, to send.',
+    nothing: 'Answer at least one question, or tell us about your brand, and then you can send.',
     whatsapp: 'Send on WhatsApp',
     copy: 'Copy answers',
     copied: 'Copied. Now paste it in your chat with the person who sent you this link.',
@@ -47,10 +47,10 @@ const TEXT = {
   hinglish: {
     intro: (who: string | undefined, project?: string) => {
       const what = project ? `aapke ${project.charAt(0).toLowerCase()}${project.slice(1)}` : 'aapke project';
-      return who ? `${who} ko ${what} ke baare mein kuch chhote sawaal poochhne hain.` : `${what.charAt(0).toUpperCase()}${what.slice(1)} ke baare mein kuch chhote sawaal`;
+      return who ? `Namaste! ${who} ko ${what} ke baare mein kuch chhote sawaal poochhne hain.` : `Namaste! ${what.charAt(0).toUpperCase()}${what.slice(1)} ke baare mein kuch chhote sawaal`;
     },
     skip: (who: string | undefined) =>
-      `In jawabon se ${who ?? 'aapka kaam karne walon'} ko samajh aayega ki aapko exactly kya chahiye, taaki plan aur price sahi ho. Bas 2 minute lagenge. Jo pata nahi, chhod dijiye.`,
+      `Aapke jawab se ${who ?? 'aapka kaam karne wale'} wahi bana paayenge jo aap soch rahe hain, sahi price pe. Bas 2 minute lagenge. Jo pata nahi, chhod dijiye.`,
     progress: (done: number, total: number) => `${total} mein se ${done} ho gaye`,
     sending: 'Photos bhej rahe hain…',
     orWrite: 'Ya apna jawab likhiye',
@@ -309,7 +309,7 @@ export default function AnswerPage() {
       if (readyAnswers.length === 0 && isKitEmpty(kit)) {
         setSubmitBanner({
           kind: 'ok',
-          text: lang === 'hinglish' ? 'Shukriya! Aapki photos pahunch gayi.' : 'Thank you! Your pictures have been sent.',
+          text: lang === 'hinglish' ? 'Shukriya! Aapki photos pahunch gayi.' : 'Thank you! Your pictures are on their way.',
         });
         return;
       }
@@ -333,7 +333,7 @@ export default function AnswerPage() {
         text:
           lang === 'hinglish'
             ? 'Shukriya! Aapke jawab pahunch gaye.'
-            : 'Thank you! Your answers have been sent.',
+            : 'Thank you! Your answers are on their way.',
       });
     } catch {
       setSubmitBanner({
